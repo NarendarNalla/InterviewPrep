@@ -1,0 +1,36 @@
+🌐 Single Unified Controller (ConciergeController.java)
+Your entire multi-agent system now exposes one REST endpoint (POST /api/concierge/chat) plus an optional SSE stream endpoint.
+
+package com.example.travel.controller;
+
+import com.example.travel.service.ConciergeService;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+@RestController
+@RequestMapping("/api/concierge")
+public class ConciergeController {
+
+    private final ConciergeService conciergeService;
+
+    public ConciergeController(ConciergeService conciergeService) {
+        this.conciergeService = conciergeService;
+    }
+
+    public record ChatRequest(
+            String userId,
+            String message,                                    // Used for normal chat & HITL #1 suggestions
+            ConciergeService.ConfirmationInput confirmation    // Used only when resuming HITL #2
+    ) {}
+
+    @PostMapping("/chat")
+    public ConciergeService.ConciergeResponse chat(@RequestBody ChatRequest req) {
+        return conciergeService.interact(req.userId(), req.message(), req.confirmation());
+    }
+
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter stream(@RequestParam String userId, @RequestParam String message) {
+        return conciergeService.stream(userId, message);
+    }
+}

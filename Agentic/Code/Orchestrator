@@ -1,0 +1,147 @@
+
+🧠 Single Orchestrator & Runner (TravelAgentConfig.java)
+Keep TravelTools.java and GuardrailPlugin.java unchanged from before. Replace TravelAgentConfig.java so everything nests
+ under one travelOrchestrator and one Runner bean.
+
+
+package com.example.travel.config;
+
+import com.example.travel.plugin.GuardrailPlugin;
+import com.example.travel.tool.TravelTools;
+import com.google.adk.agents.BaseAgent;
+import com.google.adk.agents.LlmAgent;
+import com.google.adk.agents.ParallelAgent;
+import com.google.adk.agents.SequentialAgent;
+import com.google.adk.apps.App;
+import com.google.adk.artifacts.InMemoryArtifactService;
+import com.google.adk.memory.InMemoryMemoryService;
+import com.google.adk.plugins.LoggingPlugin;
+import com.google.adk.runner.Runner;
+import com.google.adk.sessions.InMemorySessionService;
+import com.google.adk.summarizer.EventsCompactionConfig;
+import com.google.adk.tools.FunctionTool;
+import java.util.List;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class TravelAgentConfig {
+
+    private static final String MODEL = "gemini-2.5-flash";
+    public static final String APP_NAME = "smart_travel_concierge";
+
+    @Bean
+    public InMemorySessionService sessionService() {
+        return new InMemorySessionService();
+    }
+
+    @Bean
+    public BaseAgent travelOrchestrator() {
+
+        // --- SUB-AGENT 1: Parallel Research -> Sequential Draft Pipeline ---
+        LlmAgent flightAgent = LlmAgent.builder()
+                .name("flight_researcher")
+                .model(MODEL)
+                .instruction("Use searchFlights to find flight options for the requested destination.")
+                .tools(FunctionTool.create(TravelTools.class, "searchFlights"))
+                .outputKey("flight_options")
+                .build();
+
+        LlmAgent stayAgent = LlmAgent.builder()
+                .name("stay_researcher")
+                .model(MODEL)
+                .instruction("Use searchHotelsAndWeather to fetch weather and hotels for the destination.")
+                .tools(FunctionTool.create(TravelTools.class, "searchHotelsAndWeather"))
+                .outputKey("stay_options")
+                .build();
+
+        ParallelAgent researchSquad = ParallelAgent.builder()
+                .name("research_squad")
+                .subAgents(flightAgent, stayAgent)
+                .build();
+
+        LlmAgent itineraryPlanner = LlmAgent.builder()
+                .name("itinerary_planner")
+                .model(MODEL)
+                .instruction("""
+                        Create a crisp 2-day travel itinerary from:
+                        ## Flights: {flight_options}
+                        ## Weather & Hotels: {stay_options}
+                        Include an estimated total cost in INR and ask the user if they want changes or to book.
+                        """)
+                .outputKey("draft_itinerary")
+                .build();
+
+        SequentialAgent tripPlannerPipeline = SequentialAgent.builder()
+                .name("trip_planner_pipeline")
+                .description("Plans a brand-new trip from scratch by researching flights, hotels, and weather.")
+                .subAgents(researchSquad, itineraryPlanner)
+                .build();
+
+        // --- SUB-AGENT 2: Iterative Refiner (HITL #1: Human Suggestions) ---
+        LlmAgent refinerAgent = LlmAgent.builder()
+                .name("itinerary_refiner")
+                .description("Modifies, customizes, or refines an existing draft itinerary based on user feedback.")
+                .model(MODEL)
+                .instruction("""
+                        Current Draft Itinerary:
+                        {draft_itinerary?}
+
+                        Apply the user's suggestions, budget changes, or activity swaps to produce an updated itinerary
+                        with a revised total cost in INR. If the user wants to book after reviewing, transfer to booking_agent.
+                        """)
+                .outputKey("draft_itinerary")
+                .build();
+
+        // --- SUB-AGENT 3: Booking Executor (HITL #2: Tool Confirmation) ---
+        LlmAgent bookingAgent = LlmAgent.builder()
+                .name("booking_agent")
+                .description("Books and confirms the finalized trip itinerary when the user is ready to pay/book.")
+                .model(MODEL)
+                .instruction("""
+                        Finalized Itinerary:
+                        {draft_itinerary?}
+
+                        Call the bookTrip tool with the destination and totalCostINR from the itinerary.
+                        If no itinerary exists yet, transfer back to travel_concierge_orchestrator.
+                        """)
+                .tools(FunctionTool.create(TravelTools.class, "bookTrip"))
+                .build();
+
+        // --- ROOT ORCHESTRATOR AGENT ---
+        return LlmAgent.builder()
+                .name("travel_concierge_orchestrator")
+                .description("Top-level travel concierge that routes requests to specialized agents.")
+                .model(MODEL)
+                .instruction("""
+                        You are the Smart Travel Concierge Orchestrator.
+                        Route every user request to the right specialist:
+                        - New trip planning / destination research -> transfer to `trip_planner_pipeline`
+                        - Tweaking, editing, or giving suggestions on an existing plan -> transfer to `itinerary_refiner`
+                        - Confirming or booking the trip -> transfer to `booking_agent`
+                        - General greetings or travel questions -> answer directly and concisely.
+                        """)
+                .subAgents(tripPlannerPipeline, refinerAgent, bookingAgent)
+                .build();
+    }
+
+    // --- ONE Single Runner for the Entire Multi-Agent System ---
+    @Bean
+    public Runner conciergeRunner(BaseAgent travelOrchestrator, InMemorySessionService sessionService) {
+        EventsCompactionConfig compaction = new EventsCompactionConfig(6, 2, null, 4000, 8);
+
+        App app = App.builder()
+                .name(APP_NAME)
+                .rootAgent(travelOrchestrator)
+                .plugins(List.of(new LoggingPlugin(), new GuardrailPlugin()))
+                .eventsCompactionConfig(compaction)
+                .build();
+
+        return Runner.builder()
+                .app(app)
+                .sessionService(sessionService)
+                .artifactService(new InMemoryArtifactService())
+                .memoryService(new InMemoryMemoryService())
+                .build();
+    }
+}

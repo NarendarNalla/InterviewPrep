@@ -1,0 +1,30 @@
+# 1️⃣ Orchestrator -> trip_planner_pipeline (Parallel research + Sequential draft)
+curl -X POST http://localhost:8080/api/concierge/chat \
+  -H "Content-Type: application/json" \
+  -d '{"userId": "u1", "message": "Plan a 2-day trip to Goa"}'
+# agentsInvolved: ["travel_concierge_orchestrator", "flight_researcher", "stay_researcher", "itinerary_planner"]
+
+# 2️⃣ HITL #1 (Non-Tool): Orchestrator -> itinerary_refiner
+curl -X POST http://localhost:8080/api/concierge/chat \
+  -H "Content-Type: application/json" \
+  -d '{"userId": "u1", "message": "Pick the cheaper IndiGo flight and Palm Grove hotel, and add a sunset beach walk."}'
+# agentsInvolved: ["travel_concierge_orchestrator", "itinerary_refiner"]
+
+# 3️⃣ Peer/Parent Transfer -> booking_agent -> Pauses for HITL #2
+curl -X POST http://localhost:8080/api/concierge/chat \
+  -H "Content-Type: application/json" \
+  -d '{"userId": "u1", "message": "Looks awesome! Go ahead and book it."}'
+# status: "PENDING_APPROVAL", confirmationId: "adk-call-xyz"
+
+# 4️⃣ HITL #2 Resume -> Same endpoint with confirmation payload!
+curl -X POST http://localhost:8080/api/concierge/chat \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": "u1",
+    "confirmation": {
+      "confirmationId": "adk-call-xyz",
+      "approved": true,
+      "payload": {"seatPreference": "Window", "promoCode": "GOA10"}
+    }
+  }'
+# status: "COMPLETED" -> Booking confirmed!

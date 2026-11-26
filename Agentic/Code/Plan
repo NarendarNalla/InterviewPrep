@@ -1,0 +1,26 @@
+❌ BEFORE (Controller-Driven Routing)
+   /plan   ──► plannerRunner
+   /refine ──► refinerRunner
+   /book   ──► bookingRunner
+
+✅ AFTER (Multi-Agent Orchestrator)
+   👤 User ──► 🌐 POST /api/concierge/chat  (1 Unified API!)
+                      │
+                      ▼
+               ⚙️ ConciergeService ──► 🏃 Single Runner (+ Guardrail & Logging Plugins)
+                      │
+                      ▼
+   🧠 ROOT ORCHESTRATOR: LlmAgent ("travel_concierge_orchestrator")
+   │  Inspects user intent & delegates via transfer_to_agent
+   │
+   ├── 1️⃣ "Plan a trip to Goa" ──► 🔀 trip_planner_pipeline (SequentialAgent)
+   │                                    ├── ⚡ research_squad (ParallelAgent)
+   │                                    │     ├── ✈️ flight_researcher  ──► {flight_options}
+   │                                    │     └── 🏨 stay_researcher    ──► {stay_options}
+   │                                    └── 📝 itinerary_planner        ──► {draft_itinerary}
+   │
+   ├── 2️⃣ "Make it cheaper"    ──► ✨ itinerary_refiner (reads/updates {draft_itinerary})
+   │
+   └── 3️⃣ "Book this trip"     ──► 💳 booking_agent ──► 🛠️ bookTrip() ──► ⏸️ HITL Confirmation
+
+

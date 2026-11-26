@@ -1,0 +1,138 @@
+⚙️ Unified Orchestration Service (ConciergeService.java)
+One Runner handles everything. The service inspects whether the incoming request is a normal user message 
+or a HITL confirmation decision and also tracks which sub-agent (activeAgent) actually answered.
+
+
+package com.example.travel.service;
+
+import com.example.travel.config.TravelAgentConfig;
+import com.google.adk.events.Event;
+import com.google.adk.runner.Runner;
+import com.google.adk.sessions.InMemorySessionService;
+import com.google.adk.sessions.Session;
+import com.google.genai.types.Content;
+import com.google.genai.types.FunctionCall;
+import com.google.genai.types.FunctionResponse;
+import com.google.genai.types.Part;
+import io.reactivex.rxjava3.core.Flowable;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+@Service
+public class ConciergeService {
+
+    private static final String CONFIRMATION_CALL = "adk_request_confirmation";
+
+    private final Runner runner;
+    private final InMemorySessionService sessionService;
+    private final ConcurrentMap<String, String> userSessionIds = new ConcurrentHashMap<>();
+
+    public ConciergeService(Runner runner, InMemorySessionService sessionService) {
+        this.runner = runner;
+        this.sessionService = sessionService;
+    }
+
+    public record ConfirmationInput(String confirmationId, boolean approved, Map<String, Object> payload) {}
+
+    public record ConciergeResponse(
+            String status,                 // "COMPLETED" | "PENDING_APPROVAL"
+            List<String> agentsInvolved,   // Trace of which sub-agents ran (e.g., orchestrator -> planner)
+            String reply,
+            String confirmationId,
+            Map<String, Object> confirmationDetails
+    ) {}
+
+    // Handles BOTH normal chat turns AND HITL confirmation resumes
+    public ConciergeResponse interact(String userId, String message, ConfirmationInput confirmation) {
+        String sessionId = getOrCreateSessionId(userId);
+        Content input = buildInputContent(message, confirmation);
+
+        Flowable<Event> events = runner.runAsync(userId, sessionId, input);
+
+        StringBuilder reply = new StringBuilder();
+        List<String> agentsTrace = new ArrayList<>();
+        String pendingId = null;
+        Map<String, Object> pendingArgs = null;
+
+        for (Event event : events.blockingIterable()) {
+            if (event.author() != null && !agentsTrace.contains(event.author())) {
+                agentsTrace.add(event.author());
+            }
+
+            for (FunctionCall call : event.functionCalls()) {
+                if (CONFIRMATION_CALL.equals(call.name().orElse(""))) {
+                    pendingId = call.id().orElse(null);
+                    pendingArgs = call.args().orElse(Map.of());
+                }
+            }
+
+            String text = event.stringifyContent();
+            if (text != null && !text.isBlank()) {
+                reply.append(text);
+            }
+        }
+
+        if (pendingId != null) {
+            return new ConciergeResponse(
+                    "PENDING_APPROVAL", agentsTrace,
+                    "Booking paused — please confirm to proceed.", pendingId, pendingArgs
+            );
+        }
+
+        return new ConciergeResponse("COMPLETED", agentsTrace, reply.toString(), null, null);
+    }
+
+    // Optional: Live SSE Streaming through the exact same Orchestrator
+    public SseEmitter stream(String userId, String message) {
+        String sessionId = getOrCreateSessionId(userId);
+        SseEmitter emitter = new SseEmitter(120_000L);
+
+        runner.runAsync(userId, sessionId, Content.fromParts(Part.fromText(message)))
+                .subscribe(
+                        event -> {
+                            String text = event.stringifyContent();
+                            if (text != null && !text.isBlank()) {
+                                try {
+                                    emitter.send(SseEmitter.event().name(event.author()).data(text));
+                                } catch (IOException ignored) {}
+                            }
+                        },
+                        emitter::completeWithError,
+                        emitter::complete
+                );
+        return emitter;
+    }
+
+    private Content buildInputContent(String message, ConfirmationInput confirmation) {
+        if (confirmation != null) {
+            FunctionResponse fnResponse = FunctionResponse.builder()
+                    .id(confirmation.confirmationId())
+                    .name(CONFIRMATION_CALL)
+                    .response(Map.of(
+                            "confirmed", confirmation.approved(),
+                            "payload", confirmation.payload() != null ? confirmation.payload() : Map.of()
+                    ))
+                    .build();
+            return Content.builder()
+                    .role("user")
+                    .parts(Part.builder().functionResponse(fnResponse).build())
+                    .build();
+        }
+        return Content.fromParts(Part.fromText(message));
+    }
+
+    private String getOrCreateSessionId(String userId) {
+        return userSessionIds.computeIfAbsent(userId, id -> {
+            Session session = sessionService
+                    .createSession(TravelAgentConfig.APP_NAME, id)
+                    .blockingGet();
+            return session.id();
+        });
+    }
+}
