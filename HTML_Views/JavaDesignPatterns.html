@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Design Patterns — Complete Interview Preparation Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    /* Mermaid SVG sizing */
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* Quiz answer blur */
+    .quiz-hidden {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .quiz-hidden:hover { filter: blur(3px); }
+
+    /* Scroll margins for sticky header */
+    .pattern-card, section { scroll-margin-top: 5rem; }
+
+    /* VS Code Dark+ Theme for Java Code Snippets */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_ { color: #dcdcaa; }
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params { color: #9cdcfe; }
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+    .vscode-editor .hljs-operator,
+    .vscode-editor .hljs-punctuation { color: #d4d4d4; }
+    .vscode-tab-active {
+      background-color: #1e1e1e;
+      color: #ffffff;
+      border-top: 2px solid #007acc;
+      border-left: 1px solid #333333;
+      border-right: 1px solid #333333;
+      margin-bottom: -1px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand Header -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
+            JDP
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Java Design Patterns</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">23 GoF + Spring Boot LLD</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">GoF Patterns Mastered</span>
+          <span id="progressText" class="font-semibold text-indigo-600 dark:text-indigo-400">0 / 23</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-orange-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search Box -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search patterns, Spring, SOLID..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Category Filters -->
+      <div class="mt-2.5 grid grid-cols-3 gap-1">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-[11px] font-medium py-1 px-1.5 rounded-md bg-indigo-600 text-white transition">All (23)</button>
+        <button onclick="setFilter('creational')" id="filter-creational" class="filter-btn text-[11px] font-medium py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Creational</button>
+        <button onclick="setFilter('structural')" id="filter-structural" class="filter-btn text-[11px] font-medium py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Structural</button>
+        <button onclick="setFilter('behavioral')" id="filter-behavioral" class="filter-btn text-[11px] font-medium py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Behavioral</button>
+        <button onclick="setFilter('unmastered')" id="filter-unmastered" class="filter-btn col-span-2 text-[11px] font-medium py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">To Study Only</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tree (populated dynamically) -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-0.5 text-xs"></nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300 font-semibold">Creational (5)</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 font-semibold">Structural (7)</span>
+          <span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300 font-semibold">Behavioral (11)</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-orange-950 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-4">
+            <span>☕ Java 17+ Verified Snippets</span>
+            <span>•</span>
+            <span>23 GoF Patterns</span>
+            <span>•</span>
+            <span>Live UML Diagrams</span>
+            <span>•</span>
+            <span>Spring Boot Internals</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Java Design Patterns — Complete Interview Guide</h1>
+          <p class="mt-2 text-indigo-100 text-sm sm:text-base max-w-2xl">
+            Interactive Low-Level Design (LLD) canvas covering all 23 Gang of Four patterns with verified Java implementations, Before/After refactors, UML class diagrams, Spring Boot mappings, and 46 interview questions.
+          </p>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-orange-500/20 blur-3xl"></div>
+      </div>
+
+      <!-- SECTION 1: INTRODUCTION -->
+      <section id="sec-1" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">1.</span> Introduction to Design Patterns</h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong>Design Patterns</strong> are reusable, proven solutions to commonly occurring software design problems. They provide standard approaches for designing classes, objects, and their interactions.
+          </p>
+          <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-2.5 text-xs font-medium">
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">♻️ Code reusability</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">🔗 Loose coupling</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">🛠️ High maintainability</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">📈 Better extensibility</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">🧩 Separation of concerns</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">🧪 Easier testing</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800 sm:col-span-2">🏛️ Consistent software architecture</div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4 items-start">
+            <div class="code-container rounded-xl overflow-hidden border border-rose-200 dark:border-rose-900/50">
+              <div class="px-4 py-2 bg-rose-50 dark:bg-rose-950/40 text-xs font-bold text-rose-700 dark:text-rose-300 flex justify-between items-center">
+                <span>❌ Without a Design Pattern</span>
+                <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">Copy</button>
+              </div>
+              <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed"><code class="language-java">class PaymentService {
+    public void pay(String type) {
+        if ("UPI".equals(type)) {
+            // UPI payment logic
+        } else if ("CARD".equals(type)) {
+            // Card payment logic
+        } else if ("NET_BANKING".equals(type)) {
+            // Net banking logic
+        }
+    }
+}</code></pre>
+            </div>
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl p-4 text-sm space-y-2.5">
+              <div class="font-bold text-rose-700 dark:text-rose-400">Why this breaks down:</div>
+              <ol class="list-decimal list-inside space-y-1 text-slate-700 dark:text-slate-300 text-xs sm:text-sm">
+                <li>Every new payment method requires modifying existing code.</li>
+                <li>Tight coupling between payment service and implementations.</li>
+                <li>Difficult to maintain and unit test in isolation.</li>
+                <li>Violates the <strong>Open/Closed Principle (OCP)</strong>.</li>
+              </ol>
+              <div class="pt-2 border-t border-rose-200 dark:border-rose-900/50 text-emerald-700 dark:text-emerald-400 font-semibold">
+                ✅ Solution: <a href="#p-strategy" class="underline hover:text-emerald-500">Strategy Pattern</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: CLASSIFICATION -->
+      <section id="sec-2" class="space-y-5">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">2.</span> Classification of Design Patterns (GoF 23)</h2>
+        <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+          <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+            <span>Gang of Four (GoF) — 23 Classic Design Patterns</span>
+            <div class="flex gap-1.5">
+              <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+              <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+            </div>
+          </div>
+          <script type="text/plain" class="mermaid-source">
+flowchart TD
+    A["Design Patterns - GoF (23)"]
+    A --> B["Creational (5)"]
+    A --> C["Structural (7)"]
+    A --> D["Behavioral (11)"]
+    B --> B1["Singleton"] & B2["Factory Method"] & B3["Abstract Factory"] & B4["Builder"] & B5["Prototype"]
+    C --> C1["Adapter"] & C2["Bridge"] & C3["Composite"] & C4["Decorator"] & C5["Facade"] & C6["Flyweight"] & C7["Proxy"]
+    D --> D1["Chain of Resp."] & D2["Command"] & D3["Interpreter"] & D4["Iterator"] & D5["Mediator"] & D6["Memento"] & D7["Observer"] & D8["State"] & D9["Strategy"] & D10["Template Method"] & D11["Visitor"]
+          </script>
+          <div class="diagram-render p-4 min-h-[180px] flex items-center justify-center"></div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border-t-4 border-t-orange-500 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <h3 class="font-bold text-orange-600 dark:text-orange-400 text-sm mb-1">2.1 Creational (5)</h3>
+            <p class="text-xs text-slate-500 mb-3">How objects are created & initialized.</p>
+            <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+              <li><strong>Singleton:</strong> Only one instance</li>
+              <li><strong>Factory Method:</strong> Delegate object creation</li>
+              <li><strong>Abstract Factory:</strong> Create related object families</li>
+              <li><strong>Builder:</strong> Construct complex objects step by step</li>
+              <li><strong>Prototype:</strong> Clone existing objects</li>
+            </ul>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border-t-4 border-t-sky-500 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <h3 class="font-bold text-sky-600 dark:text-sky-400 text-sm mb-1">2.2 Structural (7)</h3>
+            <p class="text-xs text-slate-500 mb-3">How classes & objects are composed.</p>
+            <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+              <li><strong>Adapter:</strong> Convert incompatible interfaces</li>
+              <li><strong>Bridge:</strong> Separate abstraction & implementation</li>
+              <li><strong>Composite:</strong> Tree / part-whole structures</li>
+              <li><strong>Decorator:</strong> Add behavior dynamically</li>
+              <li><strong>Facade:</strong> Simplify complex subsystems</li>
+              <li><strong>Flyweight:</strong> Share objects to save memory</li>
+              <li><strong>Proxy:</strong> Control access to an object</li>
+            </ul>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border-t-4 border-t-violet-500 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <h3 class="font-bold text-violet-600 dark:text-violet-400 text-sm mb-1">2.3 Behavioral (11)</h3>
+            <p class="text-xs text-slate-500 mb-3">How objects communicate & assign roles.</p>
+            <ul class="text-xs space-y-1 text-slate-600 dark:text-slate-300">
+              <li><strong>Chain of Responsibility:</strong> Pass through handlers</li>
+              <li><strong>Command:</strong> Encapsulate requests as objects</li>
+              <li><strong>Interpreter:</strong> Evaluate a grammar</li>
+              <li><strong>Iterator:</strong> Traverse collections cleanly</li>
+              <li><strong>Mediator:</strong> Centralize communication</li>
+              <li><strong>Memento:</strong> Save & restore state</li>
+              <li><strong>Observer:</strong> Notify multiple subscribers</li>
+              <li><strong>State:</strong> Behavior changes with state</li>
+              <li><strong>Strategy:</strong> Interchange algorithms</li>
+              <li><strong>Template Method:</strong> Algorithm skeleton</li>
+              <li><strong>Visitor:</strong> Add operations to structures</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTIONS 3, 4, 5: ALL 23 GOF PATTERNS (Dynamically Rendered from Verified Data) -->
+      <section id="sec-3" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-orange-500">3.</span> Creational Design Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Patterns that manage object creation and initialization cleanly.</p>
+        </div>
+        <div id="creationalContainer" class="space-y-6"></div>
+      </section>
+
+      <section id="sec-4" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-sky-500">4.</span> Structural Design Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Patterns that combine classes and objects into flexible, larger structures.</p>
+        </div>
+        <div id="structuralContainer" class="space-y-6"></div>
+      </section>
+
+      <section id="sec-5" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-violet-500">5.</span> Behavioral Design Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Patterns governing communication, delegation, and responsibility distribution.</p>
+        </div>
+        <div id="behavioralContainer" class="space-y-6"></div>
+      </section>
+
+      <!-- SECTION 6: SPRING BOOT DESIGN PATTERNS -->
+      <section id="sec-6" class="space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">6.</span> Design Patterns Used in Spring Boot</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Framework-level applications of classic design patterns frequently asked in Java backend interviews.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-3">Design Pattern</th><th class="px-4 py-3">Spring Example</th><th class="px-4 py-3">Usage</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2.5 font-semibold">Singleton</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">@Service, @Component</td><td class="px-4 py-2.5">Default bean scope (one instance per IoC container)</td></tr>
+                <tr><td class="px-4 py-2.5 font-semibold">Factory</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">BeanFactory, ApplicationContext</td><td class="px-4 py-2.5">Bean creation and lifecycle management</td></tr>
+                <tr><td class="px-4 py-2.5 font-semibold">Proxy</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">@Transactional, @Cacheable</td><td class="px-4 py-2.5">AOP method interception & declarative caching/transactions</td></tr>
+                <tr><td class="px-4 py-2.5 font-semibold">Template Method</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">JdbcTemplate, RestTemplate</td><td class="px-4 py-2.5">Fixed connection/cleanup workflow with custom callbacks</td></tr>
+                <tr><td class="px-4 py-2.5 font-semibold">Observer</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">ApplicationEventPublisher</td><td class="px-4 py-2.5">Application-wide event publishing and listeners</td></tr>
+                <tr><td class="px-4 py-2.5 font-semibold">Adapter</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">HandlerAdapter (Spring MVC)</td><td class="px-4 py-2.5">Adapting different controller/handler types</td></tr>
+                <tr><td class="px-4 py-2.5 font-semibold">Chain of Responsibility</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">Spring Security FilterChain</td><td class="px-4 py-2.5">Sequential authentication/authorization filters</td></tr>
+                <tr><td class="px-4 py-2.5 font-semibold">Front Controller</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">DispatcherServlet</td><td class="px-4 py-2.5">Central HTTP request routing</td></tr>
+                <tr><td class="px-4 py-2.5 font-semibold">Builder</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">ResponseEntity, UriComponentsBuilder</td><td class="px-4 py-2.5">Fluent object construction</td></tr>
+                <tr><td class="px-4 py-2.5 font-semibold">Decorator</td><td class="px-4 py-2.5 font-mono text-xs text-indigo-600 dark:text-indigo-400">HttpServletRequestWrapper</td><td class="px-4 py-2.5">Wrapping servlet request/response with extra behavior</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>6.1 Spring Bean Lifecycle & Singleton Scope</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TD
+    A["Spring Application Starts"] --> B["ApplicationContext"]
+    B --> C["Bean Creation"]
+    C --> D["Dependency Injection"]
+    D --> E["Initialization"]
+    E --> F["Bean Available"]
+    F --> G["Bean Used by Components"]
+            </script>
+            <div class="diagram-render p-4 min-h-[160px] flex items-center justify-center"></div>
+          </div>
+
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>6.2 Proxy Pattern — @Transactional Flow</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+sequenceDiagram
+    participant C as Client
+    participant P as Spring Proxy
+    participant T as Transaction Manager
+    participant S as Service
+    participant DB as Database
+    C->>P: call service method
+    P->>T: begin transaction
+    P->>S: invoke target method
+    S->>DB: execute SQL
+    DB-->>S: result
+    S-->>P: return
+    P->>T: commit or rollback
+    P-->>C: return result
+            </script>
+            <div class="diagram-render p-4 min-h-[160px] flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-4 rounded-r-xl text-sm space-y-1">
+          <p><strong>Key Spring Interview Gotchas:</strong></p>
+          <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1">
+            <li>Spring's default Singleton scope means <strong>one bean instance per Spring IoC container</strong>, not necessarily one per JVM.</li>
+            <li>In default proxy-based AOP, <strong>self-invocation</strong> (a method calling another <code>@Transactional</code> method in the same class via <code>this</code>) bypasses the proxy!</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 7: SOLID PRINCIPLES -->
+      <section id="sec-7" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">7.</span> Design Patterns & SOLID Principles</h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-3">Principle</th><th class="px-4 py-3">Meaning</th><th class="px-4 py-3">Related Patterns</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2.5 font-bold text-indigo-600 dark:text-indigo-400">SRP</td><td class="px-4 py-2.5">Single Responsibility Principle</td><td class="px-4 py-2.5">Command, Facade</td></tr>
+                <tr><td class="px-4 py-2.5 font-bold text-indigo-600 dark:text-indigo-400">OCP</td><td class="px-4 py-2.5">Open/Closed Principle</td><td class="px-4 py-2.5">Strategy, Decorator</td></tr>
+                <tr><td class="px-4 py-2.5 font-bold text-indigo-600 dark:text-indigo-400">LSP</td><td class="px-4 py-2.5">Liskov Substitution Principle</td><td class="px-4 py-2.5">Strategy, Factory</td></tr>
+                <tr><td class="px-4 py-2.5 font-bold text-indigo-600 dark:text-indigo-400">ISP</td><td class="px-4 py-2.5">Interface Segregation Principle</td><td class="px-4 py-2.5">Adapter, Strategy</td></tr>
+                <tr><td class="px-4 py-2.5 font-bold text-indigo-600 dark:text-indigo-400">DIP</td><td class="px-4 py-2.5">Dependency Inversion Principle</td><td class="px-4 py-2.5">Strategy, Bridge, Factory</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: COMMONLY CONFUSED PATTERNS -->
+      <section id="sec-8" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">8.</span> Commonly Confused Patterns — Side-by-Side</h2>
+        <div class="grid md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2">
+            <h3 class="font-bold text-indigo-600 dark:text-indigo-400">8.1 Factory Method vs Abstract Factory</h3>
+            <p><strong>Factory Method:</strong> Creates objects via an overridable creation method in creator subclasses.</p>
+            <p><strong>Abstract Factory:</strong> Creates <em>families</em> of related objects (e.g., Windows Button + Checkbox).</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2">
+            <h3 class="font-bold text-indigo-600 dark:text-indigo-400">8.2 Factory vs Builder</h3>
+            <p><strong>Factory:</strong> Focuses on <em>which</em> concrete object to instantiate (e.g., Payment implementation).</p>
+            <p><strong>Builder:</strong> Focuses on <em>how</em> to construct a complex object step by step (optional fields).</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2 md:col-span-2">
+            <h3 class="font-bold text-indigo-600 dark:text-indigo-400">8.3 Adapter vs Decorator vs Proxy</h3>
+            <div class="grid sm:grid-cols-3 gap-2 pt-1">
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70"><strong>Adapter:</strong> Converts an incompatible interface (3rd-party gateway).</div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70"><strong>Decorator:</strong> Adds dynamic behavior while keeping the same interface (Coffee toppings).</div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70"><strong>Proxy:</strong> Controls access to a target object (lazy loading, security, AOP).</div>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2">
+            <h3 class="font-bold text-indigo-600 dark:text-indigo-400">8.4 Strategy vs State</h3>
+            <p><strong>Strategy:</strong> Client selects an interchangeable algorithm (Payment method).</p>
+            <p><strong>State:</strong> Behavior changes automatically based on internal state transitions (Order lifecycle).</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2">
+            <h3 class="font-bold text-indigo-600 dark:text-indigo-400">8.5 Observer vs Mediator</h3>
+            <p><strong>Observer:</strong> One-to-many broadcast from publisher to subscribers (Event listeners).</p>
+            <p><strong>Mediator:</strong> Centralized hub coordinating many-to-many colleagues (Chat room).</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2">
+            <h3 class="font-bold text-indigo-600 dark:text-indigo-400">8.6 Template Method vs Strategy</h3>
+            <p><strong>Template Method:</strong> Uses <em>inheritance</em>; parent fixes skeleton, subclasses override steps.</p>
+            <p><strong>Strategy:</strong> Uses <em>composition</em>; entire algorithm is swapped at runtime.</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2">
+            <h3 class="font-bold text-indigo-600 dark:text-indigo-400">8.7 Command vs Strategy</h3>
+            <p><strong>Command:</strong> Encapsulates a <em>request/action</em> (supports undo, queuing, logging).</p>
+            <p><strong>Strategy:</strong> Encapsulates an <em>algorithm</em> (how to perform a task).</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2 md:col-span-2">
+            <h3 class="font-bold text-indigo-600 dark:text-indigo-400">8.8 Facade vs Mediator</h3>
+            <p><strong>Facade:</strong> Provides a simplified unified entry point to a complex subsystem. <strong>Mediator:</strong> Coordinates peer-to-peer communication between colleague objects so they don't reference each other directly.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: INTERACTIVE SCENARIO IDENTIFIER QUIZ -->
+      <section id="sec-9" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">9.</span> Identify the Right Pattern (Interactive Quiz)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Enable Quiz Mode to blur answers, then click any row to test your instinct.</p>
+          </div>
+          <button onclick="toggleQuizMode()" id="quizToggleBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+            🧠 Enable Quiz Mode
+          </button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-5 py-3">Requirement / Interview Problem</th><th class="px-5 py-3">Pattern</th></tr>
+              </thead>
+              <tbody id="scenarioQuizBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 10: 46 INTERVIEW QUESTIONS CHECKLIST -->
+      <section id="sec-10" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">10.</span> 46 Java Design Patterns Interview Questions</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Check off questions as you practice explaining them out loud.</p>
+          </div>
+          <span id="qProgress" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">0 / 46 Practiced</span>
+        </div>
+        <div id="interviewQuestionsContainer" class="grid md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- SECTION 11: RECOMMENDED LEARNING ORDER -->
+      <section id="sec-11" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">11.</span> Recommended 8-Phase Learning Order</h2>
+        <div id="learningOrderContainer" class="grid sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- SECTION 12: QUICK REVISION CHEAT SHEET -->
+      <section id="sec-12" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">12.</span> Final Quick Revision Cheat Sheet</h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-3">Category</th><th class="px-4 py-3">Pattern</th><th class="px-4 py-3">One-Line Revision</th></tr>
+              </thead>
+              <tbody id="cheatSheetBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 13: HOW TO EXPLAIN + MERMAID REFERENCE -->
+      <section id="sec-13" class="space-y-6 pb-12">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">13.</span> How to Explain Any Pattern in 2–3 Minutes</h2>
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-base">5-Point Interview Answer Framework</h3>
+            <ol class="list-decimal list-inside text-sm space-y-2 text-slate-600 dark:text-slate-300">
+              <li><strong>Problem:</strong> What design problem does it solve?</li>
+              <li><strong>Purpose:</strong> Why is this pattern needed?</li>
+              <li><strong>Structure:</strong> What are the classes and their relationships?</li>
+              <li><strong>Implementation:</strong> How do you implement it cleanly in Java?</li>
+              <li><strong>Application:</strong> Where have you used it in Spring Boot or real LLD?</li>
+            </ol>
+            <div class="mt-3 p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-xs space-y-1 text-emerald-900 dark:text-emerald-200">
+              <div class="font-bold">Example — Strategy Pattern Answer:</div>
+              <p><strong>Problem:</strong> Multiple payment methods need different algorithms. <strong>Purpose:</strong> Eliminate coupled <code>if/else</code> blocks. <strong>Structure:</strong> <code>PaymentStrategy</code> + concrete classes + <code>PaymentService</code>. <strong>Java:</strong> Interface polymorphism + constructor injection. <strong>Use:</strong> Checkout payments, discounts, routing.</p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-base">Mermaid Class Diagram Relationship Reference</h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 uppercase">
+                  <tr><th class="px-3 py-2">Syntax</th><th class="px-3 py-2">Meaning</th><th class="px-3 py-2">Example</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="px-3 py-2 font-mono font-semibold">A &lt;|-- B</td><td class="px-3 py-2">Inheritance</td><td class="px-3 py-2">Creator → Concrete Creator</td></tr>
+                  <tr><td class="px-3 py-2 font-mono font-semibold">A &lt;|.. B</td><td class="px-3 py-2">Implements</td><td class="px-3 py-2">PaymentStrategy → UpiPayment</td></tr>
+                  <tr><td class="px-3 py-2 font-mono font-semibold">A --&gt; B</td><td class="px-3 py-2">Association</td><td class="px-3 py-2">Service → Strategy</td></tr>
+                  <tr><td class="px-3 py-2 font-mono font-semibold">A *-- B</td><td class="px-3 py-2">Composition</td><td class="px-3 py-2">Strong lifecycle ownership</td></tr>
+                  <tr><td class="px-3 py-2 font-mono font-semibold">A o-- B</td><td class="px-3 py-2">Aggregation</td><td class="px-3 py-2">Folder → FileSystemItem</td></tr>
+                  <tr><td class="px-3 py-2 font-mono font-semibold">A ..&gt; B</td><td class="px-3 py-2">Dependency</td><td class="px-3 py-2">Factory creates product</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Diagram Expand Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Copied!
+  </div>
+
+  <script>
+    // =========================================================================
+    // VERIFIED DATA FOR ALL 23 GOF JAVA DESIGN PATTERNS
+    // =========================================================================
+    const PATTERNS = [
+      // -------------------- CREATIONAL (5) --------------------
+      {
+        id: "singleton", num: "3.1", name: "Singleton Pattern", category: "creational",
+        oneLine: "Ensure only one instance exists with a global access point",
+        purpose: "Ensure that a class has only one instance and provide a global access point to it. Real-world examples: Logger, Application configuration, Cache manager, Connection pool.",
+        problem: "Multiple parts of an application independently instantiate configuration or resource managers (new DatabaseConfig()), wasting resources and causing inconsistent shared state.",
+        solution: "Make the constructor private, control instantiation inside the class, and expose a thread-safe global access point.",
+        diagrams: [{
+          title: "Singleton Class Diagram",
+          code: `classDiagram
+    class AppConfigManager {
+        <<Singleton>>
+        -volatile AppConfigManager instance$
+        -Map~String, String~ settings
+        -AppConfigManager()
+        +getInstance()$ AppConfigManager
+        +get(String key) String
+    }
+    class UserService
+    class OrderService
+    UserService --> AppConfigManager : uses
+    OrderService --> AppConfigManager : uses`
+        }],
+        codeTabs: [
+          {
+            label: "✅ Double-Checked Locking (Interview Classic)",
+            code: `import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class AppConfigManager {
+
+    // 'volatile' prevents instruction reordering & ensures visibility across threads
+    private static volatile AppConfigManager instance;
+    private final Map<String, String> settings = new ConcurrentHashMap<>();
+
+    // Private constructor with reflection guard
+    private AppConfigManager() {
+        if (instance != null) {
+            throw new IllegalStateException("Singleton already initialized!");
+        }
+        settings.put("db.url", "jdbc:postgresql://localhost:5432/shop");
+        settings.put("cache.ttl", "300");
+    }
+
+    public static AppConfigManager getInstance() {
+        AppConfigManager localRef = instance; // single volatile read on fast path
+        if (localRef == null) {
+            synchronized (AppConfigManager.class) {
+                localRef = instance;
+                if (localRef == null) {
+                    instance = localRef = new AppConfigManager();
+                }
+            }
+        }
+        return localRef;
+    }
+
+    public String get(String key) {
+        return settings.get(key);
+    }
+
+    public static void main(String[] args) {
+        AppConfigManager c1 = AppConfigManager.getInstance();
+        AppConfigManager c2 = AppConfigManager.getInstance();
+        System.out.println("DB URL: " + c1.get("db.url"));
+        System.out.println("Same instance? " + (c1 == c2)); // true
+    }
+}`
+          },
+          {
+            label: "⚡ Bill Pugh Static Holder (Lazy & Lock-Free)",
+            code: `public final class DatabasePool {
+
+    private DatabasePool() {
+        System.out.println("Initializing Database Connection Pool...");
+    }
+
+    // JVM guarantees thread-safe, lazy class loading of inner static class
+    private static final class Holder {
+        private static final DatabasePool INSTANCE = new DatabasePool();
+    }
+
+    public static DatabasePool getInstance() {
+        return Holder.INSTANCE;
+    }
+
+    public void query(String sql) {
+        System.out.println("Executing: " + sql);
+    }
+
+    public static void main(String[] args) {
+        DatabasePool p1 = DatabasePool.getInstance();
+        DatabasePool p2 = DatabasePool.getInstance();
+        p1.query("SELECT * FROM orders");
+        System.out.println("Same instance? " + (p1 == p2)); // true
+    }
+}`
+          },
+          {
+            label: "🛡️ Enum Singleton (Effective Java Recommended)",
+            code: `public enum DatabaseConfig {
+
+    INSTANCE;
+
+    public void connect() {
+        System.out.println("Database Connected via Enum Singleton");
+    }
+
+    public static void main(String[] args) {
+        DatabaseConfig db1 = DatabaseConfig.INSTANCE;
+        DatabaseConfig db2 = DatabaseConfig.INSTANCE;
+        db1.connect();
+        System.out.println("Same instance? " + (db1 == db2)); // true
+    }
+}`
+          },
+          {
+            label: "❌ Before Pattern",
+            code: `class DatabaseConfig {
+    public void connect() {
+        System.out.println("Database Connected");
+    }
+}
+
+class UserService {
+    DatabaseConfig config = new DatabaseConfig(); // Instance 1
+}
+
+class OrderService {
+    DatabaseConfig config = new DatabaseConfig(); // Instance 2 (duplicate!)
+}`
+          }
+        ],
+        points: [
+          "<strong>Why <code>volatile</code> in Double-Checked Locking?</strong> Prevents JVM instruction reordering so another thread never sees a half-constructed object reference.",
+          "<strong>Bill Pugh Holder:</strong> Best lazy-loaded, lock-free approach using JVM class initialization guarantees.",
+          "<strong>Enum Singleton:</strong> Automatically thread-safe and immune to Reflection and Serialization duplication attacks.",
+          "<strong>Scope Gotcha:</strong> A Java Singleton is one instance per <em>ClassLoader</em> (and in Spring, one bean per <em>IoC container</em>), not across a distributed cluster."
+        ]
+      },
+      {
+        id: "factory-method", num: "3.2", name: "Factory Method Pattern", category: "creational",
+        oneLine: "Delegate object creation to subclasses via a factory method",
+        purpose: "Define an interface for creating an object while allowing subclasses to decide which concrete class to instantiate (e.g., Email, SMS, Push notifications).",
+        problem: "NotificationService directly instantiates concrete classes using if/else chains—coupling business logic to creation and violating OCP.",
+        solution: "Declare an abstract factory method in a Creator base class and let concrete Creator subclasses instantiate the right product.",
+        diagrams: [{
+          title: "Factory Method Class Diagram",
+          code: `classDiagram
+    class Notification {
+        <<interface>>
+        +send() void
+    }
+    class EmailNotification { +send() void }
+    class SMSNotification { +send() void }
+    class NotificationCreator {
+        <<abstract>>
+        #createNotification() Notification
+        +notifyUser() void
+    }
+    class EmailCreator { #createNotification() Notification }
+    class SMSCreator { #createNotification() Notification }
+    Notification <|.. EmailNotification
+    Notification <|.. SMSNotification
+    NotificationCreator <|-- EmailCreator
+    NotificationCreator <|-- SMSCreator
+    NotificationCreator ..> Notification : creates`
+        }],
+        codeTabs: [
+          {
+            label: "✅ After Pattern (GoF Factory Method)",
+            code: `interface Notification {
+    void send();
+}
+
+class EmailNotification implements Notification {
+    @Override
+    public void send() {
+        System.out.println("Email Sent");
+    }
+}
+
+class SMSNotification implements Notification {
+    @Override
+    public void send() {
+        System.out.println("SMS Sent");
+    }
+}
+
+abstract class NotificationCreator {
+    protected abstract Notification createNotification();
+
+    public void notifyUser() {
+        Notification notification = createNotification();
+        notification.send();
+    }
+}
+
+class EmailCreator extends NotificationCreator {
+    @Override
+    protected Notification createNotification() {
+        return new EmailNotification();
+    }
+}
+
+class SMSCreator extends NotificationCreator {
+    @Override
+    protected Notification createNotification() {
+        return new SMSNotification();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        NotificationCreator creator = new EmailCreator();
+        creator.notifyUser(); // Email Sent
+
+        creator = new SMSCreator();
+        creator.notifyUser(); // SMS Sent
+    }
+}`
+          },
+          {
+            label: "❌ Before Pattern (Coupled if/else)",
+            code: `class NotificationService {
+    public void notifyUser(String type) {
+        Notification notification;
+        if ("EMAIL".equalsIgnoreCase(type)) {
+            notification = new EmailNotification();
+        } else if ("SMS".equalsIgnoreCase(type)) {
+            notification = new SMSNotification();
+        } else {
+            throw new IllegalArgumentException("Invalid type: " + type);
+        }
+        notification.send();
+    }
+}`
+          }
+        ],
+        points: [
+          "<strong>Simple Factory vs Factory Method:</strong> A static <code>Factory.create(type)</code> using <code>if/switch</code> is a <em>Simple Factory</em> (not a GoF 23 pattern). GoF Factory Method uses a Creator hierarchy with an overridable creation method.",
+          "Decouples business workflow (<code>notifyUser()</code>) from concrete product classes."
+        ]
+      },
+      {
+        id: "abstract-factory", num: "3.3", name: "Abstract Factory Pattern", category: "creational",
+        oneLine: "Create families of related objects without concrete classes",
+        purpose: "Provide an interface for creating families of related or dependent objects without specifying their concrete classes (e.g., Windows vs Mac UI components).",
+        problem: "Instantiating UI components directly allows mixing incompatible families (e.g., WindowsButton + MacCheckbox).",
+        solution: "Create an abstract factory interface (UIFactory) with concrete implementations (WindowsFactory, MacFactory) that guarantee compatible product families.",
+        diagrams: [{
+          title: "Abstract Factory Class Diagram",
+          code: `classDiagram
+    class UIFactory {
+        <<interface>>
+        +createButton() Button
+        +createCheckbox() Checkbox
+    }
+    class WindowsFactory
+    class MacFactory
+    class Button { <<interface>> +render() void }
+    class Checkbox { <<interface>> +render() void }
+    class WindowsButton
+    class MacButton
+    class WindowsCheckbox
+    class MacCheckbox
+    UIFactory <|.. WindowsFactory
+    UIFactory <|.. MacFactory
+    Button <|.. WindowsButton
+    Button <|.. MacButton
+    Checkbox <|.. WindowsCheckbox
+    Checkbox <|.. MacCheckbox
+    WindowsFactory ..> WindowsButton : creates
+    WindowsFactory ..> WindowsCheckbox : creates
+    MacFactory ..> MacButton : creates
+    MacFactory ..> MacCheckbox : creates`
+        }],
+        codeTabs: [
+          {
+            label: "✅ After Pattern",
+            code: `interface Button { void render(); }
+interface Checkbox { void render(); }
+
+class WindowsButton implements Button {
+    @Override public void render() { System.out.println("Windows Button"); }
+}
+class WindowsCheckbox implements Checkbox {
+    @Override public void render() { System.out.println("Windows Checkbox"); }
+}
+class MacButton implements Button {
+    @Override public void render() { System.out.println("Mac Button"); }
+}
+class MacCheckbox implements Checkbox {
+    @Override public void render() { System.out.println("Mac Checkbox"); }
+}
+
+interface UIFactory {
+    Button createButton();
+    Checkbox createCheckbox();
+}
+
+class WindowsFactory implements UIFactory {
+    @Override public Button createButton() { return new WindowsButton(); }
+    @Override public Checkbox createCheckbox() { return new WindowsCheckbox(); }
+}
+
+class MacFactory implements UIFactory {
+    @Override public Button createButton() { return new MacButton(); }
+    @Override public Checkbox createCheckbox() { return new MacCheckbox(); }
+}
+
+class Application {
+    private final Button button;
+    private final Checkbox checkbox;
+
+    Application(UIFactory factory) {
+        this.button = factory.createButton();
+        this.checkbox = factory.createCheckbox();
+    }
+
+    public void renderUI() {
+        button.render();
+        checkbox.render();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Application app = new Application(new WindowsFactory());
+        app.renderUI();
+    }
+}`
+          },
+          {
+            label: "❌ Before Pattern (Mismatched Family)",
+            code: `// Application can accidentally mix incompatible platform widgets
+Button button = new WindowsButton();
+Checkbox checkbox = new MacCheckbox();`
+          }
+        ],
+        points: [
+          "Guarantees compatibility across products within the same family.",
+          "Adding a new product family (e.g., LinuxFactory) is easy; adding a new product type (e.g., Slider) requires updating the UIFactory interface."
+        ]
+      },
+      {
+        id: "builder", num: "3.4", name: "Builder Pattern", category: "creational",
+        oneLine: "Construct complex immutable objects step by step",
+        purpose: "Construct complex objects step by step, especially when an object has many optional parameters (API requests, immutable DTOs, configs).",
+        problem: "Telescoping constructors with many parameters are unreadable and prone to parameter-order bugs.",
+        solution: "Use a static nested Builder class with fluent method chaining, mandatory field validation in build(), and a private constructor.",
+        diagrams: [{
+          title: "Builder Class Diagram",
+          code: `classDiagram
+    class Employee {
+        -int id
+        -String name
+        -String department
+        -String location
+        -Employee(Builder)
+    }
+    class Builder {
+        -int id
+        -String name
+        -String department
+        -String location
+        +id(int) Builder
+        +name(String) Builder
+        +department(String) Builder
+        +location(String) Builder
+        +build() Employee
+    }
+    Builder ..> Employee : constructs`
+        }],
+        codeTabs: [
+          {
+            label: "✅ After Pattern (Immutable + Validated)",
+            code: `import java.util.Objects;
+
+public final class Employee {
+    private final int id;
+    private final String name;
+    private final String department;
+    private final String location;
+
+    private Employee(Builder builder) {
+        this.id = builder.id;
+        this.name = builder.name;
+        this.department = builder.department;
+        this.location = builder.location;
+    }
+
+    @Override
+    public String toString() {
+        return "Employee{id=" + id + ", name='" + name + "', dept='" + department + "', loc='" + location + "'}";
+    }
+
+    public static class Builder {
+        private final int id;      // Mandatory
+        private final String name; // Mandatory
+        private String department = "General"; // Optional default
+        private String location = "Remote";    // Optional default
+
+        public Builder(int id, String name) {
+            this.id = id;
+            this.name = Objects.requireNonNull(name, "Name cannot be null");
+        }
+
+        public Builder department(String department) {
+            this.department = department;
+            return this;
+        }
+
+        public Builder location(String location) {
+            this.location = location;
+            return this;
+        }
+
+        public Employee build() {
+            return new Employee(this);
+        }
+    }
+
+    public static void main(String[] args) {
+        Employee employee = new Employee.Builder(101, "John")
+                .department("IT")
+                .location("Hyderabad")
+                .build();
+        System.out.println(employee);
+    }
+}`
+          },
+          {
+            label: "❌ Before Pattern (Telescoping Constructor)",
+            code: `class Employee {
+    private int id;
+    private String name;
+    private String department;
+    private String location;
+
+    Employee(int id, String name, String department, String location) {
+        this.id = id;
+        this.name = name;
+        this.department = department;
+        this.location = location;
+    }
+}`
+          }
+        ],
+        points: [
+          "Eliminates telescoping constructors and enforces immutability with <code>final</code> fields.",
+          "Validate invariants and mandatory parameters inside the Builder constructor or <code>build()</code>.",
+          "Used heavily in Java/Spring: <code>StringBuilder</code>, <code>ResponseEntity</code>, and Lombok's <code>@Builder</code>."
+        ]
+      },
+      {
+        id: "prototype", num: "3.5", name: "Prototype Pattern", category: "creational",
+        oneLine: "Create new objects by cloning an existing prototype",
+        purpose: "Create new objects by cloning an existing instance instead of repeating expensive initialization (document templates, configs, game entities).",
+        problem: "Constructing similar complex objects from scratch repeatedly is costly.",
+        solution: "Expose a clone/copy mechanism on a prototype instance to duplicate its state safely.",
+        diagrams: [{
+          title: "Prototype Class Diagram",
+          code: `classDiagram
+    class Prototype {
+        <<interface>>
+        +clone() Prototype
+    }
+    class Employee {
+        -int id
+        -String name
+        -List~String~ skills
+        +clone() Employee
+    }
+    Prototype <|.. Employee`
+        }],
+        codeTabs: [
+          {
+            label: "✅ Deep Copy Prototype (Verified Safe)",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class Employee implements Cloneable {
+    private final int id;
+    private final String name;
+    private List<String> skills;
+
+    public Employee(int id, String name, List<String> skills) {
+        this.id = id;
+        this.name = name;
+        this.skills = new ArrayList<>(skills);
+    }
+
+    @Override
+    public Employee clone() {
+        try {
+            Employee copy = (Employee) super.clone();
+            // Deep copy mutable nested list so clones stay independent
+            copy.skills = new ArrayList<>(this.skills);
+            return copy;
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    public List<String> getSkills() { return skills; }
+
+    public void display() {
+        System.out.println(id + " | " + name + " | " + skills);
+    }
+
+    public static void main(String[] args) {
+        Employee prototype = new Employee(101, "John", List.of("Java", "Spring"));
+        Employee e1 = prototype.clone();
+        Employee e2 = prototype.clone();
+        e1.getSkills().add("Kafka");
+
+        e1.display(); // [Java, Spring, Kafka]
+        e2.display(); // [Java, Spring] — unaffected thanks to deep copy!
+        System.out.println("Same ref? " + (e1 == e2)); // false
+    }
+}`
+          }
+        ],
+        points: [
+          "<strong>Shallow Copy vs Deep Copy:</strong> <code>Object.clone()</code> does a shallow copy (sharing nested mutable references). Deep copy clones nested mutable objects (like <code>skills</code> above).",
+          "In modern production Java, explicit <strong>copy constructors</strong> or factory copy methods are often preferred over <code>Cloneable</code>."
+        ]
+      },
+
+      // -------------------- STRUCTURAL (7) --------------------
+      {
+        id: "adapter", num: "4.1", name: "Adapter Pattern", category: "structural",
+        oneLine: "Convert an incompatible interface into the expected one",
+        purpose: "Convert one interface into another interface expected by the client (e.g., integrating a 3rd-party payment gateway or legacy library).",
+        problem: "Application expects PaymentProcessor.pay(), but ThirdPartyGateway exposes makePayment().",
+        solution: "Create a PaymentAdapter that implements PaymentProcessor and delegates calls to ThirdPartyGateway via composition.",
+        diagrams: [{
+          title: "Adapter Class Diagram",
+          code: `classDiagram
+    class PaymentProcessor { <<interface>> +pay(double) void }
+    class ThirdPartyGateway { +makePayment(double) void }
+    class PaymentAdapter {
+        -ThirdPartyGateway gateway
+        +pay(double) void
+    }
+    class PaymentService {
+        -PaymentProcessor processor
+        +checkout(double) void
+    }
+    PaymentProcessor <|.. PaymentAdapter
+    PaymentAdapter --> ThirdPartyGateway
+    PaymentService --> PaymentProcessor`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern (Object Adapter)",
+          code: `interface PaymentProcessor {
+    void pay(double amount);
+}
+
+class ThirdPartyGateway {
+    public void makePayment(double amount) {
+        System.out.println("Paid via 3rd-Party Gateway: " + amount);
+    }
+}
+
+class PaymentAdapter implements PaymentProcessor {
+    private final ThirdPartyGateway gateway;
+
+    public PaymentAdapter(ThirdPartyGateway gateway) {
+        this.gateway = gateway;
+    }
+
+    @Override
+    public void pay(double amount) {
+        gateway.makePayment(amount);
+    }
+}
+
+class PaymentService {
+    private final PaymentProcessor processor;
+
+    PaymentService(PaymentProcessor processor) {
+        this.processor = processor;
+    }
+
+    public void checkout(double amount) {
+        processor.pay(amount);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        PaymentProcessor processor = new PaymentAdapter(new ThirdPartyGateway());
+        PaymentService service = new PaymentService(processor);
+        service.checkout(1500);
+    }
+}`
+        }],
+        points: [
+          "<strong>Object Adapter</strong> uses composition (preferred in Java); <strong>Class Adapter</strong> uses inheritance.",
+          "Adapter <em>changes</em> the interface presented to the client; Decorator keeps the same interface and adds behavior."
+        ]
+      },
+      {
+        id: "bridge", num: "4.2", name: "Bridge Pattern", category: "structural",
+        oneLine: "Decouple abstraction from implementation to evolve independently",
+        purpose: "Separate an abstraction from its implementation so both hierarchies can vary independently (e.g., Remote Controls vs Devices like TV & Radio).",
+        problem: "Creating a subclass for every combination (BasicTVRemote, AdvancedTVRemote, BasicRadioRemote, AdvancedRadioRemote) causes class explosion.",
+        solution: "Replace inheritance across dimensions with composition: Remote holds a reference to a Device interface.",
+        diagrams: [{
+          title: "Bridge Class Diagram",
+          code: `classDiagram
+    class Device { <<interface>> +turnOn() void +turnOff() void }
+    class TV { +turnOn() void +turnOff() void }
+    class Radio { +turnOn() void +turnOff() void }
+    class Remote {
+        #Device device
+        +powerOn() void
+        +powerOff() void
+    }
+    class AdvancedRemote { +mute() void }
+    Device <|.. TV
+    Device <|.. Radio
+    Remote --> Device : bridge
+    Remote <|-- AdvancedRemote`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `interface Device {
+    void turnOn();
+    void turnOff();
+}
+
+class TV implements Device {
+    @Override public void turnOn() { System.out.println("TV ON"); }
+    @Override public void turnOff() { System.out.println("TV OFF"); }
+}
+
+class Radio implements Device {
+    @Override public void turnOn() { System.out.println("Radio ON"); }
+    @Override public void turnOff() { System.out.println("Radio OFF"); }
+}
+
+class Remote {
+    protected final Device device;
+
+    Remote(Device device) { this.device = device; }
+    public void powerOn() { device.turnOn(); }
+    public void powerOff() { device.turnOff(); }
+}
+
+class AdvancedRemote extends Remote {
+    AdvancedRemote(Device device) { super(device); }
+    public void mute() { System.out.println("Device Muted"); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        AdvancedRemote remote = new AdvancedRemote(new TV());
+        remote.powerOn();
+        remote.mute();
+        remote.powerOff();
+    }
+}`
+        }],
+        points: [
+          "Prevents N × M class explosion when two dimensions vary independently.",
+          "Uses composition to bridge the Abstraction hierarchy and the Implementation hierarchy."
+        ]
+      },
+      {
+        id: "composite", num: "4.3", name: "Composite Pattern", category: "structural",
+        oneLine: "Treat individual objects and tree groups uniformly",
+        purpose: "Compose objects into tree structures to represent part-whole hierarchies (Files & Folders, Org charts, UI menus).",
+        problem: "Without a shared abstraction, a Folder cannot naturally contain both Files and nested Folders without type-checking.",
+        solution: "Define a common component interface (FileSystemItem) implemented by both Leaf (File) and Composite (Folder).",
+        diagrams: [{
+          title: "Composite Class Diagram",
+          code: `classDiagram
+    class FileSystemItem { <<interface>> +show(String) void }
+    class FileItem { -String name +show(String) void }
+    class Folder {
+        -String name
+        -List~FileSystemItem~ children
+        +add(FileSystemItem) void
+        +show(String) void
+    }
+    FileSystemItem <|.. FileItem
+    FileSystemItem <|.. Folder
+    Folder o-- FileSystemItem : contains`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern (Tree Traversal)",
+          code: `import java.util.ArrayList;
+import java.util.List;
+
+interface FileSystemItem {
+    void show(String indent);
+}
+
+class FileItem implements FileSystemItem {
+    private final String name;
+    FileItem(String name) { this.name = name; }
+
+    @Override
+    public void show(String indent) {
+        System.out.println(indent + "📄 File: " + name);
+    }
+}
+
+class Folder implements FileSystemItem {
+    private final String name;
+    private final List<FileSystemItem> children = new ArrayList<>();
+
+    Folder(String name) { this.name = name; }
+    public void add(FileSystemItem item) { children.add(item); }
+
+    @Override
+    public void show(String indent) {
+        System.out.println(indent + "📁 Folder: " + name);
+        for (FileSystemItem item : children) {
+            item.show(indent + "  ");
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Folder root = new Folder("Root");
+        Folder documents = new Folder("Documents");
+        documents.add(new FileItem("resume.pdf"));
+        root.add(documents);
+        root.add(new FileItem("photo.png"));
+        root.show("");
+    }
+}`
+        }],
+        points: [
+          "Client treats single objects (leaves) and nested groups (composites) identically.",
+          "Ideal for recursive tree structures."
+        ]
+      },
+      {
+        id: "decorator", num: "4.4", name: "Decorator Pattern", category: "structural",
+        oneLine: "Add functionality dynamically by wrapping objects",
+        purpose: "Attach additional responsibilities to an object dynamically at runtime without modifying its original class (Coffee toppings, Java I/O streams).",
+        problem: "Creating subclasses for every combination (MilkCoffee, SugarMilkCoffee, WhippedSugarMilkCoffee) causes subclass explosion.",
+        solution: "Create decorator classes implementing the same interface that wrap an instance and enhance its behavior.",
+        diagrams: [{
+          title: "Decorator Class Diagram",
+          code: `classDiagram
+    class Coffee { <<interface>> +cost() double }
+    class BasicCoffee { +cost() double }
+    class CoffeeDecorator {
+        <<abstract>>
+        #Coffee coffee
+        +cost() double
+    }
+    class MilkDecorator { +cost() double }
+    class SugarDecorator { +cost() double }
+    Coffee <|.. BasicCoffee
+    Coffee <|.. CoffeeDecorator
+    CoffeeDecorator <|-- MilkDecorator
+    CoffeeDecorator <|-- SugarDecorator
+    CoffeeDecorator --> Coffee : wraps`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `interface Coffee {
+    double cost();
+}
+
+class BasicCoffee implements Coffee {
+    @Override public double cost() { return 50.0; }
+}
+
+abstract class CoffeeDecorator implements Coffee {
+    protected final Coffee coffee;
+    CoffeeDecorator(Coffee coffee) { this.coffee = coffee; }
+}
+
+class MilkDecorator extends CoffeeDecorator {
+    MilkDecorator(Coffee coffee) { super(coffee); }
+    @Override public double cost() { return coffee.cost() + 10.0; }
+}
+
+class SugarDecorator extends CoffeeDecorator {
+    SugarDecorator(Coffee coffee) { super(coffee); }
+    @Override public double cost() { return coffee.cost() + 5.0; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Coffee coffee = new BasicCoffee();
+        coffee = new MilkDecorator(coffee);
+        coffee = new SugarDecorator(coffee);
+        System.out.println("Total Cost: " + coffee.cost()); // 65.0
+    }
+}`
+        }],
+        points: [
+          "Classic JDK example: <code>new BufferedReader(new InputStreamReader(System.in))</code>.",
+          "Supports the Open/Closed Principle via composition and wrapping."
+        ]
+      },
+      {
+        id: "facade", num: "4.5", name: "Facade Pattern", category: "structural",
+        oneLine: "Provide a simplified unified interface to a complex subsystem",
+        purpose: "Provide a simplified, high-level interface to a complex set of subsystem classes (e.g., Order checkout coordinating Inventory, Payment, and Shipping).",
+        problem: "Clients must directly instantiate and orchestrate multiple subsystem classes in the exact right order.",
+        solution: "Introduce an OrderFacade exposing a single checkout() method that orchestrates the subsystem internally.",
+        diagrams: [{
+          title: "Facade Class Diagram",
+          code: `classDiagram
+    class Client
+    class OrderFacade {
+        -Inventory inventory
+        -Payment payment
+        -Shipping shipping
+        +checkout() void
+    }
+    class Inventory { +checkStock() void }
+    class Payment { +pay() void }
+    class Shipping { +ship() void }
+    Client --> OrderFacade
+    OrderFacade --> Inventory
+    OrderFacade --> Payment
+    OrderFacade --> Shipping`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `class Inventory {
+    void checkStock() { System.out.println("Stock checked"); }
+}
+
+class Payment {
+    void pay() { System.out.println("Payment completed"); }
+}
+
+class Shipping {
+    void ship() { System.out.println("Order shipped"); }
+}
+
+class OrderFacade {
+    private final Inventory inventory = new Inventory();
+    private final Payment payment = new Payment();
+    private final Shipping shipping = new Shipping();
+
+    public void checkout() {
+        inventory.checkStock();
+        payment.pay();
+        shipping.ship();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        OrderFacade facade = new OrderFacade();
+        facade.checkout();
+    }
+}`
+        }],
+        points: [
+          "Reduces coupling between clients and subsystem internals without blocking direct subsystem access when needed.",
+          "Facade simplifies an interface; Adapter converts an incompatible interface."
+        ]
+      },
+      {
+        id: "flyweight", num: "4.6", name: "Flyweight Pattern", category: "structural",
+        oneLine: "Share immutable intrinsic state to drastically cut memory usage",
+        purpose: "Minimize memory usage by sharing common immutable state (intrinsic) across many fine-grained objects while passing unique context (extrinsic) at runtime.",
+        problem: "Storing duplicate font/size objects for every single character in a huge document wastes massive RAM.",
+        solution: "Cache and reuse immutable CharacterStyle objects via a thread-safe factory.",
+        diagrams: [{
+          title: "Flyweight Class Diagram",
+          code: `classDiagram
+    class CharacterStyle {
+        -String font
+        -int size
+        +display(char, int) void
+    }
+    class CharacterStyleFactory {
+        -Map~String, CharacterStyle~ styles
+        +getStyle(String, int) CharacterStyle
+    }
+    class Client
+    Client --> CharacterStyleFactory : requests
+    CharacterStyleFactory --> CharacterStyle : reuses`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern (Thread-Safe Factory)",
+          code: `import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+// Immutable Flyweight storing intrinsic (shared) state
+final class CharacterStyle {
+    private final String font;
+    private final int size;
+
+    CharacterStyle(String font, int size) {
+        this.font = font;
+        this.size = size;
+    }
+
+    // symbol & position are extrinsic (context-specific) state
+    public void display(char symbol, int position) {
+        System.out.println(symbol + " [" + font + ", " + size + "pt] at pos " + position);
+    }
+}
+
+class CharacterStyleFactory {
+    private static final Map<String, CharacterStyle> STYLES = new ConcurrentHashMap<>();
+
+    public static CharacterStyle getStyle(String font, int size) {
+        String key = font + "-" + size;
+        return STYLES.computeIfAbsent(key, k -> new CharacterStyle(font, size));
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        CharacterStyle s1 = CharacterStyleFactory.getStyle("Arial", 12);
+        CharacterStyle s2 = CharacterStyleFactory.getStyle("Arial", 12);
+        s1.display('A', 1);
+        s2.display('B', 2);
+        System.out.println("Reused same object? " + (s1 == s2)); // true
+    }
+}`
+        }],
+        points: [
+          "<strong>Intrinsic state:</strong> Shared, immutable, stored inside the flyweight.",
+          "<strong>Extrinsic state:</strong> Unique per usage, passed into methods by the client.",
+          "JDK examples: <code>Integer.valueOf()</code> cache (-128 to 127) and Java String Pool."
+        ]
+      },
+      {
+        id: "proxy", num: "4.7", name: "Proxy Pattern", category: "structural",
+        oneLine: "Provide a surrogate to control access, lazy-load, or intercept calls",
+        purpose: "Provide a substitute or placeholder for another object to control access to it (lazy loading, access control, caching, remote calls, Spring AOP).",
+        problem: "Eagerly loading heavy resources (like large images from disk) wastes memory if they are never displayed.",
+        solution: "Introduce an ImageProxy implementing Image that instantiates RealImage lazily only on the first display() call.",
+        diagrams: [{
+          title: "Proxy Class Diagram",
+          code: `classDiagram
+    class Image { <<interface>> +display() void }
+    class RealImage {
+        -String fileName
+        +display() void
+        -loadFromDisk() void
+    }
+    class ImageProxy {
+        -String fileName
+        -RealImage realImage
+        +display() void
+    }
+    Image <|.. RealImage
+    Image <|.. ImageProxy
+    ImageProxy --> RealImage : lazy access`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern (Virtual Proxy)",
+          code: `interface Image {
+    void display();
+}
+
+class RealImage implements Image {
+    private final String fileName;
+
+    RealImage(String fileName) {
+        this.fileName = fileName;
+        loadFromDisk();
+    }
+
+    private void loadFromDisk() {
+        System.out.println("Loading from disk: " + fileName);
+    }
+
+    @Override
+    public void display() {
+        System.out.println("Displaying: " + fileName);
+    }
+}
+
+class ImageProxy implements Image {
+    private final String fileName;
+    private RealImage realImage;
+
+    ImageProxy(String fileName) {
+        this.fileName = fileName;
+    }
+
+    @Override
+    public void display() {
+        if (realImage == null) {
+            realImage = new RealImage(fileName);
+        }
+        realImage.display();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Image image = new ImageProxy("photo.png");
+        System.out.println("Proxy created (not loaded yet)");
+        image.display(); // Loads & displays
+        image.display(); // Displays immediately from cached RealImage
+    }
+}`
+        }],
+        points: [
+          "Types: <strong>Virtual Proxy</strong> (lazy init), <strong>Protection Proxy</strong> (auth/permissions), <strong>Remote Proxy</strong> (RPC/RMI).",
+          "Core mechanism behind Spring's <code>@Transactional</code>, <code>@Cacheable</code>, and <code>@Async</code> via JDK Dynamic Proxy / CGLIB."
+        ]
+      },
+
+      // -------------------- BEHAVIORAL (11) --------------------
+      {
+        id: "chain-of-responsibility", num: "5.1", name: "Chain of Responsibility", category: "behavioral",
+        oneLine: "Pass requests along a chain of handlers until handled",
+        purpose: "Pass a request through a chain of handlers where each handler either processes it or forwards it to the next handler (Leave approval, Spring Security filters).",
+        problem: "One monolithic service contains all role/validation/approval if-else branches.",
+        solution: "Link independent Handler objects via setNext() so each handles its own responsibility cleanly.",
+        diagrams: [{
+          title: "Chain of Responsibility Class Diagram",
+          code: `classDiagram
+    class Handler {
+        <<abstract>>
+        #Handler next
+        +setNext(Handler) Handler
+        +handle(String) void
+    }
+    class AdminHandler { +handle(String) void }
+    class UserHandler { +handle(String) void }
+    Handler <|-- AdminHandler
+    Handler <|-- UserHandler
+    Handler --> Handler : next handler`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `abstract class Handler {
+    protected Handler next;
+
+    public Handler setNext(Handler next) {
+        this.next = next;
+        return next;
+    }
+
+    public abstract void handle(String role);
+}
+
+class AdminHandler extends Handler {
+    @Override
+    public void handle(String role) {
+        if ("ADMIN".equals(role)) {
+            System.out.println("Admin request processed");
+        } else if (next != null) {
+            next.handle(role);
+        } else {
+            System.out.println("Access denied");
+        }
+    }
+}
+
+class UserHandler extends Handler {
+    @Override
+    public void handle(String role) {
+        if ("USER".equals(role)) {
+            System.out.println("User request processed");
+        } else if (next != null) {
+            next.handle(role);
+        } else {
+            System.out.println("Access denied");
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Handler admin = new AdminHandler();
+        Handler user = new UserHandler();
+        admin.setNext(user);
+
+        admin.handle("USER");  // User request processed
+        admin.handle("GUEST"); // Access denied
+    }
+}`
+        }],
+        points: [
+          "Used extensively in Servlet <code>FilterChain</code> and Spring Security filter chains.",
+          "Handler order matters, and a request may reach the end unhandled if no fallback exists."
+        ]
+      },
+      {
+        id: "command", num: "5.2", name: "Command Pattern", category: "behavioral",
+        oneLine: "Encapsulate a request/action as a standalone object",
+        purpose: "Encapsulate a request as an object, enabling parameterization, queuing, logging, and undo/redo operations.",
+        problem: "Invoker (UI Button) is tightly coupled to Receiver methods and business-specific conditions.",
+        solution: "Wrap each action in a Command object implementing execute() and pass it to the Invoker.",
+        diagrams: [{
+          title: "Command Class Diagram",
+          code: `classDiagram
+    class Command { <<interface>> +execute() void }
+    class PlaceOrderCommand { -OrderService receiver +execute() void }
+    class CancelOrderCommand { -OrderService receiver +execute() void }
+    class OrderService { +placeOrder() void +cancelOrder() void }
+    class Button { -Command command +setCommand(Command) void +click() void }
+    Command <|.. PlaceOrderCommand
+    Command <|.. CancelOrderCommand
+    PlaceOrderCommand --> OrderService
+    CancelOrderCommand --> OrderService
+    Button --> Command`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `interface Command {
+    void execute();
+}
+
+class OrderService {
+    void placeOrder() { System.out.println("Order placed"); }
+    void cancelOrder() { System.out.println("Order cancelled"); }
+}
+
+class PlaceOrderCommand implements Command {
+    private final OrderService service;
+    PlaceOrderCommand(OrderService service) { this.service = service; }
+    @Override public void execute() { service.placeOrder(); }
+}
+
+class CancelOrderCommand implements Command {
+    private final OrderService service;
+    CancelOrderCommand(OrderService service) { this.service = service; }
+    @Override public void execute() { service.cancelOrder(); }
+}
+
+class Button {
+    private Command command;
+    public void setCommand(Command command) { this.command = command; }
+    public void click() {
+        if (command != null) command.execute();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        OrderService service = new OrderService();
+        Button button = new Button();
+
+        button.setCommand(new PlaceOrderCommand(service));
+        button.click();
+
+        button.setCommand(new CancelOrderCommand(service));
+        button.click();
+    }
+}`
+        }],
+        points: [
+          "Decouples request sender (Invoker) from executor (Receiver).",
+          "Enables undo/redo stacks, macro commands, and asynchronous job queues."
+        ]
+      },
+      {
+        id: "interpreter", num: "5.3", name: "Interpreter Pattern", category: "behavioral",
+        oneLine: "Define a grammar and evaluate expressions as an AST",
+        purpose: "Define a representation for a language's grammar along with an interpreter to evaluate expressions (math expressions, rule engines, simple query filters).",
+        problem: "Hardcoding expression strings in if/else blocks cannot scale to arbitrary nested expressions.",
+        solution: "Represent terminal and non-terminal grammar rules as an Expression tree that evaluates recursively.",
+        diagrams: [{
+          title: "Interpreter Class Diagram",
+          code: `classDiagram
+    class Expression { <<interface>> +interpret() int }
+    class NumberExpression { -int value +interpret() int }
+    class AddExpression { -Expression left -Expression right +interpret() int }
+    class SubtractExpression { -Expression left -Expression right +interpret() int }
+    Expression <|.. NumberExpression
+    Expression <|.. AddExpression
+    Expression <|.. SubtractExpression
+    AddExpression --> Expression : left & right
+    SubtractExpression --> Expression : left & right`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `interface Expression {
+    int interpret();
+}
+
+class NumberExpression implements Expression {
+    private final int value;
+    NumberExpression(int value) { this.value = value; }
+    @Override public int interpret() { return value; }
+}
+
+class AddExpression implements Expression {
+    private final Expression left, right;
+    AddExpression(Expression left, Expression right) {
+        this.left = left; this.right = right;
+    }
+    @Override public int interpret() { return left.interpret() + right.interpret(); }
+}
+
+class SubtractExpression implements Expression {
+    private final Expression left, right;
+    SubtractExpression(Expression left, Expression right) {
+        this.left = left; this.right = right;
+    }
+    @Override public int interpret() { return left.interpret() - right.interpret(); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        // Represents (5 + 3) - 2
+        Expression expr = new SubtractExpression(
+            new AddExpression(new NumberExpression(5), new NumberExpression(3)),
+            new NumberExpression(2)
+        );
+        System.out.println("Result: " + expr.interpret()); // 6
+    }
+}`
+        }],
+        points: [
+          "Best for small, simple grammars (e.g., Spring SpEL conceptually, rule filters).",
+          "For complex grammars, use parser generators like ANTLR."
+        ]
+      },
+      {
+        id: "iterator", num: "5.4", name: "Iterator Pattern", category: "behavioral",
+        oneLine: "Traverse elements without exposing internal collection structure",
+        purpose: "Provide a standard way to traverse elements of an aggregate object sequentially without exposing its underlying representation.",
+        problem: "Clients tightly coupled to internal array/list fields break whenever internal storage changes.",
+        solution: "Implement Iterable<T> and return an Iterator<T> so clients traverse uniformly using enhanced for-loops.",
+        diagrams: [{
+          title: "Iterator Class Diagram",
+          code: `classDiagram
+    class Iterable { <<interface>> +iterator() Iterator }
+    class Iterator { <<interface>> +hasNext() boolean +next() Object }
+    class EmployeeCollection { -List~String~ employees +iterator() Iterator }
+    Iterable <|.. EmployeeCollection
+    EmployeeCollection ..> Iterator : creates`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `import java.util.Iterator;
+import java.util.List;
+
+class EmployeeCollection implements Iterable<String> {
+    private final List<String> employees = List.of("John", "David", "Sam");
+
+    @Override
+    public Iterator<String> iterator() {
+        return employees.iterator();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        EmployeeCollection collection = new EmployeeCollection();
+        for (String employee : collection) {
+            System.out.println(employee);
+        }
+    }
+}`
+        }],
+        points: [
+          "Fail-fast iterators in Java Collections detect concurrent structural modification and throw <code>ConcurrentModificationException</code>.",
+          "<code>List.of(...)</code> guarantees unmodifiable iteration so callers cannot mutate internal state via <code>iterator.remove()</code>."
+        ]
+      },
+      {
+        id: "mediator", num: "5.5", name: "Mediator Pattern", category: "behavioral",
+        oneLine: "Centralize complex many-to-many object communication",
+        purpose: "Define an object that encapsulates how a set of objects interact, promoting loose coupling by preventing objects from referring to each other explicitly (Chat rooms, Air traffic control).",
+        problem: "Direct peer-to-peer communication creates a tangled web of O(N²) dependencies.",
+        solution: "Route all messages through a central ChatRoom mediator.",
+        diagrams: [{
+          title: "Mediator Class Diagram",
+          code: `classDiagram
+    class ChatMediator { <<interface>> +sendMessage(String, User) void }
+    class ChatRoom { -List~User~ users +addUser(User) void +sendMessage(String, User) void }
+    class User { -String name -ChatMediator mediator +send(String) void +receive(String) void }
+    ChatMediator <|.. ChatRoom
+    User --> ChatMediator
+    ChatRoom o-- User : manages`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `import java.util.ArrayList;
+import java.util.List;
+
+interface ChatMediator {
+    void sendMessage(String message, User sender);
+}
+
+class ChatRoom implements ChatMediator {
+    private final List<User> users = new ArrayList<>();
+
+    public void addUser(User user) { users.add(user); }
+
+    @Override
+    public void sendMessage(String message, User sender) {
+        for (User user : users) {
+            if (user != sender) {
+                user.receive(message);
+            }
+        }
+    }
+}
+
+class User {
+    private final String name;
+    private final ChatMediator mediator;
+
+    User(String name, ChatMediator mediator) {
+        this.name = name;
+        this.mediator = mediator;
+    }
+
+    public void send(String message) {
+        mediator.sendMessage(name + ": " + message, this);
+    }
+
+    public void receive(String message) {
+        System.out.println(name + " received -> " + message);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        ChatRoom room = new ChatRoom();
+        User u1 = new User("John", room);
+        User u2 = new User("David", room);
+        User u3 = new User("Sam", room);
+        room.addUser(u1); room.addUser(u2); room.addUser(u3);
+        u1.send("Hello everyone!");
+    }
+}`
+        }],
+        points: [
+          "Reduces direct dependencies between colleague objects.",
+          "Watch out: A mediator can turn into a bloated 'God Object' if overloaded with business logic."
+        ]
+      },
+      {
+        id: "memento", num: "5.6", name: "Memento Pattern", category: "behavioral",
+        oneLine: "Capture and restore object state snapshots without breaking encapsulation",
+        purpose: "Capture and externalize an object's internal state so it can be restored later without violating encapsulation (Editor Undo, Game checkpoints).",
+        problem: "Exposing internal fields directly to save/restore state breaks encapsulation.",
+        solution: "Originator (Editor) produces an opaque Memento snapshot; Caretaker stores history and triggers restore.",
+        diagrams: [{
+          title: "Memento Class Diagram",
+          code: `classDiagram
+    class Editor {
+        -String content
+        +write(String) void
+        +save() Memento
+        +restore(Memento) void
+    }
+    class Memento { -String state }
+    class Caretaker {
+        -Deque~Memento~ history
+        +save(Editor) void
+        +undo(Editor) void
+    }
+    Editor ..> Memento : creates
+    Caretaker o-- Memento : stores
+    Caretaker --> Editor : restores`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern (With Caretaker Undo Stack)",
+          code: `import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Editor {
+    private String content = "";
+
+    public void write(String content) { this.content = content; }
+    public String getContent() { return content; }
+    public Memento save() { return new Memento(content); }
+    public void restore(Memento memento) { this.content = memento.state; }
+
+    static final class Memento {
+        private final String state;
+        private Memento(String state) { this.state = state; }
+    }
+}
+
+class Caretaker {
+    private final Deque<Editor.Memento> history = new ArrayDeque<>();
+
+    public void save(Editor editor) { history.push(editor.save()); }
+
+    public void undo(Editor editor) {
+        if (!history.isEmpty()) {
+            editor.restore(history.pop());
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Editor editor = new Editor();
+        Caretaker caretaker = new Caretaker();
+
+        editor.write("Hello");
+        caretaker.save(editor);
+
+        editor.write("Hello World");
+        System.out.println("Current: " + editor.getContent()); // Hello World
+
+        caretaker.undo(editor);
+        System.out.println("After Undo: " + editor.getContent()); // Hello
+    }
+}`
+        }],
+        points: [
+          "Preserves strict encapsulation via private/package-private Memento fields.",
+          "Mind memory usage when saving frequent or large state snapshots."
+        ]
+      },
+      {
+        id: "observer", num: "5.7", name: "Observer Pattern", category: "behavioral",
+        oneLine: "One-to-many state change notifications to subscribers",
+        purpose: "Define a one-to-many dependency so when a subject changes state, all subscribed observers are automatically notified (Stock alerts, Spring Events).",
+        problem: "Publisher directly instantiates and calls concrete EmailService and SMSService classes.",
+        solution: "Maintain a thread-safe list of Observer interfaces and broadcast updates dynamically.",
+        diagrams: [{
+          title: "Observer Class Diagram",
+          code: `classDiagram
+    class Observer { <<interface>> +update(double) void }
+    class EmailObserver { +update(double) void }
+    class SMSObserver { +update(double) void }
+    class StockService {
+        -List~Observer~ observers
+        +subscribe(Observer) void
+        +unsubscribe(Observer) void
+        +setPrice(double) void
+    }
+    Observer <|.. EmailObserver
+    Observer <|.. SMSObserver
+    StockService o-- Observer : notifies`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern (Thread-Safe Subscribers)",
+          code: `import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+interface Observer {
+    void update(double price);
+}
+
+class EmailObserver implements Observer {
+    @Override public void update(double price) { System.out.println("Email Alert: " + price); }
+}
+
+class SMSObserver implements Observer {
+    @Override public void update(double price) { System.out.println("SMS Alert: " + price); }
+}
+
+class StockService {
+    // CopyOnWriteArrayList avoids ConcurrentModificationException during notifications
+    private final List<Observer> observers = new CopyOnWriteArrayList<>();
+
+    public void subscribe(Observer observer) { observers.add(observer); }
+    public void unsubscribe(Observer observer) { observers.remove(observer); }
+
+    public void setPrice(double price) {
+        for (Observer observer : observers) {
+            observer.update(price);
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        StockService stock = new StockService();
+        stock.subscribe(new EmailObserver());
+        stock.subscribe(new SMSObserver());
+        stock.setPrice(1500.0);
+    }
+}`
+        }],
+        points: [
+          "Watch out for memory leaks (lapsed listener problem) if observers aren't unsubscribed.",
+          "Using <code>CopyOnWriteArrayList</code> makes concurrent subscribe/notify operations safe."
+        ]
+      },
+      {
+        id: "state", num: "5.8", name: "State Pattern", category: "behavioral",
+        oneLine: "Alter object behavior automatically when internal state changes",
+        purpose: "Allow an object to alter its behavior when its internal state changes, appearing as if the object changed its class (Order lifecycle, Vending machines).",
+        problem: "Massive if/else or switch statements checking string state flags on every action.",
+        solution: "Encapsulate each state's behavior and transitions in its own OrderState implementation.",
+        diagrams: [
+          {
+            title: "Order Lifecycle State Diagram",
+            code: `stateDiagram-v2
+    [*] --> CREATED
+    CREATED --> PAID
+    PAID --> SHIPPED
+    SHIPPED --> DELIVERED
+    CREATED --> CANCELLED
+    PAID --> CANCELLED
+    DELIVERED --> [*]
+    CANCELLED --> [*]`
+          },
+          {
+            title: "State Pattern Class Diagram",
+            code: `classDiagram
+    class OrderState { <<interface>> +next(Order) void }
+    class CreatedState { +next(Order) void }
+    class PaidState { +next(Order) void }
+    class ShippedState { +next(Order) void }
+    class DeliveredState { +next(Order) void }
+    class Order { -OrderState state +setState(OrderState) void +next() void }
+    OrderState <|.. CreatedState
+    OrderState <|.. PaidState
+    OrderState <|.. ShippedState
+    OrderState <|.. DeliveredState
+    Order --> OrderState : current state`
+          }
+        ],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `interface OrderState {
+    void next(Order order);
+}
+
+class CreatedState implements OrderState {
+    @Override
+    public void next(Order order) {
+        System.out.println("Payment completed -> Moving to PAID");
+        order.setState(new PaidState());
+    }
+}
+
+class PaidState implements OrderState {
+    @Override
+    public void next(Order order) {
+        System.out.println("Order shipped -> Moving to SHIPPED");
+        order.setState(new ShippedState());
+    }
+}
+
+class ShippedState implements OrderState {
+    @Override
+    public void next(Order order) {
+        System.out.println("Order delivered -> Moving to DELIVERED");
+        order.setState(new DeliveredState());
+    }
+}
+
+class DeliveredState implements OrderState {
+    @Override
+    public void next(Order order) {
+        System.out.println("Order already delivered.");
+    }
+}
+
+class Order {
+    private OrderState state = new CreatedState();
+    public void setState(OrderState state) { this.state = state; }
+    public void next() { state.next(this); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Order order = new Order();
+        order.next();
+        order.next();
+        order.next();
+        order.next();
+    }
+}`
+        }],
+        points: [
+          "<strong>State vs Strategy:</strong> State objects often know about and transition to other states automatically; Strategy algorithms are independent and chosen by the client."
+        ]
+      },
+      {
+        id: "strategy", num: "5.9", name: "Strategy Pattern", category: "behavioral",
+        oneLine: "Encapsulate interchangeable algorithms and swap at runtime",
+        purpose: "Define a family of algorithms, encapsulate each one, and make them interchangeable (Payments, Discounts, Sorting, Routing).",
+        problem: "Conditional if/else chains inside PaymentService violate OCP and grow messy as new algorithms are added.",
+        solution: "Extract each algorithm into a PaymentStrategy implementation and inject it into PaymentService.",
+        diagrams: [{
+          title: "Strategy Class Diagram",
+          code: `classDiagram
+    class PaymentStrategy { <<interface>> +pay(double) void }
+    class UpiPayment { +pay(double) void }
+    class CardPayment { +pay(double) void }
+    class NetBankingPayment { +pay(double) void }
+    class PaymentService { -PaymentStrategy strategy +checkout(double) void }
+    PaymentStrategy <|.. UpiPayment
+    PaymentStrategy <|.. CardPayment
+    PaymentStrategy <|.. NetBankingPayment
+    PaymentService --> PaymentStrategy`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern (DIP + OCP Compliant)",
+          code: `interface PaymentStrategy {
+    void pay(double amount);
+}
+
+class UpiPayment implements PaymentStrategy {
+    @Override public void pay(double amount) { System.out.println("UPI payment: " + amount); }
+}
+
+class CardPayment implements PaymentStrategy {
+    @Override public void pay(double amount) { System.out.println("Card payment: " + amount); }
+}
+
+class NetBankingPayment implements PaymentStrategy {
+    @Override public void pay(double amount) { System.out.println("Net Banking payment: " + amount); }
+}
+
+class PaymentService {
+    private final PaymentStrategy strategy;
+
+    PaymentService(PaymentStrategy strategy) {
+        this.strategy = strategy;
+    }
+
+    public void checkout(double amount) {
+        strategy.pay(amount);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new PaymentService(new UpiPayment()).checkout(1500);
+        new PaymentService(new CardPayment()).checkout(2500);
+    }
+}`
+        }],
+        points: [
+          "Directly embodies <strong>Open/Closed Principle</strong> and <strong>Dependency Inversion Principle</strong>.",
+          "In Spring Boot, you can inject <code>Map&lt;String, PaymentStrategy&gt;</code> to resolve strategies dynamically by bean name!"
+        ]
+      },
+      {
+        id: "template-method", num: "5.10", name: "Template Method Pattern", category: "behavioral",
+        oneLine: "Fix an algorithm skeleton in base class; let subclasses fill steps",
+        purpose: "Define the skeleton of an algorithm in a parent class while deferring specific steps to subclasses without changing the overall structure (JdbcTemplate, payment flows).",
+        problem: "Duplicate boilerplate workflow steps (validate, generateReceipt) across multiple payment classes.",
+        solution: "Define a final template method in an abstract parent class and make variable steps abstract.",
+        diagrams: [{
+          title: "Template Method Class Diagram",
+          code: `classDiagram
+    class PaymentProcessor {
+        <<abstract>>
+        +processPayment() final
+        -validate() void
+        #process() void
+        -generateReceipt() void
+    }
+    class UpiPayment { #process() void }
+    class CardPayment { #process() void }
+    PaymentProcessor <|-- UpiPayment
+    PaymentProcessor <|-- CardPayment`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern",
+          code: `abstract class PaymentProcessor {
+
+    // 'final' prevents subclasses from altering the workflow sequence
+    public final void processPayment() {
+        validate();
+        process();
+        generateReceipt();
+    }
+
+    private void validate() { System.out.println("1. Validate payment"); }
+    protected abstract void process();
+    private void generateReceipt() { System.out.println("3. Generate receipt"); }
+}
+
+class UpiPayment extends PaymentProcessor {
+    @Override protected void process() { System.out.println("2. UPI processing"); }
+}
+
+class CardPayment extends PaymentProcessor {
+    @Override protected void process() { System.out.println("2. Card processing"); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        PaymentProcessor processor = new UpiPayment();
+        processor.processPayment();
+    }
+}`
+        }],
+        points: [
+          "Uses <strong>inheritance</strong>; Strategy uses <strong>composition</strong>.",
+          "Follows the Hollywood Principle: <em>'Don't call us, we'll call you.'</em>"
+        ]
+      },
+      {
+        id: "visitor", num: "5.11", name: "Visitor Pattern", category: "behavioral",
+        oneLine: "Add new operations to object structures via double dispatch",
+        purpose: "Separate algorithms/operations from the object structure they operate on so new operations can be added without modifying element classes (Salary/Report visitors, AST compilers).",
+        problem: "Every new report or calculation forces modifying Developer, Manager, and all other element classes.",
+        solution: "Elements expose accept(EmployeeVisitor); each new operation becomes a separate Visitor class using double dispatch.",
+        diagrams: [{
+          title: "Visitor Class Diagram",
+          code: `classDiagram
+    class Employee { <<interface>> +accept(EmployeeVisitor) void }
+    class Developer { +accept(EmployeeVisitor) void }
+    class Manager { +accept(EmployeeVisitor) void }
+    class EmployeeVisitor { <<interface>> +visit(Developer) void +visit(Manager) void }
+    class SalaryVisitor { +visit(Developer) void +visit(Manager) void }
+    class ReportVisitor { +visit(Developer) void +visit(Manager) void }
+    Employee <|.. Developer
+    Employee <|.. Manager
+    EmployeeVisitor <|.. SalaryVisitor
+    EmployeeVisitor <|.. ReportVisitor
+    Developer ..> EmployeeVisitor : accepts
+    Manager ..> EmployeeVisitor : accepts`
+        }],
+        codeTabs: [{
+          label: "✅ After Pattern (Double Dispatch)",
+          code: `interface EmployeeVisitor {
+    void visit(Developer developer);
+    void visit(Manager manager);
+}
+
+interface Employee {
+    void accept(EmployeeVisitor visitor);
+}
+
+class Developer implements Employee {
+    @Override public void accept(EmployeeVisitor visitor) { visitor.visit(this); }
+}
+
+class Manager implements Employee {
+    @Override public void accept(EmployeeVisitor visitor) { visitor.visit(this); }
+}
+
+class SalaryVisitor implements EmployeeVisitor {
+    @Override public void visit(Developer d) { System.out.println("Developer salary calculated"); }
+    @Override public void visit(Manager m) { System.out.println("Manager salary calculated"); }
+}
+
+class ReportVisitor implements EmployeeVisitor {
+    @Override public void visit(Developer d) { System.out.println("Developer report generated"); }
+    @Override public void visit(Manager m) { System.out.println("Manager report generated"); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Employee[] employees = { new Developer(), new Manager() };
+        EmployeeVisitor salaryVisitor = new SalaryVisitor();
+        for (Employee emp : employees) {
+            emp.accept(salaryVisitor);
+        }
+    }
+}`
+        }],
+        points: [
+          "Uses <strong>double dispatch</strong> (resolved by both concrete Employee and concrete Visitor).",
+          "Trade-off: Adding new operations is easy, but adding a new Employee subtype requires updating all Visitors."
+        ]
+      }
+    ];
+
+    const SCENARIOS = [
+      ["Only one instance should exist", "Singleton"],
+      ["Need centralized/delegated object creation", "Factory Method"],
+      ["Need families of related objects", "Abstract Factory"],
+      ["Many optional constructor parameters", "Builder"],
+      ["Need to clone an existing object", "Prototype"],
+      ["Incompatible interfaces", "Adapter"],
+      ["Abstraction and implementation should evolve independently", "Bridge"],
+      ["Tree-like object hierarchy", "Composite"],
+      ["Add behavior without modifying original class", "Decorator"],
+      ["Simplify complex subsystem operations", "Facade"],
+      ["Share objects to save memory", "Flyweight"],
+      ["Control access to an object", "Proxy"],
+      ["Pass requests through multiple handlers", "Chain of Responsibility"],
+      ["Encapsulate operation as an object", "Command"],
+      ["Interpret a grammar", "Interpreter"],
+      ["Traverse a collection", "Iterator"],
+      ["Centralize object communication", "Mediator"],
+      ["Save and restore object state", "Memento"],
+      ["Notify multiple subscribers", "Observer"],
+      ["Behavior depends on internal state", "State"],
+      ["Switch algorithms dynamically", "Strategy"],
+      ["Define algorithm skeleton in parent class", "Template Method"],
+      ["Add operations to existing object structures", "Visitor"]
+    ];
+
+    const INTERVIEW_QUESTIONS = [
+      { group: "Basic Questions (1–6)", items: [
+        "1. What are Design Patterns?",
+        "2. Why do we need Design Patterns?",
+        "3. What are the three categories of GoF patterns?",
+        "4. What are the 23 GoF Design Patterns?",
+        "5. Difference between Creational, Structural and Behavioral patterns?",
+        "6. How are design patterns related to SOLID principles?"
+      ]},
+      { group: "Creational Pattern Questions (7–14)", items: [
+        "7. Explain Singleton Pattern with Java implementation.",
+        "8. How do you implement a thread-safe Singleton?",
+        "9. What is Double-Checked Locking?",
+        "10. Why is volatile required in Double-Checked Locking?",
+        "11. Difference between Factory Method and Abstract Factory?",
+        "12. Difference between Factory and Builder?",
+        "13. Explain Prototype Pattern.",
+        "14. What is shallow copy vs deep copy?"
+      ]},
+      { group: "Structural Pattern Questions (15–22)", items: [
+        "15. Explain Adapter Pattern with a real-world example.",
+        "16. Difference between Adapter, Decorator and Proxy?",
+        "17. Explain Bridge Pattern.",
+        "18. What is Composite Pattern?",
+        "19. How does Decorator Pattern work internally?",
+        "20. Explain Facade Pattern with an order-processing example.",
+        "21. What is Flyweight Pattern?",
+        "22. How does Proxy Pattern work?"
+      ]},
+      { group: "Behavioral Pattern Questions (23–31)", items: [
+        "23. Explain Strategy Pattern with payment processing.",
+        "24. Difference between Strategy and State?",
+        "25. Explain Observer Pattern.",
+        "26. Difference between Observer and Mediator?",
+        "27. Explain Chain of Responsibility.",
+        "28. What is Command Pattern?",
+        "29. Difference between Template Method and Strategy?",
+        "30. Explain Memento Pattern.",
+        "31. What is Visitor Pattern?"
+      ]},
+      { group: "Spring Boot Questions (32–39)", items: [
+        "32. Which design patterns are used in Spring Framework?",
+        "33. How does Spring implement Singleton?",
+        "34. How does @Transactional use Proxy Pattern?",
+        "35. What is the role of BeanFactory?",
+        "36. How does JdbcTemplate relate to Template Method?",
+        "37. How does Spring Security use Chain of Responsibility?",
+        "38. How does Spring Application Event work?",
+        "39. What is the Front Controller Pattern in Spring MVC?"
+      ]},
+      { group: "Scenario-Based LLD Questions (40–46)", items: [
+        "40. How would you design a payment system supporting multiple payment methods?",
+        "41. How would you design a notification system supporting email, SMS and push notifications?",
+        "42. How would you implement an order lifecycle?",
+        "43. How would you design a logging and auditing mechanism?",
+        "44. How would you integrate multiple third-party payment gateways?",
+        "45. How would you design a configurable report generation system?",
+        "46. How would you implement undo/redo in a text editor?"
+      ]}
+    ];
+
+    const LEARNING_PHASES = [
+      { phase: "Phase 1", patterns: "Singleton, Factory Method, Builder", objective: "Object creation" },
+      { phase: "Phase 2", patterns: "Strategy, Observer, Template Method", objective: "Behavioral design" },
+      { phase: "Phase 3", patterns: "Adapter, Decorator, Proxy, Facade", objective: "Structural design" },
+      { phase: "Phase 4", patterns: "Chain of Responsibility, State, Command", objective: "Real-world workflows" },
+      { phase: "Phase 5", patterns: "Abstract Factory, Prototype, Bridge, Composite", objective: "Advanced object design" },
+      { phase: "Phase 6", patterns: "Remaining GoF patterns", objective: "Complete conceptual coverage" },
+      { phase: "Phase 7", patterns: "Spring Boot implementation", objective: "Framework-level understanding" },
+      { phase: "Phase 8", patterns: "Scenario-based LLD", objective: "Interview application" }
+    ];
+
+    // =========================================================================
+    // STATE & PERSISTENCE
+    // =========================================================================
+    let mastered = JSON.parse(localStorage.getItem('jdp_mastered_v1') || '[]');
+    let checkedQuestions = JSON.parse(localStorage.getItem('jdp_questions_v1') || '[]');
+    let checkedPhases = JSON.parse(localStorage.getItem('jdp_phases_v1') || '[]');
+    let currentFilter = 'all';
+    let quizMode = false;
+
+    const escapeHtml = (str) => str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    // =========================================================================
+    // RENDER UI SECTIONS
+    // =========================================================================
+    function renderAllPatterns() {
+      const containers = {
+        creational: document.getElementById('creationalContainer'),
+        structural: document.getElementById('structuralContainer'),
+        behavioral: document.getElementById('behavioralContainer')
+      };
+
+      const badgeStyles = {
+        creational: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
+        structural: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+        behavioral: 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300'
+      };
+
+      PATTERNS.forEach(p => {
+        const diagramsHtml = p.diagrams.map(d => `
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>${d.title}</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">${d.code}<\/script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+        `).join('');
+
+        const tabsHeader = p.codeTabs.map((t, i) => `
+          <button onclick="switchCodeTab('${p.id}', ${i})" data-tab-btn="${p.id}-${i}" class="px-3 py-1.5 text-xs font-semibold rounded-t-lg transition ${i === 0 ? 'vscode-tab-active' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'}">
+            ${t.label}
+          </button>
+        `).join('');
+
+        const tabsContent = p.codeTabs.map((t, i) => `
+          <div data-tab-panel="${p.id}-${i}" class="code-container ${i === 0 ? '' : 'hidden'} relative">
+            <button onclick="copyCodeBlock(this)" class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#2d2d2d] hover:bg-[#3c3c3c] text-[#cccccc] border border-[#454545] transition">Copy Java</button>
+            <pre class="vscode-editor p-4 rounded-b-xl rounded-tr-xl text-xs overflow-x-auto leading-relaxed"><code class="language-java">${escapeHtml(t.code)}</code></pre>
+          </div>
+        `).join('');
+
+        const pointsHtml = p.points.map(pt => `<li>${pt}</li>`).join('');
+
+        const card = `
+          <article id="p-${p.id}" data-pattern="${p.id}" data-category="${p.category}" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="text-lg sm:text-xl font-bold">${p.num} ${p.name}</h3>
+                <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full ${badgeStyles[p.category]}">${p.category}</span>
+              </div>
+              <button onclick="toggleMastered('${p.id}')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+            </div>
+
+            <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Purpose:</strong> ${p.purpose}</p>
+
+            <div class="grid md:grid-cols-2 gap-3 text-sm">
+              <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-3.5">
+                <div class="font-bold text-rose-700 dark:text-rose-400 text-xs uppercase mb-1">Problem</div>
+                <p class="text-slate-700 dark:text-slate-300 text-xs sm:text-sm">${p.problem}</p>
+              </div>
+              <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-3.5">
+                <div class="font-bold text-emerald-700 dark:text-emerald-400 text-xs uppercase mb-1">Solution</div>
+                <p class="text-slate-700 dark:text-slate-300 text-xs sm:text-sm">${p.solution}</p>
+              </div>
+            </div>
+
+            <div class="${p.diagrams.length > 1 ? 'grid lg:grid-cols-2 gap-4' : ''}">
+              ${diagramsHtml}
+            </div>
+
+            <div>
+              <div class="flex flex-wrap gap-1 border-b border-slate-200 dark:border-slate-800">${tabsHeader}</div>
+              ${tabsContent}
+            </div>
+
+            <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-xs sm:text-sm">
+              <div class="font-bold text-indigo-800 dark:text-indigo-300 mb-1">Interview Key Points</div>
+              <ul class="list-disc list-inside space-y-1 text-slate-700 dark:text-slate-300">${pointsHtml}</ul>
+            </div>
+          </article>
+        `;
+        containers[p.category].insertAdjacentHTML('beforeend', card);
+      });
+    }
+
+    function renderSidebarToc() {
+      const nav = document.getElementById('tocNav');
+      const linkCls = "block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
+      const headCls = "pt-2.5 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400";
+
+      const groupLinks = (cat) => PATTERNS.filter(p => p.category === cat)
+        .map(p => `<a href="#p-${p.id}" class="${linkCls}">${p.num} ${p.name.replace(' Pattern', '')}</a>`).join('');
+
+      nav.innerHTML = `
+        <a href="#sec-1" class="${linkCls}">1. Introduction</a>
+        <a href="#sec-2" class="${linkCls}">2. GoF Classification</a>
+        <div class="${headCls}">3. Creational (5)</div>
+        ${groupLinks('creational')}
+        <div class="${headCls}">4. Structural (7)</div>
+        ${groupLinks('structural')}
+        <div class="${headCls}">5. Behavioral (11)</div>
+        ${groupLinks('behavioral')}
+        <div class="${headCls}">Interview Mastery</div>
+        <a href="#sec-6" class="${linkCls}">6. Spring Boot Patterns</a>
+        <a href="#sec-7" class="${linkCls}">7. SOLID Principles</a>
+        <a href="#sec-8" class="${linkCls}">8. Pattern Comparisons</a>
+        <a href="#sec-9" class="${linkCls}">9. Scenario Quiz (23)</a>
+        <a href="#sec-10" class="${linkCls}">10. Interview Questions (46)</a>
+        <a href="#sec-11" class="${linkCls}">11. 8-Phase Learning Order</a>
+        <a href="#sec-12" class="${linkCls}">12. Quick Cheat Sheet</a>
+        <a href="#sec-13" class="${linkCls}">13. 2-Min Answer Guide</a>
+      `;
+
+      nav.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          if (window.innerWidth < 1024) toggleMobileSidebar();
+        });
+      });
+    }
+
+    function renderScenarioQuizAndCheatSheet() {
+      document.getElementById('scenarioQuizBody').innerHTML = SCENARIOS.map(([q, ans]) => `
+        <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-5 py-2.5">${q}</td>
+          <td class="px-5 py-2.5 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">${ans}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('cheatSheetBody').innerHTML = PATTERNS.map(p => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-2 capitalize text-slate-500">${p.category}</td>
+          <td class="px-4 py-2 font-semibold"><a href="#p-${p.id}" class="text-indigo-600 dark:text-indigo-400 hover:underline">${p.name.replace(' Pattern', '')}</a></td>
+          <td class="px-4 py-2">${p.oneLine}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderInterviewQuestions() {
+      const container = document.getElementById('interviewQuestionsContainer');
+      let qIndex = 0;
+      container.innerHTML = INTERVIEW_QUESTIONS.map(g => {
+        const itemsHtml = g.items.map(text => {
+          const idx = qIndex++;
+          const checked = checkedQuestions.includes(idx);
+          return `
+            <label class="flex items-start gap-2.5 text-xs sm:text-sm cursor-pointer p-1.5 rounded hover:bg-slate-50 dark:hover:bg-slate-800/60 ${checked ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-300'}">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleQuestion(${idx})" class="mt-0.5 accent-indigo-600 rounded" />
+              <span>${text}</span>
+            </label>
+          `;
+        }).join('');
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2">
+            <h3 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 border-b border-slate-100 dark:border-slate-800 pb-2">${g.group}</h3>
+            <div class="space-y-1">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('qProgress').textContent = `${checkedQuestions.length} / 46 Practiced`;
+    }
+
+    function renderLearningOrder() {
+      const container = document.getElementById('learningOrderContainer');
+      container.innerHTML = LEARNING_PHASES.map((p, i) => {
+        const checked = checkedPhases.includes(i);
+        return `
+          <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${checked ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-400'}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePhase(${i})" class="mt-1 w-4 h-4 accent-indigo-600 rounded" />
+            <div class="text-xs sm:text-sm">
+              <div class="font-bold ${checked ? 'line-through text-slate-400' : ''}">${p.phase}: ${p.patterns}</div>
+              <div class="text-slate-500 text-xs mt-0.5">Objective: ${p.objective}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // INTERACTIONS & UTILITIES
+    // =========================================================================
+    function switchCodeTab(patternId, activeIdx) {
+      document.querySelectorAll(`[data-tab-btn^="${patternId}-"]`).forEach((btn, idx) => {
+        if (idx === activeIdx) {
+          btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-t-lg transition vscode-tab-active';
+        } else {
+          btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-t-lg transition text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800';
+        }
+      });
+      document.querySelectorAll(`[data-tab-panel^="${patternId}-"]`).forEach((panel, idx) => {
+        panel.classList.toggle('hidden', idx !== activeIdx);
+      });
+    }
+
+    function copyTextToClipboard(text, message) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyMermaid(btn) {
+      const code = btn.closest('.diagram-card').querySelector('.mermaid-source').textContent.trim();
+      copyTextToClipboard(code, 'Mermaid diagram copied!');
+    }
+
+    function copyCodeBlock(btn) {
+      const container = btn.closest('.code-container') || btn.parentElement;
+      const code = container.querySelector('pre code').textContent;
+      copyTextToClipboard(code, 'Java snippet copied!');
+    }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      document.getElementById('modalTitle').textContent = card.querySelector('.diagram-header span').textContent;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = card.querySelector('.diagram-render').innerHTML;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) {
+        svgEl.style.width = '100%';
+        svgEl.style.maxWidth = '920px';
+        svgEl.style.height = 'auto';
+      }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMastered(id) {
+      mastered = mastered.includes(id) ? mastered.filter(x => x !== id) : [...mastered, id];
+      localStorage.setItem('jdp_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+      applyFilters();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.pattern-card[data-pattern]').forEach(card => {
+        const id = card.dataset.pattern;
+        const btn = card.querySelector('.master-btn');
+        const isDone = mastered.includes(id);
+        if (isDone) {
+          btn.textContent = '✓ Mastered';
+          btn.className = 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition';
+        } else {
+          btn.textContent = '☐ Mark Mastered';
+          btn.className = 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        }
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${PATTERNS.length}`;
+      document.getElementById('progressBar').style.width = `${Math.round((mastered.length / PATTERNS.length) * 100)}%`;
+    }
+
+    function toggleQuestion(idx) {
+      checkedQuestions = checkedQuestions.includes(idx) ? checkedQuestions.filter(x => x !== idx) : [...checkedQuestions, idx];
+      localStorage.setItem('jdp_questions_v1', JSON.stringify(checkedQuestions));
+      renderInterviewQuestions();
+    }
+
+    function togglePhase(idx) {
+      checkedPhases = checkedPhases.includes(idx) ? checkedPhases.filter(x => x !== idx) : [...checkedPhases, idx];
+      localStorage.setItem('jdp_phases_v1', JSON.stringify(checkedPhases));
+      renderLearningOrder();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${filter}`);
+      active.classList.add('bg-indigo-600', 'text-white');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      document.querySelectorAll('.pattern-card[data-pattern]').forEach(card => {
+        const id = card.dataset.pattern;
+        const cat = card.dataset.category;
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        let filterMatch = true;
+        if (['creational', 'structural', 'behavioral'].includes(currentFilter)) filterMatch = (cat === currentFilter);
+        if (currentFilter === 'unmastered') filterMatch = !mastered.includes(id);
+        card.style.display = (textMatch && filterMatch) ? '' : 'none';
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    function toggleQuizMode() {
+      quizMode = !quizMode;
+      const btn = document.getElementById('quizToggleBtn');
+      const answers = document.querySelectorAll('.quiz-answer');
+      if (quizMode) {
+        btn.textContent = '👁 Reveal All Answers';
+        btn.classList.replace('bg-indigo-600', 'bg-amber-600');
+        answers.forEach(a => a.classList.add('quiz-hidden'));
+      } else {
+        btn.textContent = '🧠 Enable Quiz Mode';
+        btn.classList.replace('bg-amber-600', 'bg-indigo-600');
+        answers.forEach(a => a.classList.remove('quiz-hidden'));
+      }
+    }
+
+    function revealRow(tr) {
+      const ans = tr.querySelector('.quiz-answer');
+      if (ans) ans.classList.toggle('quiz-hidden');
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // THEME & MERMAID RENDERING
+    // =========================================================================
+    function initTheme() {
+      const saved = localStorage.getItem('jdp_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('jdp_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#6366f1',
+          lineColor: '#94a3b8'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#4f46e5',
+          lineColor: '#475569'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        try {
+          const { svg } = await mermaid.render(`jdp-mmd-${seed}-${idx++}`, srcEl.textContent.trim());
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // Bootstrap
+    renderAllPatterns();
+    renderSidebarToc();
+    renderScenarioQuizAndCheatSheet();
+    renderInterviewQuestions();
+    renderLearningOrder();
+    updateMasteredUI();
+    initTheme();
+
+    // Apply VS Code Dark+ Java syntax highlighting to all code blocks
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code.language-java').forEach(el => {
+        hljs.highlightElement(el);
+      });
+    }
+  </script>
+</body>
+</html>

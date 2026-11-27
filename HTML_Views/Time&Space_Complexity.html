@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time & Space Complexity — Complete DSA Theory + Calculation Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    /* Scroll offsets for sticky header */
+    section, .pattern-card { scroll-margin-top: 5rem; }
+
+    /* Mermaid SVG sizing */
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* VS Code Dark+ Theme for Java Snippets */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_ { color: #dcdcaa; }
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+    .vscode-editor .hljs-operator,
+    .vscode-editor .hljs-punctuation { color: #d4d4d4; }
+
+    /* Math / Formula Box */
+    .math-box {
+      font-family: 'JetBrains Mono', monospace;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 182, 212, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .dark .math-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.1));
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+
+    /* Inline code */
+    .prose-inline code {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .dark .prose-inline code {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center text-white font-extrabold text-xs shadow-sm font-mono">
+            O(N)
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">DSA Complexity Guide</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Theory • Math • Java • Quiz</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Study Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Sections Completed</span>
+          <span id="progressText" class="font-semibold text-emerald-600 dark:text-emerald-400">0 / 16</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search Master Theorem, log N..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+    </div>
+
+    <!-- TOC Links -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-0.5 text-xs">
+      <a href="#sec-1" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">1. What is Time Complexity?</a>
+      <a href="#sec-2" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">2. What is Space Complexity?</a>
+      <a href="#sec-3" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">3. Big O, Ω, and Θ Notations</a>
+      <a href="#sec-4" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">4. Complexity Classes & Chart</a>
+      <a href="#sec-5" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-emerald-700 dark:text-emerald-400">5. Calculate Time (12 Patterns)</a>
+      <a href="#sec-6" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">6. Important Math Formulas</a>
+      <a href="#sec-7" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-cyan-700 dark:text-cyan-400">7. Calculate Space (6 Patterns)</a>
+      <a href="#sec-8" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">8. DSA Algorithm Reference</a>
+      <a href="#sec-9" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">9. Recursion Time Complexity</a>
+      <a href="#sec-10" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">10. Master Theorem + Solver</a>
+      <a href="#sec-11" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">11. Common Interview Traps</a>
+      <a href="#sec-12" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">12. Problem Expectations</a>
+      <a href="#sec-13" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">13. Constraints → Complexity</a>
+      <a href="#sec-14" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-amber-600 dark:text-amber-400">14. Practice Test (10 Qs)</a>
+      <a href="#sec-15" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">15. Final Cheat Sheet & Order</a>
+      <a href="#sec-16" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-indigo-600 dark:text-indigo-400">16. HashMap & HashSet Deep Dive</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">DSA Interviews</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300 font-semibold">Java Examples</span>
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Interactive Charts & Practice Test</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="#sec-14" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">📝 Take Quiz</a>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-teal-800 to-slate-950 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-4">
+            <span>⏱️ Time & Space Complexity</span>
+            <span>•</span>
+            <span>12 Time + 6 Space Patterns</span>
+            <span>•</span>
+            <span>Master Theorem Solver</span>
+            <span>•</span>
+            <span>10-Q Interactive Test</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Time &amp; Space Complexity — Complete DSA Guide</h1>
+          <p class="mt-2 text-emerald-100 text-sm sm:text-base max-w-2xl">
+            Master asymptotic analysis from fundamentals to recurrences and Master Theorem with step-by-step Java examples, growth visualizations, interview traps, and hands-on calculation practice.
+          </p>
+          <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-emerald-50">
+            <div class="rounded-lg bg-white/10 border border-white/15 p-2.5">1. How much time will my algorithm take?</div>
+            <div class="rounded-lg bg-white/10 border border-white/15 p-2.5">2. How does time grow as input N increases?</div>
+            <div class="rounded-lg bg-white/10 border border-white/15 p-2.5">3. How much auxiliary memory is needed?</div>
+            <div class="rounded-lg bg-white/10 border border-white/15 p-2.5">4. Which solution is more efficient?</div>
+            <div class="rounded-lg bg-white/10 border border-white/15 p-2.5 sm:col-span-2">5. Can I optimize O(N²) → O(N), or O(N) → O(1)?</div>
+          </div>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-cyan-400/20 blur-3xl"></div>
+      </div>
+
+      <!-- SECTION 1: WHAT IS TIME COMPLEXITY? -->
+      <section id="sec-1" data-sec="1" class="study-section space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">1.</span> What is Time Complexity?</h2>
+          <button onclick="toggleSectionDone(1)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong>Time Complexity</strong> measures how the <strong>number of operations</strong> performed by an algorithm grows as the input size (<code>N</code>) increases. It does <em>not</em> measure wall-clock execution time in seconds (which varies by CPU, compiler, and load).
+          </p>
+          <div class="code-container rounded-xl overflow-hidden border border-[#333333]">
+            <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+              <span>LinearLoop.java</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans">Copy</button>
+            </div>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">public static void printNumbers(int n) {
+    for (int i = 0; i < n; i++) {
+        System.out.println(i);
+    }
+}</code></pre>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">If <code>n = 5</code> → 5 iterations</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">If <code>n = 100</code> → 100 iterations</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">If <code>n = 1000</code> → 1000 iterations</div>
+          </div>
+          <div class="math-box rounded-xl p-3.5 text-sm flex flex-wrap items-center justify-between gap-2">
+            <span>T(N) = N</span>
+            <span class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs">Time Complexity = O(N)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: WHAT IS SPACE COMPLEXITY? -->
+      <section id="sec-2" data-sec="2" class="study-section space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">2.</span> What is Space Complexity?</h2>
+          <button onclick="toggleSectionDone(2)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong>Space Complexity</strong> measures how much memory an algorithm requires as the input size grows.
+          </p>
+          <div class="code-container rounded-xl overflow-hidden border border-[#333333]">
+            <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+              <span>ConstantSpace.java</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans">Copy</button>
+            </div>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">public static int sum(int n) {
+    int sum = 0;
+    for (int i = 1; i <= n; i++) {
+        sum += i;
+    }
+    return sum;
+}</code></pre>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-1">
+              <div class="font-bold">Memory Used:</div>
+              <ul class="list-disc list-inside text-slate-600 dark:text-slate-300">
+                <li><code>n</code> → 1 integer variable</li>
+                <li><code>sum</code> → 1 integer variable</li>
+                <li><code>i</code> → 1 integer variable</li>
+              </ul>
+              <p class="pt-1 font-semibold text-emerald-700 dark:text-emerald-400">Fixed 3 variables regardless of N → S(N) = O(1)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-900/50 space-y-2">
+              <div class="font-bold text-cyan-800 dark:text-cyan-300">Important Distinction</div>
+              <p>⏱️ <strong>Time Complexity</strong> → How many operations?</p>
+              <p>💾 <strong>Space Complexity</strong> → How much memory?</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: BIG O, OMEGA, THETA -->
+      <section id="sec-3" data-sec="3" class="study-section space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">3.</span> Big O, Omega (Ω) and Theta (Θ) Notations</h2>
+          <button onclick="toggleSectionDone(3)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="grid md:grid-cols-3 gap-3 text-sm">
+            <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
+              <div class="text-lg font-extrabold font-mono text-rose-600 dark:text-rose-400">Big O — O(...)</div>
+              <div class="font-semibold text-xs uppercase mt-1">Upper Bound</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Maximum asymptotic growth rate (at most).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
+              <div class="text-lg font-extrabold font-mono text-emerald-600 dark:text-emerald-400">Omega — Ω(...)</div>
+              <div class="font-semibold text-xs uppercase mt-1">Lower Bound</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Minimum asymptotic growth rate (at least).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50">
+              <div class="text-lg font-extrabold font-mono text-indigo-600 dark:text-indigo-400">Theta — Θ(...)</div>
+              <div class="font-semibold text-xs uppercase mt-1">Tight Bound</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Exact asymptotic growth order (both upper &amp; lower).</p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4 items-start">
+            <div class="code-container rounded-xl overflow-hidden border border-[#333333]">
+              <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                <span>LinearSearch.java</span>
+                <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans">Copy</button>
+              </div>
+              <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">public static int search(int[] arr, int target) {
+    for (int i = 0; i < arr.length; i++) {
+        if (arr[i] == target) {
+            return i;
+        }
+    }
+    return -1;
+}</code></pre>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr><th class="px-4 py-2.5">Case</th><th class="px-4 py-2.5">Situation</th><th class="px-4 py-2.5">Complexity</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="px-4 py-2.5 font-semibold text-emerald-600 dark:text-emerald-400">Best Case</td><td class="px-4 py-2.5">Target at index 0</td><td class="px-4 py-2.5 font-mono font-bold">O(1)</td></tr>
+                  <tr><td class="px-4 py-2.5 font-semibold text-amber-600 dark:text-amber-400">Average Case</td><td class="px-4 py-2.5">Target near middle</td><td class="px-4 py-2.5 font-mono font-bold">O(N)</td></tr>
+                  <tr><td class="px-4 py-2.5 font-semibold text-rose-600 dark:text-rose-400">Worst Case</td><td class="px-4 py-2.5">Last index or absent</td><td class="px-4 py-2.5 font-mono font-bold">O(N) / Θ(N)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+            <strong class="text-indigo-800 dark:text-indigo-300">Interview Point:</strong> Technically, Big O describes an <em>upper bound</em>, not exclusively worst case—you can express best-case upper bound as O(1) and worst-case tight bound as Θ(N).
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: COMMON TIME COMPLEXITY CLASSES + INTERACTIVE GROWTH CHART -->
+      <section id="sec-4" data-sec="4" class="study-section space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">4.</span> Common Time Complexity Classes &amp; Growth Visualizer</h2>
+          <button onclick="toggleSectionDone(4)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+
+        <!-- Interactive Chart Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base">Interactive Growth Comparison</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Drag the input size slider to compare exact operation counts across classes.</p>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-100 dark:bg-slate-800 px-3.5 py-2 rounded-xl">
+              <label for="nSlider" class="text-xs font-semibold font-mono">N = <span id="nValueDisplay" class="text-emerald-600 dark:text-emerald-400 font-bold">20</span></label>
+              <input id="nSlider" type="range" min="4" max="50" value="20" class="w-32 sm:w-44 accent-emerald-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="w-full h-64 sm:h-72 relative">
+            <canvas id="growthCanvas" class="w-full h-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></canvas>
+          </div>
+
+          <div id="liveOpsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono"></div>
+        </div>
+
+        <!-- Reference Table -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-5 py-3">Complexity</th><th class="px-5 py-3">Name</th><th class="px-5 py-3">Classic Example</th><th class="px-5 py-3">Rating</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-5 py-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">O(1)</td><td class="px-5 py-2.5">Constant</td><td class="px-5 py-2.5">Array access by index</td><td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">Optimal</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">O(log N)</td><td class="px-5 py-2.5">Logarithmic</td><td class="px-5 py-2.5">Binary Search</td><td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">Excellent</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-bold text-cyan-600 dark:text-cyan-400">O(√N)</td><td class="px-5 py-2.5">Square Root</td><td class="px-5 py-2.5">Optimized prime check</td><td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300 font-semibold">Very Good</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-bold text-sky-600 dark:text-sky-400">O(N)</td><td class="px-5 py-2.5">Linear</td><td class="px-5 py-2.5">Array traversal</td><td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 font-semibold">Good</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-bold text-amber-600 dark:text-amber-400">O(N log N)</td><td class="px-5 py-2.5">Linearithmic</td><td class="px-5 py-2.5">Merge Sort, TimSort</td><td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-semibold">Fair</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-bold text-orange-600 dark:text-orange-400">O(N²)</td><td class="px-5 py-2.5">Quadratic</td><td class="px-5 py-2.5">Two nested loops</td><td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300 font-semibold">Slow</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-bold text-rose-600 dark:text-rose-400">O(N³)</td><td class="px-5 py-2.5">Cubic</td><td class="px-5 py-2.5">Three nested loops, Floyd-Warshall</td><td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 font-semibold">Poor</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-bold text-rose-700 dark:text-rose-400">O(2ᴺ)</td><td class="px-5 py-2.5">Exponential</td><td class="px-5 py-2.5">Subsets generation, naive Fibonacci</td><td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 font-semibold">Intractable</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-bold text-rose-800 dark:text-rose-300">O(N!)</td><td class="px-5 py-2.5">Factorial</td><td class="px-5 py-2.5">Permutations generation</td><td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-rose-200 text-rose-900 dark:bg-rose-900/60 dark:text-rose-200 font-semibold">Explosive</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: 12 TIME COMPLEXITY PATTERNS -->
+      <section id="sec-5" data-sec="5" class="study-section space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">5.</span> How to Calculate Time Complexity (12 Core Patterns)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Master these 12 loop &amp; nesting patterns to analyze almost any iterative DSA solution.</p>
+          </div>
+          <button onclick="toggleSectionDone(5)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">☐ Mark Read</button>
+        </div>
+        <div id="timePatternsContainer" class="grid md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- SECTION 6: IMPORTANT MATH FORMULAS -->
+      <section id="sec-6" data-sec="6" class="study-section space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">6.</span> Important Mathematical Formulas</h2>
+          <button onclick="toggleSectionDone(6)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-5 py-3">Series / Formula</th><th class="px-5 py-3">Closed-Form Result</th><th class="px-5 py-3">Complexity</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-xs sm:text-sm">
+                <tr><td class="px-5 py-2.5">1 + 1 + … + 1 (N times)</td><td class="px-5 py-2.5">N</td><td class="px-5 py-2.5 font-bold text-emerald-600 dark:text-emerald-400">O(N)</td></tr>
+                <tr><td class="px-5 py-2.5">1 + 2 + 3 + … + N</td><td class="px-5 py-2.5">N(N + 1) / 2</td><td class="px-5 py-2.5 font-bold text-orange-600 dark:text-orange-400">O(N²)</td></tr>
+                <tr><td class="px-5 py-2.5">1² + 2² + … + N²</td><td class="px-5 py-2.5">N(N + 1)(2N + 1) / 6</td><td class="px-5 py-2.5 font-bold text-rose-600 dark:text-rose-400">O(N³)</td></tr>
+                <tr><td class="px-5 py-2.5">1 + 2 + 4 + 8 + … + 2ᴷ</td><td class="px-5 py-2.5">2ᴷ⁺¹ − 1</td><td class="px-5 py-2.5 font-bold text-rose-600 dark:text-rose-400">O(2ᴷ)</td></tr>
+                <tr><td class="px-5 py-2.5">N + N + N + … (N times)</td><td class="px-5 py-2.5">N²</td><td class="px-5 py-2.5 font-bold text-orange-600 dark:text-orange-400">O(N²)</td></tr>
+                <tr><td class="px-5 py-2.5">log N + log N + … (N times)</td><td class="px-5 py-2.5">N log N</td><td class="px-5 py-2.5 font-bold text-amber-600 dark:text-amber-400">O(N log N)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: SPACE COMPLEXITY PATTERNS -->
+      <section id="sec-7" data-sec="7" class="study-section space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">7.</span> How to Calculate Space Complexity (6 Patterns)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1"><strong>Auxiliary Space</strong> = extra memory excluding input storage. Always clarify auxiliary vs total space in interviews.</p>
+          </div>
+          <button onclick="toggleSectionDone(7)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">☐ Mark Read</button>
+        </div>
+
+        <div id="spacePatternsContainer" class="grid md:grid-cols-2 gap-5"></div>
+
+        <!-- Call Stack Diagram -->
+        <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+          <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+            <span>Linear Recursion Call Stack Depth — print(5) → O(N) Auxiliary Space</span>
+            <div class="flex gap-1.5">
+              <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Copy</button>
+              <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Expand</button>
+            </div>
+          </div>
+          <script type="text/plain" class="mermaid-source">
+flowchart LR
+    A["print(5)"] --> B["print(4)"] --> C["print(3)"] --> D["print(2)"] --> E["print(1)"] --> F["print(0) Base Case"]
+          </script>
+          <div class="diagram-render p-4 min-h-[100px] flex items-center justify-center"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: DSA ALGORITHMS COMPLEXITY TABLE -->
+      <section id="sec-8" data-sec="8" class="study-section space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">8.</span> Complexity of Important DSA Algorithms</h2>
+          <button onclick="toggleSectionDone(8)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-3">Algorithm / Data Structure</th><th class="px-4 py-3">Time Complexity</th><th class="px-4 py-3">Auxiliary Space</th></tr>
+              </thead>
+              <tbody id="algoTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
+            <strong>Note:</strong> V = vertices, E = edges, N = input size. Output storage is excluded from Auxiliary Space (storing all subsets/permutations requires larger output space).
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: RECURSION TIME COMPLEXITY -->
+      <section id="sec-9" data-sec="9" class="study-section space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">9.</span> How to Calculate Recursion Time Complexity</h2>
+          <button onclick="toggleSectionDone(9)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm">1. Linear Recursion</h3>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold">O(N)</span>
+            </div>
+            <pre class="vscode-editor p-3 rounded-lg text-[11px] overflow-x-auto"><code class="language-java">void fun(int n) {
+    if (n <= 0) return;
+    fun(n - 1);
+}</code></pre>
+            <div class="math-box p-2.5 rounded-lg text-xs">
+              T(N) = T(N - 1) + O(1)<br/>
+              = T(0) + N → <strong>O(N)</strong>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm">2. Binary Recursion</h3>
+              <span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 font-mono text-xs font-bold">O(2ᴺ)</span>
+            </div>
+            <pre class="vscode-editor p-3 rounded-lg text-[11px] overflow-x-auto"><code class="language-java">void fun(int n) {
+    if (n <= 1) return;
+    fun(n - 1);
+    fun(n - 1);
+}</code></pre>
+            <div class="math-box p-2.5 rounded-lg text-xs">
+              T(N) = 2T(N - 1) + O(1)<br/>
+              Exponential tree → <strong>O(2ᴺ)</strong>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm">3. Divide &amp; Conquer</h3>
+              <span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-mono text-xs font-bold">O(N log N)</span>
+            </div>
+            <pre class="vscode-editor p-3 rounded-lg text-[11px] overflow-x-auto"><code class="language-java">void mergeSort(int[] a, int l, int h) {
+    if (l >= h) return;
+    int m = l + (h - l) / 2;
+    mergeSort(a, l, m);
+    mergeSort(a, m + 1, h);
+    merge(a, l, m, h);
+}</code></pre>
+            <div class="math-box p-2.5 rounded-lg text-xs">
+              T(N) = 2T(N/2) + O(N)<br/>
+              Master Theorem → <strong>O(N log N)</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+          <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+            <span>Binary Recursion Tree — Why Time is O(2ᴺ) while Stack Space is O(N)</span>
+            <div class="flex gap-1.5">
+              <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Copy</button>
+              <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Expand</button>
+            </div>
+          </div>
+          <script type="text/plain" class="mermaid-source">
+flowchart TD
+    F4["fib(4)"] --> F3A["fib(3)"]
+    F4 --> F2A["fib(2)"]
+    F3A --> F2B["fib(2)"]
+    F3A --> F1A["fib(1)"]
+    F2A --> F1B["fib(1)"]
+    F2A --> F0A["fib(0)"]
+    F2B --> F1C["fib(1)"]
+    F2B --> F0B["fib(0)"]
+          </script>
+          <div class="diagram-render p-4 min-h-[150px] flex items-center justify-center"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 10: MASTER THEOREM + INTERACTIVE SOLVER -->
+      <section id="sec-10" data-sec="10" class="study-section space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">10.</span> Master Theorem — Fundamentals &amp; Live Solver</h2>
+          <button onclick="toggleSectionDone(10)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="math-box rounded-xl p-4 text-center">
+            <div class="text-base sm:text-lg font-bold">T(N) = a · T(N / b) + O(Nᵈ)</div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 mt-1"><code>a</code> = recursive subproblems (≥1) &nbsp;|&nbsp; <code>b</code> = division factor (&gt;1) &nbsp;|&nbsp; <code>d</code> = non-recursive work exponent (≥0)</div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-3 text-center text-xs sm:text-sm font-mono">
+            <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <div class="text-slate-500 text-xs">Case 1: a &gt; bᵈ</div>
+              <div class="font-bold text-emerald-600 dark:text-emerald-400 mt-1">O(N^(log_b a))</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <div class="text-slate-500 text-xs">Case 2: a = bᵈ</div>
+              <div class="font-bold text-cyan-600 dark:text-cyan-400 mt-1">O(Nᵈ · log N)</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <div class="text-slate-500 text-xs">Case 3: a &lt; bᵈ</div>
+              <div class="font-bold text-indigo-600 dark:text-indigo-400 mt-1">O(Nᵈ)</div>
+            </div>
+          </div>
+
+          <!-- Interactive Master Theorem Calculator -->
+          <div class="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/20 p-4 space-y-3">
+            <div class="font-bold text-xs uppercase tracking-wide text-emerald-800 dark:text-emerald-300">🧮 Interactive Master Theorem Solver</div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-mono mb-1">a (calls ≥ 1)</label>
+                <input id="mtA" type="number" min="1" step="1" value="2" oninput="solveMasterTheorem()" class="w-full px-3 py-1.5 rounded-lg text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono mb-1">b (divide &gt; 1)</label>
+                <input id="mtB" type="number" min="2" step="1" value="2" oninput="solveMasterTheorem()" class="w-full px-3 py-1.5 rounded-lg text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono mb-1">d (work Nᵈ ≥ 0)</label>
+                <input id="mtD" type="number" min="0" step="0.5" value="1" oninput="solveMasterTheorem()" class="w-full px-3 py-1.5 rounded-lg text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+              </div>
+            </div>
+            <div id="mtResult" class="text-xs sm:text-sm font-mono p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></div>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-2.5">Algorithm</th><th class="px-4 py-2.5">Recurrence</th><th class="px-4 py-2.5">Complexity</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2 font-medium">Binary Search</td><td class="px-4 py-2 font-mono">T(N/2) + O(1)</td><td class="px-4 py-2 font-mono font-bold text-emerald-600 dark:text-emerald-400">O(log N)</td></tr>
+                <tr><td class="px-4 py-2 font-medium">Merge Sort</td><td class="px-4 py-2 font-mono">2T(N/2) + O(N)</td><td class="px-4 py-2 font-mono font-bold text-amber-600 dark:text-amber-400">O(N log N)</td></tr>
+                <tr><td class="px-4 py-2 font-medium">Strassen's Matrix Multiplication</td><td class="px-4 py-2 font-mono">7T(N/2) + O(N²)</td><td class="px-4 py-2 font-mono font-bold text-rose-600 dark:text-rose-400">O(N²·⁸⁰⁷)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 11: COMMON INTERVIEW TRAPS -->
+      <section id="sec-11" data-sec="11" class="study-section space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">11.</span> Common Interview Traps &amp; 8 Core Rules</h2>
+          <button onclick="toggleSectionDone(11)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-2.5">Code / Situation</th><th class="px-4 py-2.5">Correct Complexity</th></tr>
+              </thead>
+              <tbody id="trapsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <h3 class="font-bold text-base text-emerald-700 dark:text-emerald-400">8 Rules to Never Forget</h3>
+            <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <li>Consecutive independent loops → <strong>Add</strong>.</li>
+              <li>Nested loops → <strong>Multiply</strong> when iteration counts are independent.</li>
+              <li>Dividing input by a constant → <strong>Logarithmic O(log N)</strong>.</li>
+              <li>Multiplying input by a constant → <strong>Logarithmic O(log N)</strong>.</li>
+              <li>Drop constant multipliers (<code>O(2N) → O(N)</code>).</li>
+              <li>Keep only the dominant term (<code>O(N² + N) → O(N²)</code>).</li>
+              <li>Recursive calls → write the recurrence relation.</li>
+              <li>Recursion stack space → measure <strong>maximum depth</strong>, not total calls.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 12 & 13: PROBLEM IDENTIFICATION & CONSTRAINTS -->
+      <section id="sec-12" data-sec="12" class="study-section space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">12.</span> DSA Problem Identification — Complexity Expectations</h2>
+          <button onclick="toggleSectionDone(12)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-2.5">Problem Type</th><th class="px-4 py-2.5">Expected Complexity</th></tr>
+              </thead>
+              <tbody id="problemExpectBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-13" data-sec="13" class="study-section space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">13.</span> How to Know If Your Complexity Will Pass? (Constraints)</h2>
+          <button onclick="toggleSectionDone(13)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+              <tr><th class="px-5 py-3">Input Size (N)</th><th class="px-5 py-3">Usually Reasonable Target</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+              <tr><td class="px-5 py-2.5 font-bold">N ≤ 10</td><td class="px-5 py-2.5">O(N!), O(2ᴺ) may be possible</td></tr>
+              <tr><td class="px-5 py-2.5 font-bold">N ≤ 20</td><td class="px-5 py-2.5">O(2ᴺ) may be possible</td></tr>
+              <tr><td class="px-5 py-2.5 font-bold">N ≤ 100</td><td class="px-5 py-2.5">O(N³) may be possible</td></tr>
+              <tr><td class="px-5 py-2.5 font-bold">N ≤ 1,000</td><td class="px-5 py-2.5">O(N²) may be possible</td></tr>
+              <tr><td class="px-5 py-2.5 font-bold">N ≤ 100,000</td><td class="px-5 py-2.5 text-emerald-600 dark:text-emerald-400 font-bold">O(N log N) or O(N)</td></tr>
+              <tr><td class="px-5 py-2.5 font-bold">N ≤ 1,000,000</td><td class="px-5 py-2.5 text-emerald-600 dark:text-emerald-400 font-bold">O(N) or O(N log N) depending on limits</td></tr>
+            </tbody>
+          </table>
+          <div class="px-5 py-3 bg-amber-50 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200 border-t border-slate-200 dark:border-slate-800">
+            <strong>Caveat:</strong> These are practical heuristics—actual feasibility depends on time limits, language speed, constant factors, memory limits, and test-case count.
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 14: INTERACTIVE 10-QUESTION PRACTICE TEST -->
+      <section id="sec-14" data-sec="14" class="study-section space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">14.</span> Complexity Practice Test (10 Questions)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Select your answer for each Java snippet, then submit to see your score and step-by-step explanations.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="quizAnsweredBadge" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800">0 / 10 answered</span>
+            <button onclick="toggleSectionDone(14)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="space-y-4"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div id="quizScoreBanner" class="text-sm font-semibold text-slate-600 dark:text-slate-300">Answer all 10 questions and click Submit to grade your test.</div>
+          <div class="flex gap-2">
+            <button onclick="resetQuiz()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">↺ Reset</button>
+            <button onclick="submitQuiz()" class="px-5 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">✓ Submit Answers</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 15: FINAL CHEAT SHEET & LEARNING ORDER -->
+      <section id="sec-15" data-sec="15" class="study-section space-y-6">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">15.</span> Final Interview Cheat Sheet &amp; Study Order</h2>
+          <button onclick="toggleSectionDone(15)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Read</button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-4 py-2.5 bg-emerald-50 dark:bg-emerald-950/40 font-bold text-xs uppercase text-emerald-800 dark:text-emerald-300 border-b border-slate-200 dark:border-slate-800">Time Complexity Recognition</div>
+            <table class="w-full text-xs sm:text-sm text-left">
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2">Fixed statements</td><td class="px-4 py-2 font-mono font-bold text-emerald-600 dark:text-emerald-400">O(1)</td></tr>
+                <tr><td class="px-4 py-2">Single N loop / Two independent N loops</td><td class="px-4 py-2 font-mono font-bold text-sky-600 dark:text-sky-400">O(N)</td></tr>
+                <tr><td class="px-4 py-2">Two nested N loops / N + N²</td><td class="px-4 py-2 font-mono font-bold text-orange-600 dark:text-orange-400">O(N²)</td></tr>
+                <tr><td class="px-4 py-2">Three nested N loops</td><td class="px-4 py-2 font-mono font-bold text-rose-600 dark:text-rose-400">O(N³)</td></tr>
+                <tr><td class="px-4 py-2"><code>i = i * 2</code> or <code>i = i / 2</code></td><td class="px-4 py-2 font-mono font-bold text-emerald-600 dark:text-emerald-400">O(log N)</td></tr>
+                <tr><td class="px-4 py-2">N loop + log N loop nested</td><td class="px-4 py-2 font-mono font-bold text-amber-600 dark:text-amber-400">O(N log N)</td></tr>
+                <tr><td class="px-4 py-2">Recursive binary branching</td><td class="px-4 py-2 font-mono font-bold text-rose-600 dark:text-rose-400">Often O(2ᴺ)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-4 py-2.5 bg-cyan-50 dark:bg-cyan-950/40 font-bold text-xs uppercase text-cyan-800 dark:text-cyan-300 border-b border-slate-200 dark:border-slate-800">Space Complexity Recognition</div>
+            <table class="w-full text-xs sm:text-sm text-left">
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2">Fixed variables</td><td class="px-4 py-2 font-mono font-bold text-emerald-600 dark:text-emerald-400">O(1)</td></tr>
+                <tr><td class="px-4 py-2">Extra array of N / HashMap with N entries</td><td class="px-4 py-2 font-mono font-bold text-sky-600 dark:text-sky-400">O(N)</td></tr>
+                <tr><td class="px-4 py-2">Matrix N × N</td><td class="px-4 py-2 font-mono font-bold text-orange-600 dark:text-orange-400">O(N²)</td></tr>
+                <tr><td class="px-4 py-2">Recursion depth N</td><td class="px-4 py-2 font-mono font-bold text-sky-600 dark:text-sky-400">O(N)</td></tr>
+                <tr><td class="px-4 py-2">Recursion depth log N</td><td class="px-4 py-2 font-mono font-bold text-emerald-600 dark:text-emerald-400">O(log N)</td></tr>
+                <tr><td class="px-4 py-2">BFS Queue / DFS Recursion Stack</td><td class="px-4 py-2 font-mono font-bold text-sky-600 dark:text-sky-400">O(V) worst case</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h3 class="font-bold text-base">Recommended 10-Step Learning &amp; Practice Order</h3>
+          <div id="learningOrderGrid" class="grid sm:grid-cols-2 gap-2.5 text-xs sm:text-sm"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 16: HASHMAP & HASHSET — TIME AND SPACE COMPLEXITY -->
+      <section id="sec-16" data-sec="16" class="study-section space-y-6 pb-12">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">16.</span> HashMap &amp; HashSet — Time &amp; Space Complexity</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Core Java internals, bucket collisions, treeification, Two Sum trade-offs, and interview traps.</p>
+          </div>
+          <button onclick="toggleSectionDone(16)" class="sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">☐ Mark Read</button>
+        </div>
+
+        <!-- High-Frequency DSA Patterns Banner -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Essential Java Interview DSA Patterns Powered by Hashing</div>
+          <div class="flex flex-wrap gap-2 text-xs font-medium">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Two Sum</span>
+            <span class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300">Frequency Counting</span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">Prefix Sum + HashMap</span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300">Group Anagrams</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Subarray Sum Equals K</span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Duplicate Detection</span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300">Sliding Window</span>
+            <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300">Caching (LRU)</span>
+          </div>
+        </div>
+
+        <!-- 16.1 HashMap Internal Working -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold">16.1 HashMap Internal Working (Java 8+)</h3>
+          <div class="grid lg:grid-cols-2 gap-4 items-start">
+            <div class="code-container rounded-xl overflow-hidden border border-[#333333]">
+              <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                <span>HashMapDemo.java</span>
+                <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans">Copy</button>
+              </div>
+              <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">HashMap&lt;Integer, String&gt; map = new HashMap&lt;&gt;();
+map.put(1, "Java");
+map.put(2, "Python");
+map.put(3, "Angular");</code></pre>
+            </div>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 prose-inline">
+              <li>Calls <code>key.hashCode()</code> and mixes upper/lower bits to spread hashes.</li>
+              <li>Computes bucket index via <code>(capacity - 1) &amp; hash</code>.</li>
+              <li>Inserts node into the bucket array slot if empty.</li>
+              <li>On collision, appends to a <strong>Linked List</strong> (checking <code>equals()</code> for duplicate keys).</li>
+              <li>In Java 8+, if a bucket reaches <strong>8+ nodes</strong> and table capacity is <strong>≥ 64</strong>, it converts into a <strong>Red-Black Tree</strong> for O(log N) bin lookup.</li>
+            </ol>
+          </div>
+
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Java 8+ HashMap Hashing, Collision &amp; Treeification Flow</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart LR
+    K["Key"] --> H["hashCode() & Bit Spread"]
+    H --> IDX["Bucket Index = (n - 1) & hash"]
+    IDX --> B["Bucket Array Slot"]
+    B -->|No Collision| N["Single Node O(1)"]
+    B -->|Collision < 8| LL["Linked List O(k)"]
+    B -->|Collision ≥ 8 & cap ≥ 64| RBT["Red-Black Tree O(log k)"]
+            </script>
+            <div class="diagram-render p-4 min-h-[120px] flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <!-- 16.2 & 16.3 HashMap Time & Space Complexity -->
+        <div class="grid lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-5 py-3 bg-slate-100 dark:bg-slate-800/80 font-bold text-sm border-b border-slate-200 dark:border-slate-800">16.2 HashMap Time Complexity</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-50 dark:bg-slate-800/40 text-xs uppercase">
+                  <tr><th class="px-4 py-2.5">Operation</th><th class="px-4 py-2.5">Average Case</th><th class="px-4 py-2.5">Worst Case</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-xs">
+                  <tr><td class="px-4 py-2">put / get / remove / containsKey</td><td class="px-4 py-2 font-bold text-emerald-600 dark:text-emerald-400">O(1)</td><td class="px-4 py-2 text-rose-600 dark:text-rose-400">O(N)*</td></tr>
+                  <tr><td class="px-4 py-2">replace / putIfAbsent / getOrDefault / computeIfAbsent</td><td class="px-4 py-2 font-bold text-emerald-600 dark:text-emerald-400">O(1)</td><td class="px-4 py-2 text-rose-600 dark:text-rose-400">O(N)*</td></tr>
+                  <tr><td class="px-4 py-2 font-semibold text-amber-700 dark:text-amber-400">containsValue()</td><td class="px-4 py-2 font-bold text-amber-600 dark:text-amber-400">O(N)</td><td class="px-4 py-2 font-bold text-amber-600 dark:text-amber-400">O(N)</td></tr>
+                  <tr><td class="px-4 py-2">size() / isEmpty()</td><td class="px-4 py-2 font-bold text-emerald-600 dark:text-emerald-400">O(1)</td><td class="px-4 py-2 font-bold text-emerald-600 dark:text-emerald-400">O(1)</td></tr>
+                  <tr><td class="px-4 py-2">clear()</td><td class="px-4 py-2">O(capacity)</td><td class="px-4 py-2">O(capacity)</td></tr>
+                  <tr><td class="px-4 py-2">Iteration (keySet / entrySet)</td><td class="px-4 py-2">O(capacity + N)</td><td class="px-4 py-2">O(capacity + N)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="px-4 py-3 bg-indigo-50 dark:bg-indigo-950/30 text-xs text-slate-700 dark:text-slate-300 border-t border-slate-200 dark:border-slate-800">
+              <strong>*Java 8+ Note:</strong> O(1) assumes a good hash distribution. General worst-case collision bound is O(N), though treeified bins (when keys are <code>Comparable</code> or hash ties break cleanly) improve worst-case bin lookup to <strong>O(log N)</strong>.
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <h3 class="font-bold text-sm">16.3 HashMap Space Complexity</h3>
+            <pre class="vscode-editor p-3 rounded-lg text-[11px] overflow-x-auto"><code class="language-java">HashMap&lt;Integer, Integer&gt; map = new HashMap&lt;&gt;();
+for (int i = 0; i &lt; n; i++) {
+    map.put(i, i * 2);
+} // S(N) = O(N)</code></pre>
+            <table class="w-full text-xs text-left border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-3 py-1.5">Empty HashMap</td><td class="px-3 py-1.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">O(1)</td></tr>
+                <tr><td class="px-3 py-1.5">N unique key-value entries</td><td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">O(N)</td></tr>
+                <tr><td class="px-3 py-1.5">Frequency map of N items</td><td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">O(N)</td></tr>
+                <tr><td class="px-3 py-1.5">K distinct keys</td><td class="px-3 py-1.5 font-mono font-bold text-cyan-600 dark:text-cyan-400">O(K)</td></tr>
+              </tbody>
+            </table>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Allocated bucket capacity exceeds N (default load factor 0.75), but asymptotically space remains <strong>O(N)</strong>.</p>
+          </div>
+        </div>
+
+        <!-- 16.4 HashSet Time & Space Complexity -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-bold">16.4 HashSet Time &amp; Space Complexity</h3>
+            <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300 font-mono text-xs font-bold">Space: O(N)</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 prose-inline">
+            Internally, Java's <code>HashSet</code> is backed by a <code>HashMap&lt;E, Object&gt;</code> where every element is stored as a key mapped to a shared dummy <code>PRESENT</code> object—giving identical time and space characteristics.
+          </p>
+          <div class="grid md:grid-cols-2 gap-4 items-start">
+            <pre class="vscode-editor p-4 rounded-xl text-xs overflow-x-auto"><code class="language-java">HashSet&lt;Integer&gt; set = new HashSet&lt;&gt;();
+set.add(10);      // O(1) avg
+set.add(20);      // O(1) avg
+set.contains(10); // O(1) avg
+set.remove(20);   // O(1) avg</code></pre>
+            <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs text-left font-mono">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 uppercase">
+                  <tr><th class="px-3.5 py-2">Operation</th><th class="px-3.5 py-2">Average</th><th class="px-3.5 py-2">Worst</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="px-3.5 py-1.5">add / contains / remove</td><td class="px-3.5 py-1.5 font-bold text-emerald-600 dark:text-emerald-400">O(1)</td><td class="px-3.5 py-1.5 text-rose-600 dark:text-rose-400">O(N)</td></tr>
+                  <tr><td class="px-3.5 py-1.5">size / isEmpty</td><td class="px-3.5 py-1.5 font-bold text-emerald-600 dark:text-emerald-400">O(1)</td><td class="px-3.5 py-1.5 font-bold text-emerald-600 dark:text-emerald-400">O(1)</td></tr>
+                  <tr><td class="px-3.5 py-1.5">clear / Iteration</td><td class="px-3.5 py-1.5">O(cap) / O(cap+N)</td><td class="px-3.5 py-1.5">O(cap) / O(cap+N)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 16.5 Two Sum Trade-off: Brute Force vs HashMap -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold">16.5 Time–Space Trade-off: Two Sum (Brute Force vs HashMap)</h3>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="code-container rounded-xl overflow-hidden border border-rose-300/60 dark:border-rose-900/60">
+              <div class="px-3.5 py-2 bg-rose-50 dark:bg-rose-950/40 text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center justify-between">
+                <span>Approach 1: Nested Loops — O(N²) Time | O(1) Space</span>
+                <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">Copy</button>
+              </div>
+              <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">public static int[] twoSum(int[] arr, int target) {
+    for (int i = 0; i &lt; arr.length; i++) {
+        for (int j = i + 1; j &lt; arr.length; j++) {
+            if (arr[i] + arr[j] == target) {
+                return new int[]{i, j};
+            }
+        }
+    }
+    return new int[]{-1, -1};
+}</code></pre>
+            </div>
+            <div class="code-container rounded-xl overflow-hidden border border-emerald-300/60 dark:border-emerald-900/60">
+              <div class="px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/40 text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
+                <span>Approach 2: HashMap — O(N) Avg Time | O(N) Space</span>
+                <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">Copy</button>
+              </div>
+              <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">public static int[] twoSum(int[] arr, int target) {
+    HashMap&lt;Integer, Integer&gt; map = new HashMap&lt;&gt;();
+    for (int i = 0; i &lt; arr.length; i++) {
+        int complement = target - arr[i];
+        if (map.containsKey(complement)) {
+            return new int[]{map.get(complement), i};
+        }
+        map.put(arr[i], i);
+    }
+    return new int[]{-1, -1};
+}</code></pre>
+            </div>
+          </div>
+          <div class="math-box rounded-lg p-3 text-xs sm:text-sm">
+            <strong>Interview Takeaway:</strong> Hashing trades <strong>O(N) auxiliary memory</strong> to collapse quadratic <strong>O(N²)</strong> lookups down to linear <strong>O(N)</strong> average time.
+          </div>
+        </div>
+
+        <!-- 16.6 & 16.7 DSA Patterns & Interview Traps -->
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800/80 font-bold text-sm border-b border-slate-200 dark:border-slate-800">16.6 DSA Patterns Using HashMap</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 dark:bg-slate-800/40 uppercase">
+                  <tr><th class="px-3.5 py-2">DSA Problem</th><th class="px-3.5 py-2">Time</th><th class="px-3.5 py-2">Aux Space</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="px-3.5 py-2 font-medium">Frequency Counting / Two Sum</td><td class="px-3.5 py-2 font-mono text-emerald-600 dark:text-emerald-400">O(N) avg</td><td class="px-3.5 py-2 font-mono">O(N)</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">First Non-Repeating Character</td><td class="px-3.5 py-2 font-mono text-emerald-600 dark:text-emerald-400">O(N)</td><td class="px-3.5 py-2 font-mono">O(K)</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Group Anagrams</td><td class="px-3.5 py-2 font-mono text-amber-600 dark:text-amber-400">O(N × K) avg</td><td class="px-3.5 py-2 font-mono">O(N × K)</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Subarray Sum Equals K</td><td class="px-3.5 py-2 font-mono text-emerald-600 dark:text-emerald-400">O(N) avg</td><td class="px-3.5 py-2 font-mono">O(N)</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Longest Consecutive Sequence</td><td class="px-3.5 py-2 font-mono text-emerald-600 dark:text-emerald-400">O(N) avg</td><td class="px-3.5 py-2 font-mono">O(N)</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Duplicate Detection</td><td class="px-3.5 py-2 font-mono text-emerald-600 dark:text-emerald-400">O(N) avg</td><td class="px-3.5 py-2 font-mono">O(N)</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Top K Frequent Elements (Heap)</td><td class="px-3.5 py-2 font-mono text-amber-600 dark:text-amber-400">O(N log K)</td><td class="px-3.5 py-2 font-mono">O(N + K)</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Isomorphic Strings / Sliding Window Map</td><td class="px-3.5 py-2 font-mono text-emerald-600 dark:text-emerald-400">O(N) avg</td><td class="px-3.5 py-2 font-mono">O(K)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/40 text-[11px] text-slate-500 border-t border-slate-200 dark:border-slate-800">N = elements/characters; K = distinct keys, charset size, or string length (in Group Anagrams).</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800/80 font-bold text-sm border-b border-slate-200 dark:border-slate-800">16.7 HashMap Interview Traps</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="px-3.5 py-2 font-medium">Is lookup always O(1)?</td><td class="px-3.5 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">No — O(1) average; O(N) / O(log N) worst case.</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">What happens on collisions?</td><td class="px-3.5 py-2">Entries share a bucket (linked list → Red-Black Tree).</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Allows duplicate keys?</td><td class="px-3.5 py-2">No — new value overwrites the existing value.</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Allows null keys / values?</td><td class="px-3.5 py-2">1 null key (bucket 0) &amp; multiple null values.</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Maintains insertion order?</td><td class="px-3.5 py-2">No (use <code>LinkedHashMap</code> for order).</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Is HashMap thread-safe?</td><td class="px-3.5 py-2">No (use <code>ConcurrentHashMap</code>).</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Why does it need <code>equals()</code>?</td><td class="px-3.5 py-2">To verify exact key match after hash collision.</td></tr>
+                  <tr><td class="px-3.5 py-2 font-medium">Exceeding load threshold?</td><td class="px-3.5 py-2">Doubles capacity and rehashes entries (O(N) resize).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 16.8 Final HashMap Cheat Sheet -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold">16.8 Final Complexity Cheat Sheet — HashMap &amp; HashSet</h3>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-center">
+              <div class="text-xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400">O(1)</div>
+              <div class="text-xs font-bold mt-1">Average Lookup</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">get, put, containsKey</div>
+            </div>
+            <div class="p-4 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 text-center">
+              <div class="text-xl font-extrabold font-mono text-sky-600 dark:text-sky-400">O(N)</div>
+              <div class="text-xs font-bold mt-1">Auxiliary Space</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">N stored entries</div>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-center">
+              <div class="text-xl font-extrabold font-mono text-rose-600 dark:text-rose-400">O(N)</div>
+              <div class="text-xs font-bold mt-1">Worst-Case Lookup</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Heavy collisions (O(log N) tree)</div>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-center">
+              <div class="text-xl font-extrabold font-mono text-amber-600 dark:text-amber-400">O(N)</div>
+              <div class="text-xs font-bold mt-1">containsValue()</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Scans all entries</div>
+            </div>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+            <strong class="text-indigo-800 dark:text-indigo-300">Golden Interview Rule:</strong> HashMap and HashSet operations are <strong>O(1) average time</strong> and <strong>O(N) space</strong>—always state the average-case hashing assumption in interviews.
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Diagram Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS
+    // =========================================================================
+    const TIME_PATTERNS = [
+      {
+        num: 1, title: "Simple Statements", badge: "O(1)",
+        code: `int a = 10;\nint b = 20;\nint sum = a + b;\nSystem.out.println(sum);`,
+        calc: "Fixed number of operations, independent of N → T(N) = O(1)."
+      },
+      {
+        num: 2, title: "Single Loop", badge: "O(N)",
+        code: `for (int i = 0; i < n; i++) {\n    System.out.println(i);\n}`,
+        calc: "i=0 (1) + i<n (N+1) + i++ (N) + print (N) = 3N + 2 → Drop constants → O(N)."
+      },
+      {
+        num: 3, title: "Two Independent Loops", badge: "O(N)",
+        code: `for (int i = 0; i < n; i++) {\n    System.out.println(i);\n}\n\nfor (int j = 0; j < n; j++) {\n    System.out.println(j);\n}`,
+        calc: "Independent loops ADD: T(N) = N + N = 2N → O(N)."
+      },
+      {
+        num: 4, title: "Nested Loops (Same Bound)", badge: "O(N²)",
+        code: `for (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) {\n        System.out.println(i + " " + j);\n    }\n}`,
+        calc: "Outer N × Inner N → T(N) = N × N = O(N²)."
+      },
+      {
+        num: 5, title: "Nested Loops (Different Bounds)", badge: "O(N × M)",
+        code: `for (int i = 0; i < n; i++) {\n    for (int j = 0; j < m; j++) {\n        System.out.println(i + " " + j);\n    }\n}`,
+        calc: "Preserve both input variables! T(N, M) = N × M → O(N × M)."
+      },
+      {
+        num: 6, title: "Triangular Nested Loop", badge: "O(N²)",
+        code: `for (int i = 0; i < n; i++) {\n    for (int j = i; j < n; j++) {\n        System.out.println(i + " " + j);\n    }\n}`,
+        calc: "N + (N-1) + … + 1 = N(N+1)/2 = (N² + N)/2 → Still O(N²), not O(N!)."
+      },
+      {
+        num: 7, title: "Loop Dividing by 2", badge: "O(log N)",
+        code: `for (int i = n; i > 1; i = i / 2) {\n    System.out.println(i);\n}`,
+        calc: "N, N/2, N/4 … 1 ⇒ N / 2ᴷ = 1 ⇒ K = log₂ N → O(log N)."
+      },
+      {
+        num: 8, title: "Loop Multiplying by 2", badge: "O(log N)",
+        code: `for (int i = 1; i < n; i = i * 2) {\n    System.out.println(i);\n}`,
+        calc: "1, 2, 4, 8 … 2ᴷ ≈ N ⇒ K = log₂ N → O(log N)."
+      },
+      {
+        num: 9, title: "Nested Logarithmic Loop", badge: "O(log² N)",
+        code: `for (int i = n; i > 1; i /= 2) {\n    for (int j = n; j > 1; j /= 2) {\n        System.out.println(i + " " + j);\n    }\n}`,
+        calc: "Outer (log N) × Inner (log N) = O(log² N)."
+      },
+      {
+        num: 10, title: "Linear + Logarithmic Nested", badge: "O(N log N)",
+        code: `for (int i = 0; i < n; i++) {\n    for (int j = n; j > 1; j /= 2) {\n        System.out.println(i + " " + j);\n    }\n}`,
+        calc: "Outer (N) × Inner (log N) = O(N log N)."
+      },
+      {
+        num: 11, title: "Three Nested Loops", badge: "O(N³)",
+        code: `for (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) {\n        for (int k = 0; k < n; k++) {\n            System.out.println(i + " " + j + " " + k);\n        }\n    }\n}`,
+        calc: "N × N × N = O(N³)."
+      },
+      {
+        num: 12, title: "Consecutive Mixed Loops", badge: "O(N²)",
+        code: `for (int i = 0; i < n; i++) { /* O(N) */ }\n\nfor (int i = 1; i < n; i *= 2) { /* O(log N) */ }\n\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) { /* O(N²) */ }\n}`,
+        calc: "T(N) = N + log N + N² → Keep dominant term → O(N²)."
+      }
+    ];
+
+    const SPACE_PATTERNS = [
+      {
+        num: 1, title: "Constant Auxiliary Space", badge: "O(1)",
+        code: `public static int sum(int[] arr) {\n    int sum = 0;\n    for (int i = 0; i < arr.length; i++) {\n        sum += arr[i];\n    }\n    return sum;\n}`,
+        calc: "Input array is O(N), but extra variables (sum, i) are constant → Auxiliary Space = O(1)."
+      },
+      {
+        num: 2, title: "1D Array Creation", badge: "O(N)",
+        code: `public static int[] createArray(int n) {\n    int[] result = new int[n];\n    return result;\n}`,
+        calc: "Allocates an array proportional to N → S(N) = O(N)."
+      },
+      {
+        num: 3, title: "2D Matrix Allocation", badge: "O(N²)",
+        code: `int[][] matrix = new int[n][n]; // O(N²)\nint[][] rect   = new int[m][n]; // O(M × N)`,
+        calc: "N × N cells → O(N²). Rectangular M × N → O(M × N)."
+      },
+      {
+        num: 4, title: "Linear Recursion Stack", badge: "O(N)",
+        code: `public static void print(int n) {\n    if (n == 0) return;\n    System.out.println(n);\n    print(n - 1);\n}`,
+        calc: "Each call holds a stack frame until return. Max depth = N + 1 → O(N)."
+      },
+      {
+        num: 5, title: "Binary Recursion Stack (Fibonacci)", badge: "O(N) Space",
+        code: `public static int fibonacci(int n) {\n    if (n <= 1) return n;\n    return fibonacci(n - 1) + fibonacci(n - 2);\n}`,
+        calc: "Time is O(2ᴺ), but max simultaneously active call-stack depth is N → Auxiliary Space = O(N)."
+      },
+      {
+        num: 6, title: "Constant Call-Stack Depth", badge: "O(1)",
+        code: `public static void solve(int n) {\n    if (n <= 0) return;\n    helper();\n}\n\npublic static void helper() {\n    System.out.println("Hello");\n}`,
+        calc: "No recursion proportional to N—max call-stack depth is constant (2 frames) → O(1)."
+      }
+    ];
+
+    const ALGORITHMS = [
+      ["Array traversal", "O(N)", "O(1)"],
+      ["Array access by index", "O(1)", "O(1)"],
+      ["Linear Search", "O(N)", "O(1)"],
+      ["Binary Search", "O(log N)", "O(1) iterative"],
+      ["Bubble / Selection / Insertion Sort", "O(N²) worst", "O(1)"],
+      ["Merge Sort", "O(N log N)", "O(N)"],
+      ["Quick Sort", "O(N log N) average", "O(log N) average"],
+      ["Heap Sort", "O(N log N)", "O(1)"],
+      ["HashMap / HashSet lookup", "O(1) average", "Depends on stored entries"],
+      ["BFS / DFS / Topological Sort", "O(V + E)", "O(V)"],
+      ["Dijkstra (binary heap)", "O((V + E) log V)", "O(V)"],
+      ["Floyd Warshall", "O(V³)", "O(V²)"],
+      ["DSU (Union-Find)", "Nearly O(1) amortized", "O(V)"],
+      ["Subsets generation", "O(2ᴺ) outputs", "O(N) recursion stack"],
+      ["Permutations generation", "O(N × N!)", "O(N) recursion stack"]
+    ];
+
+    const TRAPS = [
+      ["Two independent N loops", "O(N)"],
+      ["Two nested N loops", "O(N²)"],
+      ["Three nested N loops", "O(N³)"],
+      ["Loop incrementing by 2 (i += 2)", "O(N)"],
+      ["Loop multiplying by 2 (i *= 2)", "O(log N)"],
+      ["Loop dividing by 2 (i /= 2)", "O(log N)"],
+      ["Nested loops with N and M", "O(N × M)"],
+      ["Inner loop from i to N", "O(N²)"],
+      ["N loop followed by N² loop", "O(N²)"],
+      ["Recursive Fibonacci", "O(2ᴺ) time, O(N) space"],
+      ["Binary Search", "O(log N)"],
+      ["Merge Sort", "O(N log N)"]
+    ];
+
+    const PROBLEM_EXPECTATIONS = [
+      ["Find element in unsorted array", "O(N)"],
+      ["Find element in sorted array", "O(log N)"],
+      ["Two Sum (brute force vs HashMap)", "O(N²) → O(N) average"],
+      ["Maximum Subarray Sum (Kadane)", "O(N)"],
+      ["Sort an array (comparison sort)", "O(N log N)"],
+      ["Find duplicate using HashSet", "O(N) average"],
+      ["Reverse / Rotate an array", "O(N)"],
+      ["Sliding Window / Prefix Sum / Prefix + HashMap", "O(N)"],
+      ["BFS / DFS Graph Traversal", "O(V + E)"],
+      ["Generate all subsets / permutations", "O(2ᴺ) / O(N × N!)"]
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1, prompt: "What is the time complexity?",
+        code: `for (int i = 0; i < n; i++) {\n    System.out.println(i);\n}`,
+        options: ["O(1)", "O(N)", "O(N²)", "O(log N)"],
+        answer: 1,
+        explanation: "A single loop running from 0 to n-1 executes N times → O(N)."
+      },
+      {
+        id: 2, prompt: "What is the time complexity?",
+        code: `for (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) {\n        System.out.println(i + j);\n    }\n}`,
+        options: ["O(N)", "O(N log N)", "O(N²)", "O(N³)"],
+        answer: 2,
+        explanation: "Two nested loops each running N times multiply: N × N → O(N²)."
+      },
+      {
+        id: 3, prompt: "What is the time complexity?",
+        code: `for (int i = 1; i < n; i *= 2) {\n    System.out.println(i);\n}`,
+        options: ["O(N)", "O(log N)", "O(N²)", "O(1)"],
+        answer: 1,
+        explanation: "Multiplying i by 2 each step reaches N in log₂(N) iterations → O(log N)."
+      },
+      {
+        id: 4, prompt: "What is the time complexity?",
+        code: `for (int i = 0; i < n; i++) {\n    for (int j = i; j < n; j++) {\n        System.out.println(i + j);\n    }\n}`,
+        options: ["O(N)", "O(N²)", "O(log N)", "O(N³)"],
+        answer: 1,
+        explanation: "Triangular nested loop runs N + (N-1) + … + 1 = N(N+1)/2 times → O(N²)."
+      },
+      {
+        id: 5, prompt: "What is the time complexity?",
+        code: `for (int i = 0; i < n; i++) {\n    for (int j = n; j > 1; j /= 2) {\n        System.out.println(i + j);\n    }\n}`,
+        options: ["O(N)", "O(log N)", "O(N log N)", "O(N²)"],
+        answer: 2,
+        explanation: "Outer loop runs N times; inner halving loop runs log N times → N × log N = O(N log N)."
+      },
+      {
+        id: 6, prompt: "What is the time complexity?",
+        code: `for (int i = 0; i < n; i++) {\n    System.out.println(i);\n}\nfor (int j = 1; j < n; j *= 2) {\n    System.out.println(j);\n}`,
+        options: ["O(N log N)", "O(N²)", "O(N)", "O(log N)"],
+        answer: 2,
+        explanation: "Independent consecutive loops ADD: O(N) + O(log N) → dominant term is O(N)."
+      },
+      {
+        id: 7, prompt: "What is the auxiliary space complexity?",
+        code: `int sum = 0;\nfor (int i = 0; i < n; i++) {\n    sum += i;\n}`,
+        options: ["O(N)", "O(N²)", "O(1)", "O(log N)"],
+        answer: 2,
+        explanation: "Only fixed scalar variables (sum, i) are allocated regardless of N → O(1)."
+      },
+      {
+        id: 8, prompt: "What is the auxiliary space complexity?",
+        code: `int[] result = new int[n];`,
+        options: ["O(1)", "O(N)", "O(N²)", "O(log N)"],
+        answer: 1,
+        explanation: "Allocating an array of length N requires linear memory → O(N)."
+      },
+      {
+        id: 9, prompt: "What is the time complexity?",
+        code: `void fun(int n) {\n    if (n <= 1) return;\n    fun(n - 1);\n    fun(n - 1);\n}`,
+        options: ["O(N)", "O(N²)", "O(log N)", "O(2ᴺ)"],
+        answer: 3,
+        explanation: "T(N) = 2T(N - 1) + O(1) branches into a binary recursion tree of height N → O(2ᴺ)."
+      },
+      {
+        id: 10, prompt: "What is the time complexity?",
+        code: `for (int i = 0; i < n; i++) {\n    for (int j = 0; j < m; j++) {\n        System.out.println(i + j);\n    }\n}`,
+        options: ["O(N + M)", "O(N × M)", "O(N²)", "O(M²)"],
+        answer: 1,
+        explanation: "Two distinct input bounds N and M in nested loops multiply → O(N × M)."
+      }
+    ];
+
+    const LEARNING_ORDER = [
+      "1. Basic loops and mathematical calculations",
+      "2. Nested loops and triangular loops",
+      "3. Logarithmic loops (halving & doubling)",
+      "4. Array and String complexity",
+      "5. HashMap and HashSet complexity",
+      "6. Recursion and recursion trees",
+      "7. Sorting and Searching complexity",
+      "8. Trees, Graphs, BFS and DFS",
+      "9. Dynamic Programming complexity",
+      "10. Master Theorem"
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let completedSections = JSON.parse(localStorage.getItem('dsa_comp_secs_v1') || '[]');
+    let checkedSteps = JSON.parse(localStorage.getItem('dsa_comp_steps_v1') || '[]');
+    let selectedAnswers = {};
+    let quizSubmitted = false;
+
+    const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // =========================================================================
+    // RENDER SECTIONS
+    // =========================================================================
+    function getComplexityBadgeClass(badge) {
+      if (badge.includes('1') || badge.includes('log N') && !badge.includes('N log')) {
+        return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+      }
+      if (badge.includes('N³') || badge.includes('2ᴺ')) {
+        return 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800';
+      }
+      if (badge.includes('N²') || badge.includes('×')) {
+        return 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300 border-orange-200 dark:border-orange-800';
+      }
+      if (badge.includes('log')) {
+        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+      }
+      return 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800';
+    }
+
+    function renderPatternGrid(containerId, items, prefix) {
+      document.getElementById(containerId).innerHTML = items.map(p => `
+        <article class="pattern-card min-w-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm hover:border-emerald-400/50 transition flex flex-col justify-between gap-3.5">
+          <div class="space-y-3 min-w-0">
+            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${prefix} ${p.num}</div>
+                <h3 class="font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-snug mt-0.5">${p.title}</h3>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-lg border font-mono text-xs font-extrabold ${getComplexityBadgeClass(p.badge)}">${p.badge}</span>
+            </div>
+
+            <div class="code-container rounded-lg overflow-hidden border border-[#333333] shadow-inner">
+              <div class="px-3 py-1.5 bg-[#252526] text-[#cccccc] text-[10px] font-mono flex items-center justify-between border-b border-[#333333]">
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Java</span>
+                <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+              </div>
+              <pre class="vscode-editor p-3.5 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${escapeHtml(p.code)}</code></pre>
+            </div>
+          </div>
+
+          <div class="math-box rounded-lg px-3 py-2.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+            <span class="font-sans font-bold uppercase tracking-wide text-[10px] text-emerald-700 dark:text-emerald-400 block mb-0.5">Analysis</span>
+            ${p.calc}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderTables() {
+      document.getElementById('algoTableBody').innerHTML = ALGORITHMS.map(([a, t, s]) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-2 font-medium">${a}</td>
+          <td class="px-4 py-2 font-mono font-semibold text-emerald-700 dark:text-emerald-400">${t}</td>
+          <td class="px-4 py-2 font-mono text-slate-600 dark:text-slate-300">${s}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('trapsTableBody').innerHTML = TRAPS.map(([c, ans]) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-2">${c}</td>
+          <td class="px-4 py-2 font-mono font-bold text-emerald-700 dark:text-emerald-400">${ans}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('problemExpectBody').innerHTML = PROBLEM_EXPECTATIONS.map(([p, c]) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-2 font-medium">${p}</td>
+          <td class="px-4 py-2 font-mono font-bold text-cyan-700 dark:text-cyan-400">${c}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderLearningOrder() {
+      document.getElementById('learningOrderGrid').innerHTML = LEARNING_ORDER.map((step, i) => {
+        const done = checkedSteps.includes(i);
+        return `
+          <label class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${done ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 line-through text-slate-400' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 hover:border-emerald-400'}">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleStep(${i})" class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>${step}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleStep(i) {
+      checkedSteps = checkedSteps.includes(i) ? checkedSteps.filter(x => x !== i) : [...checkedSteps, i];
+      localStorage.setItem('dsa_comp_steps_v1', JSON.stringify(checkedSteps));
+      renderLearningOrder();
+    }
+
+    // =========================================================================
+    // INTERACTIVE 10-QUESTION QUIZ
+    // =========================================================================
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = QUIZ_QUESTIONS.map(q => {
+        const chosen = selectedAnswers[q.id];
+        const optionsHtml = q.options.map((opt, idx) => {
+          let cls = 'border-slate-200 dark:border-slate-700 hover:border-emerald-400 bg-slate-50 dark:bg-slate-800/50';
+          if (quizSubmitted) {
+            if (idx === q.answer) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold';
+            else if (chosen === idx && idx !== q.answer) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300';
+          } else if (chosen === idx) {
+            cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold ring-1 ring-emerald-500';
+          }
+          return `
+            <button onclick="selectAnswer(${q.id}, ${idx})" class="text-left px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-mono transition ${cls}">
+              ${opt}
+            </button>
+          `;
+        }).join('');
+
+        const feedbackHtml = quizSubmitted ? `
+          <div class="p-3 rounded-lg text-xs ${chosen === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/50' : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-900/50'}">
+            <strong>${chosen === q.answer ? '✓ Correct!' : '✕ Incorrect.'}</strong> ${q.explanation}
+          </div>
+        ` : '';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold">Q${q.id}</span>
+              <h3 class="font-bold text-sm sm:text-base">${q.prompt}</h3>
+            </div>
+            <pre class="vscode-editor p-3.5 rounded-lg text-xs overflow-x-auto"><code class="language-java">${escapeHtml(q.code)}</code></pre>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${optionsHtml}</div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('quizAnsweredBadge').textContent = `${Object.keys(selectedAnswers).length} / 10 answered`;
+      if (window.hljs) {
+        container.querySelectorAll('pre.vscode-editor code').forEach(el => hljs.highlightElement(el));
+      }
+    }
+
+    function selectAnswer(qId, optIdx) {
+      if (quizSubmitted) return;
+      selectedAnswers[qId] = optIdx;
+      renderQuiz();
+    }
+
+    function submitQuiz() {
+      quizSubmitted = true;
+      let score = 0;
+      QUIZ_QUESTIONS.forEach(q => {
+        if (selectedAnswers[q.id] === q.answer) score++;
+      });
+      renderQuiz();
+      const banner = document.getElementById('quizScoreBanner');
+      banner.innerHTML = `🎯 Your Score: <span class="text-emerald-600 dark:text-emerald-400 font-extrabold text-base">${score} / ${QUIZ_QUESTIONS.length}</span> (${Math.round((score / QUIZ_QUESTIONS.length) * 100)}%)`;
+      showToast(`Scored ${score} / 10!`);
+    }
+
+    function resetQuiz() {
+      selectedAnswers = {};
+      quizSubmitted = false;
+      document.getElementById('quizScoreBanner').textContent = 'Answer all 10 questions and click Submit to grade your test.';
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // INTERACTIVE MASTER THEOREM SOLVER
+    // =========================================================================
+    function solveMasterTheorem() {
+      const a = parseFloat(document.getElementById('mtA').value);
+      const b = parseFloat(document.getElementById('mtB').value);
+      const d = parseFloat(document.getElementById('mtD').value);
+      const out = document.getElementById('mtResult');
+
+      if (isNaN(a) || isNaN(b) || isNaN(d) || a < 1 || b <= 1 || d < 0) {
+        out.innerHTML = `<span class="text-rose-500">Enter valid values: a ≥ 1, b &gt; 1, d ≥ 0.</span>`;
+        return;
+      }
+
+      const bd = Math.pow(b, d);
+      const logba = Math.log(a) / Math.log(b);
+      const eps = 1e-6;
+
+      let caseText = '';
+      let result = '';
+      if (Math.abs(a - bd) < eps) {
+        caseText = `Case 2 (a = bᵈ → ${a} = ${bd.toFixed(2)})`;
+        result = d === 0 ? 'O(log N)' : (d === 1 ? 'O(N log N)' : `O(N^${d} · log N)`);
+      } else if (a > bd) {
+        caseText = `Case 1 (a > bᵈ → ${a} > ${bd.toFixed(2)})`;
+        const exp = Number.isInteger(Number(logba.toFixed(4))) ? Math.round(logba) : logba.toFixed(3);
+        result = exp === 1 ? 'O(N)' : `O(N^${exp})`;
+      } else {
+        caseText = `Case 3 (a < bᵈ → ${a} < ${bd.toFixed(2)})`;
+        result = d === 0 ? 'O(1)' : (d === 1 ? 'O(N)' : `O(N^${d})`);
+      }
+
+      out.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span><strong>T(N) = ${a}T(N/${b}) + O(N^${d})</strong> &nbsp;•&nbsp; ${caseText}</span>
+          <span class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">${result}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INTERACTIVE COMPLEXITY GROWTH CANVAS CHART
+    // =========================================================================
+    function drawGrowthChart() {
+      const canvas = document.getElementById('growthCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+      const isDark = document.documentElement.classList.contains('dark');
+      const maxN = Number(document.getElementById('nSlider').value);
+      document.getElementById('nValueDisplay').textContent = maxN;
+
+      const pad = { top: 20, right: 20, bottom: 32, left: 48 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(148,163,184,0.3)';
+      ctx.lineWidth = 1;
+      const maxY = maxN * maxN;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = '10px JetBrains Mono, monospace';
+        const val = Math.round(maxY * (1 - i / 4));
+        ctx.fillText(val.toString(), 6, y + 3);
+      }
+
+      // X-axis label
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+      ctx.fillText('Input size N →', W / 2 - 36, H - 8);
+
+      const curves = [
+        { name: 'O(1)', color: '#10b981', fn: () => 1 },
+        { name: 'O(log N)', color: '#06b6d4', fn: (n) => Math.log2(n) },
+        { name: 'O(N)', color: '#3b82f6', fn: (n) => n },
+        { name: 'O(N log N)', color: '#f59e0b', fn: (n) => n * Math.log2(n) },
+        { name: 'O(N²)', color: '#f43f5e', fn: (n) => n * n }
+      ];
+
+      curves.forEach(c => {
+        ctx.beginPath();
+        ctx.strokeStyle = c.color;
+        ctx.lineWidth = 2.5;
+        for (let step = 0; step <= 60; step++) {
+          const n = 1 + ((maxN - 1) * step) / 60;
+          const x = pad.left + (plotW * step) / 60;
+          const yVal = Math.min(c.fn(n), maxY);
+          const y = pad.top + plotH - (yVal / maxY) * plotH;
+          if (step === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+
+      // Live stats strip
+      document.getElementById('liveOpsGrid').innerHTML = curves.map(c => {
+        const ops = Math.max(1, Math.round(c.fn(maxN)));
+        return `
+          <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border-l-4" style="border-left-color: ${c.color}">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${c.name}</div>
+            <div class="font-bold text-sm mt-0.5">${ops.toLocaleString()} ops</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // PROGRESS, SEARCH, CLIPBOARD, THEME & MERMAID
+    // =========================================================================
+    function toggleSectionDone(num) {
+      completedSections = completedSections.includes(num)
+        ? completedSections.filter(x => x !== num)
+        : [...completedSections, num];
+      localStorage.setItem('dsa_comp_secs_v1', JSON.stringify(completedSections));
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const allSections = document.querySelectorAll('.study-section');
+      const totalSecs = allSections.length;
+      allSections.forEach(sec => {
+        const num = Number(sec.dataset.sec);
+        const btn = sec.querySelector('.sec-done-btn');
+        if (!btn) return;
+        const done = completedSections.includes(num);
+        btn.textContent = done ? '✓ Completed' : '☐ Mark Read';
+        btn.className = done
+          ? 'sec-done-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition shrink-0'
+          : 'sec-done-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0';
+      });
+      document.getElementById('progressText').textContent = `${completedSections.length} / ${totalSecs}`;
+      document.getElementById('progressBar').style.width = `${Math.round((completedSections.length / totalSecs) * 100)}%`;
+    }
+
+    // Search Filter
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('.study-section').forEach(sec => {
+        sec.style.display = (!q || sec.textContent.toLowerCase().includes(q)) ? '' : 'none';
+      });
+    });
+
+    // Clipboard Utilities
+    function copyTextToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyCodeBlock(btn) {
+      const container = btn.closest('.code-container') || btn.parentElement;
+      const code = container.querySelector('pre code').textContent;
+      copyTextToClipboard(code, 'Java snippet copied!');
+    }
+
+    function copyMermaid(btn) {
+      const code = btn.closest('.diagram-card').querySelector('.mermaid-source').textContent.trim();
+      copyTextToClipboard(code, 'Mermaid diagram copied!');
+    }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      document.getElementById('modalTitle').textContent = card.querySelector('.diagram-header span').textContent;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = card.querySelector('.diagram-render').innerHTML;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) {
+        svgEl.style.width = '100%';
+        svgEl.style.maxWidth = '900px';
+        svgEl.style.height = 'auto';
+      }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    document.querySelectorAll('#tocNav a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileSidebar();
+      });
+    });
+
+    // Theme & Mermaid
+    function initTheme() {
+      const saved = localStorage.getItem('dsa_comp_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+      drawGrowthChart();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('dsa_comp_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+      drawGrowthChart();
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#10b981',
+          lineColor: '#94a3b8'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#059669',
+          lineColor: '#475569'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        try {
+          const { svg } = await mermaid.render(`dsa-mmd-${seed}-${idx++}`, srcEl.textContent.trim());
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('nSlider').addEventListener('input', drawGrowthChart);
+    window.addEventListener('resize', drawGrowthChart);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('backToTopBtn');
+      const show = window.scrollY > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+    });
+
+    // Bootstrap All Dynamic Sections & VS Code Dark+ Highlighting
+    renderPatternGrid('timePatternsContainer', TIME_PATTERNS, 'Pattern');
+    renderPatternGrid('spacePatternsContainer', SPACE_PATTERNS, 'Space Pattern');
+    renderTables();
+    renderLearningOrder();
+    renderQuiz();
+    solveMasterTheorem();
+    updateProgressUI();
+    initTheme();
+
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code').forEach(el => {
+        hljs.highlightElement(el);
+      });
+    }
+  </script>
+</body>
+</html>

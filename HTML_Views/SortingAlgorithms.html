@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Sorting Algorithms — Reference Guide &amp; Interactive Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    section, article { scroll-margin-top: 5rem; }
+
+    /* Mermaid SVG sizing */
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* VS Code Dark+ Theme for Java Snippets */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_ { color: #dcdcaa; }
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+    .vscode-editor .hljs-operator,
+    .vscode-editor .hljs-punctuation { color: #d4d4d4; }
+
+    /* Inline code */
+    .prose-inline code {
+      background: rgba(99, 102, 241, 0.12);
+      color: #4338ca;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .dark .prose-inline code {
+      background: rgba(129, 140, 248, 0.18);
+      color: #a5b4fc;
+    }
+
+    /* Sorting bar animation */
+    .sort-bar {
+      transition: height 140ms ease, background-color 120ms ease, transform 120ms ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-extrabold text-xs shadow-sm font-mono">
+            SORT
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Java Sorting Guide</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">5 Algorithms • Live Charts</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Mastery Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Algorithms Mastered</span>
+          <span id="progressText" class="font-semibold text-indigo-600 dark:text-indigo-400">0 / 5</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search pivot, stable, O(n log n)..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+    </div>
+
+    <!-- TOC Links -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs">
+      <div class="px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Interactive Labs</div>
+      <a href="#sec-visualizer" class="block px-2.5 py-1.5 rounded-md font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800">📊 Live Sorting Visualizer</a>
+      <a href="#sec-benchmark" class="block px-2.5 py-1.5 rounded-md font-semibold text-cyan-600 dark:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-800">⚡ Operations Benchmark Chart</a>
+
+      <div class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Algorithms (Java)</div>
+      <a href="#algo-selection" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">1. Selection Sort</a>
+      <a href="#algo-bubble" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">2. Bubble Sort (Optimized)</a>
+      <a href="#algo-insertion" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">3. Insertion Sort</a>
+      <a href="#algo-merge" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">4. Merge Sort</a>
+      <a href="#algo-quick" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">5. Quick Sort (Lomuto)</a>
+
+      <div class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Revision</div>
+      <a href="#sec-summary" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">6. Summary Comparison Table</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 font-semibold">Java DSA</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">VS Code Dark+</span>
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Interactive Bar Visualizer &amp; Live Benchmarks</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="#sec-visualizer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">▶ Visualizer</a>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-700 via-slate-900 to-cyan-950 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-4">
+            <span>☕ Java Sorting Algorithms</span>
+            <span>•</span>
+            <span>Step-by-Step Visualizer</span>
+            <span>•</span>
+            <span>Live Comparisons vs Swaps Chart</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Java Sorting Algorithms Reference Guide</h1>
+          <p class="mt-2 text-indigo-100 text-sm sm:text-base max-w-2xl">
+            Explore Selection, Bubble, Insertion, Merge, and Quick Sort with clean Java implementations, visual step-by-step bar animations, divide-and-conquer diagrams, and real-time operation benchmarks.
+          </p>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-cyan-400/20 blur-3xl"></div>
+      </div>
+
+      <!-- INTERACTIVE SORTING VISUALIZER -->
+      <section id="sec-visualizer" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">📊</span> Interactive Sorting Visualizer</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Step through any algorithm frame-by-frame, or animate on random, reversed, nearly sorted, or textbook examples.</p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-5">
+          <!-- Controls Row 1: Algorithm & Preset -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="vizAlgo" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Algorithm</label>
+              <select id="vizAlgo" onchange="rebuildVisualizer(true)" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500">
+                <option value="selection">1. Selection Sort — O(n²)</option>
+                <option value="bubble">2. Bubble Sort (Opt.) — O(n) / O(n²)</option>
+                <option value="insertion">3. Insertion Sort — O(n) / O(n²)</option>
+                <option value="merge">4. Merge Sort — O(n log n)</option>
+                <option value="quick">5. Quick Sort (Lomuto) — O(n log n)</option>
+              </select>
+            </div>
+            <div>
+              <label for="vizPreset" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Input Array</label>
+              <select id="vizPreset" onchange="generateVizArray()" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500">
+                <option value="textbook">Textbook Guide Example</option>
+                <option value="random">Random Array</option>
+                <option value="reversed">Reverse Sorted (Worst Case)</option>
+                <option value="nearly">Nearly Sorted (Best Case Test)</option>
+              </select>
+            </div>
+            <div>
+              <label for="vizSize" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Array Size: <span id="vizSizeLabel" class="font-mono text-indigo-600 dark:text-indigo-400">12</span></label>
+              <input id="vizSize" type="range" min="5" max="28" value="12" oninput="onSizeSliderChange()" class="w-full mt-2 accent-indigo-600 cursor-pointer" />
+            </div>
+            <div>
+              <label for="vizSpeed" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Speed: <span id="vizSpeedLabel" class="font-mono text-indigo-600 dark:text-indigo-400">Normal</span></label>
+              <input id="vizSpeed" type="range" min="1" max="5" value="3" oninput="updateSpeedLabel()" class="w-full mt-2 accent-indigo-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Bar Chart Stage -->
+          <div class="rounded-xl bg-slate-100/90 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+            <div id="barsContainer" class="h-56 sm:h-64 flex items-end justify-center gap-1.5 sm:gap-2"></div>
+
+            <!-- Legend -->
+            <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-[11px]">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500"></span>Unsorted</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400"></span>Comparing</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span>Swapping / Writing</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-fuchsia-500"></span>Pivot / Min / Key</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>Sorted</span>
+              </div>
+              <div class="flex items-center gap-4 font-mono font-semibold">
+                <span>Comparisons: <span id="statComparisons" class="text-amber-600 dark:text-amber-400">0</span></span>
+                <span>Swaps/Writes: <span id="statSwaps" class="text-rose-600 dark:text-rose-400">0</span></span>
+                <span>Step: <span id="statStep" class="text-indigo-600 dark:text-indigo-400">0 / 0</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step Narration + Playback Controls -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3.5 border border-slate-200 dark:border-slate-800">
+            <div id="vizNarration" class="text-xs sm:text-sm font-mono text-slate-700 dark:text-slate-200">
+              Ready. Click Play or Step to trace the algorithm.
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button onclick="stepBackward()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Step Backward">⏮ Prev</button>
+              <button onclick="togglePlay()" id="playPauseBtn" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">▶ Play</button>
+              <button onclick="stepForward()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Step Forward">Next ⏭</button>
+              <button onclick="resetVisualizer()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition">↺ Reset</button>
+              <button onclick="generateVizArray()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">🎲 Shuffle</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE OPERATIONS BENCHMARK CHART -->
+      <section id="sec-benchmark" class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-cyan-500">⚡</span> Live Operations Benchmark Chart (All 5 Algorithms)</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Runs all 5 algorithms on the exact same input array to visually compare real-world <strong>Comparisons</strong> and <strong>Swaps/Writes</strong>.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setBenchDist('random')" id="bdist-random" class="bdist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Random</button>
+              <button onclick="setBenchDist('sorted')" id="bdist-sorted" class="bdist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Already Sorted</button>
+              <button onclick="setBenchDist('reversed')" id="bdist-reversed" class="bdist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Reversed (Worst)</button>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-100 dark:bg-slate-800 px-3.5 py-2 rounded-xl">
+              <label for="benchN" class="text-xs font-mono font-semibold">N = <span id="benchNLabel" class="text-cyan-600 dark:text-cyan-400 font-bold">60</span></label>
+              <input id="benchN" type="range" min="15" max="150" step="5" value="60" oninput="runBenchmark()" class="w-32 sm:w-44 accent-cyan-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="w-full h-64 sm:h-72">
+            <canvas id="benchmarkCanvas" class="w-full h-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></canvas>
+          </div>
+
+          <div id="benchInsight" class="text-xs sm:text-sm bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-slate-700 dark:text-slate-300"></div>
+        </div>
+      </section>
+
+      <!-- ALL 5 SORTING ALGORITHMS (RENDERED DYNAMICALLY WITH VS CODE DARK+ JAVA) -->
+      <div id="algorithmsContainer" class="space-y-10"></div>
+
+      <!-- SECTION 6: SUMMARY COMPARISON TABLE -->
+      <section id="sec-summary" class="space-y-4 pb-12">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">6.</span> Summary Comparison Table</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Quick-reference complexity and stability cheat sheet for Java technical interviews.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">Algorithm</th>
+                  <th class="px-4 py-3">Best Time</th>
+                  <th class="px-4 py-3">Average Time</th>
+                  <th class="px-4 py-3">Worst Time</th>
+                  <th class="px-4 py-3">Space</th>
+                  <th class="px-4 py-3">Stable?</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="px-4 py-2.5 font-sans font-bold"><a href="#algo-selection" class="text-indigo-600 dark:text-indigo-400 hover:underline">Selection Sort</a></td>
+                  <td class="px-4 py-2.5 text-orange-600 dark:text-orange-400">O(n²)</td>
+                  <td class="px-4 py-2.5 text-orange-600 dark:text-orange-400">O(n²)</td>
+                  <td class="px-4 py-2.5 text-rose-600 dark:text-rose-400">O(n²)</td>
+                  <td class="px-4 py-2.5 text-emerald-600 dark:text-emerald-400">O(1)</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full font-sans text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">No</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="px-4 py-2.5 font-sans font-bold"><a href="#algo-bubble" class="text-indigo-600 dark:text-indigo-400 hover:underline">Bubble Sort</a></td>
+                  <td class="px-4 py-2.5 text-emerald-600 dark:text-emerald-400 font-bold">O(n)</td>
+                  <td class="px-4 py-2.5 text-orange-600 dark:text-orange-400">O(n²)</td>
+                  <td class="px-4 py-2.5 text-rose-600 dark:text-rose-400">O(n²)</td>
+                  <td class="px-4 py-2.5 text-emerald-600 dark:text-emerald-400">O(1)</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full font-sans text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="px-4 py-2.5 font-sans font-bold"><a href="#algo-insertion" class="text-indigo-600 dark:text-indigo-400 hover:underline">Insertion Sort</a></td>
+                  <td class="px-4 py-2.5 text-emerald-600 dark:text-emerald-400 font-bold">O(n)</td>
+                  <td class="px-4 py-2.5 text-orange-600 dark:text-orange-400">O(n²)</td>
+                  <td class="px-4 py-2.5 text-rose-600 dark:text-rose-400">O(n²)</td>
+                  <td class="px-4 py-2.5 text-emerald-600 dark:text-emerald-400">O(1)</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full font-sans text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="px-4 py-2.5 font-sans font-bold"><a href="#algo-merge" class="text-indigo-600 dark:text-indigo-400 hover:underline">Merge Sort</a></td>
+                  <td class="px-4 py-2.5 text-cyan-600 dark:text-cyan-400 font-bold">O(n log n)</td>
+                  <td class="px-4 py-2.5 text-cyan-600 dark:text-cyan-400 font-bold">O(n log n)</td>
+                  <td class="px-4 py-2.5 text-cyan-600 dark:text-cyan-400 font-bold">O(n log n)</td>
+                  <td class="px-4 py-2.5 text-amber-600 dark:text-amber-400">O(n)</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full font-sans text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="px-4 py-2.5 font-sans font-bold"><a href="#algo-quick" class="text-indigo-600 dark:text-indigo-400 hover:underline">Quick Sort</a></td>
+                  <td class="px-4 py-2.5 text-cyan-600 dark:text-cyan-400 font-bold">O(n log n)</td>
+                  <td class="px-4 py-2.5 text-cyan-600 dark:text-cyan-400 font-bold">O(n log n)</td>
+                  <td class="px-4 py-2.5 text-rose-600 dark:text-rose-400">O(n²)</td>
+                  <td class="px-4 py-2.5 text-emerald-600 dark:text-emerald-400">O(log n)</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full font-sans text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">No</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Diagram Expand Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <script>
+    // =========================================================================
+    // ALGORITHM REFERENCE DATA
+    // =========================================================================
+    const ALGORITHMS = [
+      {
+        id: 'selection',
+        num: 1,
+        name: 'Selection Sort',
+        badge: 'O(n²) Time • O(1) Space • Unstable',
+        file: 'SelectionSort.java',
+        textbookArray: [64, 25, 12, 22, 11],
+        description: '<strong>Selection Sort</strong> repeatedly finds the minimum element from the unsorted portion of the array and places it at the beginning.',
+        code: `public static void selectionSort(int[] arr) {
+    int n = arr.length;
+
+    // Move the boundary of the unsorted subarray one by one
+    for (int i = 0; i < n - 1; i++) {
+        int minIdx = i;
+
+        // Find the index of the minimum element in the remaining unsorted array
+        for (int j = i + 1; j < n; j++) {
+            if (arr[j] < arr[minIdx]) {
+                minIdx = j;
+            }
+        }
+
+        // Swap the found minimum element with the first unsorted element
+        if (minIdx != i) {
+            int temp = arr[minIdx];
+            arr[minIdx] = arr[i];
+            arr[i] = temp;
+        }
+    }
+}`,
+        stepsIntro: 'Given <code>[64, 25, 12, 22, 11]</code>:',
+        steps: [
+          '<strong>Pass 1 (<code>i = 0</code>):</strong> Minimum in <code>[64, 25, 12, 22, 11]</code> is <code>11</code> → Swap with <code>64</code> → <code>[11, 25, 12, 22, 64]</code>',
+          '<strong>Pass 2 (<code>i = 1</code>):</strong> Minimum in <code>[25, 12, 22, 64]</code> is <code>12</code> → Swap with <code>25</code> → <code>[11, 12, 25, 22, 64]</code>',
+          '<strong>Pass 3 (<code>i = 2</code>):</strong> Minimum in <code>[25, 22, 64]</code> is <code>22</code> → Swap with <code>25</code> → <code>[11, 12, 22, 25, 64]</code>',
+          '<strong>Pass 4 (<code>i = 3</code>):</strong> Minimum in <code>[25, 64]</code> is <code>25</code> → Already in place → <code>[11, 12, 22, 25, 64]</code>'
+        ],
+        metrics: [
+          ['Time (Best / Avg / Worst)', 'O(n²)', 'Always scans the full remaining unsorted subarray, even if already sorted'],
+          ['Space Complexity', 'O(1)', 'In-place sorting algorithm'],
+          ['Number of Swaps', 'O(n) (at most n - 1)', 'Useful when write/swap operations to memory are expensive'],
+          ['Stability', 'Unstable', 'Long-distance swaps can change the relative order of equal elements']
+        ]
+      },
+      {
+        id: 'bubble',
+        num: 2,
+        name: 'Bubble Sort (Optimized)',
+        badge: 'O(n) Best / O(n²) Worst • O(1) Space • Stable',
+        file: 'BubbleSort.java',
+        textbookArray: [5, 1, 4, 2, 8],
+        description: '<strong>Bubble Sort</strong> repeatedly steps through the array, compares adjacent elements, and swaps them if they are in the wrong order, causing the largest unsorted element to "bubble" to the end on each pass.',
+        code: `public static void bubbleSort(int[] arr) {
+    int n = arr.length;
+
+    for (int i = 0; i < n - 1; i++) {
+        boolean swapped = false;
+
+        // Last i elements are already in their final sorted positions
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (arr[j] > arr[j + 1]) {
+                // Swap adjacent elements
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+                swapped = true;
+            }
+        }
+
+        // If no swaps occurred in this pass, the array is already sorted
+        if (!swapped) {
+            break;
+        }
+    }
+}`,
+        stepsIntro: 'Given <code>[5, 1, 4, 2, 8]</code>:',
+        steps: [
+          '<strong>Pass 1 (<code>i = 0</code>):</strong> Swap <code>(5,1)</code> → <code>(5,4)</code> → <code>(5,2)</code> → keep <code>(5,8)</code> → <code>[1, 4, 2, 5, 8]</code> (<code>8</code> locked at end)',
+          '<strong>Pass 2 (<code>i = 1</code>):</strong> Swaps <code>(4,2)</code> → <code>[1, 2, 4, 5, 8]</code> (<code>5</code> locked)',
+          '<strong>Pass 3 (<code>i = 2</code>):</strong> No swaps occur (<code>swapped == false</code>) → Terminates early!'
+        ],
+        metrics: [
+          ['Time (Best Case)', 'O(n)', 'Achieved when the array is already sorted (due to the swapped flag)'],
+          ['Time (Avg / Worst)', 'O(n²)', 'Occurs when elements are in random or reverse order'],
+          ['Space Complexity', 'O(1)', 'In-place sorting algorithm'],
+          ['Stability', 'Stable', 'Only swaps strictly greater elements (>), preserving relative order of duplicates']
+        ]
+      },
+      {
+        id: 'insertion',
+        num: 3,
+        name: 'Insertion Sort',
+        badge: 'O(n) Best / O(n²) Worst • O(1) Space • Stable',
+        file: 'InsertionSort.java',
+        textbookArray: [12, 11, 13, 5, 6],
+        description: '<strong>Insertion Sort</strong> builds the final sorted array one item at a time by taking each unsorted element and inserting it into its correct position within the already-sorted left portion of the array.',
+        code: `public static void insertionSort(int[] arr) {
+    int n = arr.length;
+
+    // Start from index 1 since a single element at index 0 is trivially sorted
+    for (int i = 1; i < n; i++) {
+        int key = arr[i];
+        int j = i - 1;
+
+        // Shift elements in the sorted portion that are greater than key to the right
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+
+        // Place key into its correct sorted position
+        arr[j + 1] = key;
+    }
+}`,
+        stepsIntro: 'Given <code>[12, 11, 13, 5, 6]</code>:',
+        steps: [
+          '<strong>Pass 1 (<code>i = 1, key = 11</code>):</strong> <code>12 &gt; 11</code> → Shift <code>12</code> right, insert <code>11</code> → <code>[11, 12, 13, 5, 6]</code>',
+          '<strong>Pass 2 (<code>i = 2, key = 13</code>):</strong> <code>12 &lt; 13</code> → No shifts needed → <code>[11, 12, 13, 5, 6]</code>',
+          '<strong>Pass 3 (<code>i = 3, key = 5</code>):</strong> Shift <code>13, 12, 11</code> right, insert <code>5</code> → <code>[5, 11, 12, 13, 6]</code>',
+          '<strong>Pass 4 (<code>i = 4, key = 6</code>):</strong> Shift <code>13, 12, 11</code> right, insert <code>6</code> → <code>[5, 6, 11, 12, 13]</code>'
+        ],
+        metrics: [
+          ['Time (Best Case)', 'O(n)', 'Achieved when the array is already sorted (while loop never executes)'],
+          ['Time (Avg / Worst)', 'O(n²)', 'Worst case occurs when the array is sorted in reverse order'],
+          ['Space Complexity', 'O(1)', 'In-place sorting algorithm'],
+          ['Stability', 'Stable', 'Shifts only strictly greater elements (>), preserving duplicate order'],
+          ['Best Use Case', 'Small or nearly sorted arrays', 'Used as the base-case fallback in hybrid algorithms like Timsort (Arrays.sort)']
+        ]
+      },
+      {
+        id: 'merge',
+        num: 4,
+        name: 'Merge Sort',
+        badge: 'O(n log n) Guaranteed • O(n) Space • Stable',
+        file: 'MergeSort.java',
+        textbookArray: [38, 27, 43, 3],
+        description: '<strong>Merge Sort</strong> is a divide-and-conquer algorithm that recursively splits the array into halves until each subarray has one element, then merges those sorted subarrays back together in order.',
+        diagram: {
+          title: 'Merge Sort Divide & Conquer Tree — [38, 27, 43, 3]',
+          code: `flowchart TD
+    A["[38, 27, 43, 3]"] -->|Divide| B["[38, 27]"]
+    A -->|Divide| C["[43, 3]"]
+    B --> D["[38]"]
+    B --> E["[27]"]
+    C --> F["[43]"]
+    C --> G["[3]"]
+    D -.->|Merge| H["[27, 38]"]
+    E -.->|Merge| H
+    F -.->|Merge| I["[3, 43]"]
+    G -.->|Merge| I
+    H -.->|Final Merge| J["[3, 27, 38, 43]"]
+    I -.->|Final Merge| J`
+        },
+        code: `public static void mergeSort(int[] arr) {
+    if (arr == null || arr.length <= 1) {
+        return;
+    }
+    mergeSortHelper(arr, 0, arr.length - 1);
+}
+
+private static void mergeSortHelper(int[] arr, int left, int right) {
+    if (left >= right) {
+        return;
+    }
+
+    int mid = left + (right - left) / 2;
+
+    // 1. Divide: Recursively sort left and right halves
+    mergeSortHelper(arr, left, mid);
+    mergeSortHelper(arr, mid + 1, right);
+
+    // 2. Conquer: Merge the two sorted halves
+    merge(arr, left, mid, right);
+}
+
+private static void merge(int[] arr, int left, int mid, int right) {
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+
+    int[] leftArr = new int[n1];
+    int[] rightArr = new int[n2];
+
+    // Copy data into temporary arrays
+    for (int i = 0; i < n1; i++) {
+        leftArr[i] = arr[left + i];
+    }
+    for (int j = 0; j < n2; j++) {
+        rightArr[j] = arr[mid + 1 + j];
+    }
+
+    // Merge the temporary arrays back into arr[left..right]
+    int i = 0, j = 0, k = left;
+
+    while (i < n1 && j < n2) {
+        // Use <= to preserve stability (left element wins ties)
+        if (leftArr[i] <= rightArr[j]) {
+            arr[k++] = leftArr[i++];
+        } else {
+            arr[k++] = rightArr[j++];
+        }
+    }
+
+    // Copy any remaining elements
+    while (i < n1) {
+        arr[k++] = leftArr[i++];
+    }
+    while (j < n2) {
+        arr[k++] = rightArr[j++];
+    }
+}`,
+        stepsIntro: 'Given <code>[38, 27, 43, 3]</code>:',
+        steps: [
+          '<strong>Divide:</strong> <code>[38, 27, 43, 3]</code> → <code>[38, 27]</code> &amp; <code>[43, 3]</code> → <code>[38]</code>, <code>[27]</code>, <code>[43]</code>, <code>[3]</code>',
+          '<strong>Merge Level 1:</strong> Merge <code>[38]</code> &amp; <code>[27]</code> → <code>[27, 38]</code>; Merge <code>[43]</code> &amp; <code>[3]</code> → <code>[3, 43]</code>',
+          '<strong>Merge Level 2:</strong> Merge <code>[27, 38]</code> &amp; <code>[3, 43]</code> → <code>[3, 27, 38, 43]</code>'
+        ],
+        metrics: [
+          ['Time (Best / Avg / Worst)', 'O(n log n)', 'Guaranteed logarithmic split depth (log n) with linear merge work (n) per level'],
+          ['Space Complexity', 'O(n)', 'Requires auxiliary temporary arrays during merging (not in-place)'],
+          ['Stability', 'Stable', 'leftArr[i] <= rightArr[j] keeps equal elements in their original relative order'],
+          ['Best Use Case', 'Linked lists & external sorting', 'Ideal when predictable O(n log n) worst-case performance or stability is required (used in Java Arrays.sort(Object[]))']
+        ]
+      },
+      {
+        id: 'quick',
+        num: 5,
+        name: 'Quick Sort (Lomuto Partition)',
+        badge: 'O(n log n) Avg / O(n²) Worst • O(log n) Space • Unstable',
+        file: 'QuickSort.java',
+        textbookArray: [10, 80, 30, 90, 40],
+        description: '<strong>Quick Sort</strong> is a divide-and-conquer algorithm that selects a <strong>pivot</strong> element and partitions the array so all elements smaller move left and all greater move right, then recursively sorts both partitions.',
+        code: `public static void quickSort(int[] arr) {
+    if (arr == null || arr.length <= 1) {
+        return;
+    }
+    quickSortHelper(arr, 0, arr.length - 1);
+}
+
+private static void quickSortHelper(int[] arr, int low, int high) {
+    if (low < high) {
+        // Partition the array and get the pivot's final sorted index
+        int pivotIdx = partition(arr, low, high);
+
+        // Recursively sort elements before and after the pivot
+        quickSortHelper(arr, low, pivotIdx - 1);
+        quickSortHelper(arr, pivotIdx + 1, high);
+    }
+}
+
+private static int partition(int[] arr, int low, int high) {
+    int pivot = arr[high]; // Choose the rightmost element as pivot
+    int i = low - 1;       // Index of the smaller element boundary
+
+    for (int j = low; j < high; j++) {
+        if (arr[j] <= pivot) {
+            i++;
+            swap(arr, i, j);
+        }
+    }
+
+    // Place the pivot right after the last smaller element
+    swap(arr, i + 1, high);
+    return i + 1;
+}
+
+private static void swap(int[] arr, int i, int j) {
+    int temp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = temp;
+}`,
+        stepsIntro: 'Given <code>[10, 80, 30, 90, 40]</code> with <code>pivot = 40</code>:',
+        steps: [
+          '<strong>Scan &amp; Partition:</strong> <code>j=0 (10 &lt;= 40)</code> keeps <code>10</code> at 0; <code>j=1 (80)</code> skip; <code>j=2 (30 &lt;= 40)</code> swaps <code>80</code> &amp; <code>30</code> → <code>[10, 30, 80, 90, 40]</code>; <code>j=3 (90)</code> skip.',
+          '<strong>Place Pivot:</strong> Swap <code>arr[i+1] (80)</code> with <code>pivot (40)</code> → <code>[10, 30, 40, 90, 80]</code>. Pivot <code>40</code> is locked at index <code>2</code>.',
+          '<strong>Recurse:</strong> Left <code>[10, 30]</code> stays <code>[10, 30]</code>; Right <code>[90, 80]</code> sorts to <code>[80, 90]</code> → Final: <code>[10, 30, 40, 80, 90]</code>.'
+        ],
+        metrics: [
+          ['Time (Best / Average)', 'O(n log n)', 'Occurs when the pivot divides the array into roughly equal halves'],
+          ['Time (Worst Case)', 'O(n²)', 'Occurs when the pivot is consistently smallest or largest (e.g., already sorted array with last-element pivot)'],
+          ['Space Complexity', 'O(log n)', 'In-place partitioning, using only recursion stack space (O(n) worst case)'],
+          ['Stability', 'Unstable', 'Non-adjacent swaps during partitioning can reorder equal elements'],
+          ['Best Use Case', 'General-purpose in-memory arrays', 'Excellent cache locality and low overhead (Java Arrays.sort(int[]) uses Dual-Pivot QuickSort)']
+        ],
+        tip: 'To prevent <strong>O(n²)</strong> worst-case behavior on sorted inputs, pick a <strong>random pivot</strong> or use <strong>median-of-three</strong> (<code>low</code>, <code>mid</code>, <code>high</code>) and swap it with <code>arr[high]</code> before partitioning.'
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let mastered = JSON.parse(localStorage.getItem('java_sort_mastered_v1') || '[]');
+    let baseArray = [64, 25, 12, 22, 11];
+    let frames = [];
+    let currentFrame = 0;
+    let isPlaying = false;
+    let playTimer = null;
+    let benchDist = 'random';
+
+    const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // =========================================================================
+    // RENDER ALGORITHM CARDS
+    // =========================================================================
+    function renderAlgorithms() {
+      const container = document.getElementById('algorithmsContainer');
+      container.innerHTML = ALGORITHMS.map(a => {
+        const stepsHtml = a.steps.map(st => `<li>${st}</li>`).join('');
+        const metricsHtml = a.metrics.map(([k, v, n]) => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="px-4 py-2 font-semibold">${k}</td>
+            <td class="px-4 py-2 font-mono font-bold text-indigo-600 dark:text-indigo-400">${v}</td>
+            <td class="px-4 py-2 text-slate-600 dark:text-slate-300">${n}</td>
+          </tr>
+        `).join('');
+
+        const diagramHtml = a.diagram ? `
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>${a.diagram.title}</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">${a.diagram.code}<\/script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+        ` : '';
+
+        const tipHtml = a.tip ? `
+          <div class="bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 p-3.5 rounded-r-lg text-xs sm:text-sm text-amber-900 dark:text-amber-200 prose-inline">
+            <strong>💡 Interview Tip:</strong> ${a.tip}
+          </div>
+        ` : '';
+
+        return `
+          <article id="algo-${a.id}" data-algo="${a.id}" class="algo-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">#${a.num}</span>
+                  <h2 class="text-xl sm:text-2xl font-bold tracking-tight">${a.name}</h2>
+                </div>
+                <div class="text-xs font-mono text-slate-500 dark:text-slate-400">${a.badge}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="loadInVisualizer('${a.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">▶ Visualize</button>
+                <button onclick="toggleMastered('${a.id}')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+              </div>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">${a.description}</p>
+
+            <!-- VS Code Dark+ Java Implementation -->
+            <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+              <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span>${a.file}</span>
+                <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy Java</button>
+              </div>
+              <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${escapeHtml(a.code)}</code></pre>
+            </div>
+
+            ${diagramHtml}
+
+            <!-- Step-by-Step Walkthrough -->
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-xs sm:text-sm prose-inline">
+              <div class="font-bold text-slate-800 dark:text-slate-100">How It Works (Step-by-Step) — ${a.stepsIntro}</div>
+              <ol class="list-decimal list-inside space-y-1.5 text-slate-600 dark:text-slate-300">${stepsHtml}</ol>
+            </div>
+
+            <!-- Complexity & Properties Table -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr><th class="px-4 py-2.5">Metric / Property</th><th class="px-4 py-2.5">Value</th><th class="px-4 py-2.5">Notes</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">${metricsHtml}</tbody>
+              </table>
+            </div>
+
+            ${tipHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // DETERMINISTIC FRAME-RECORDING SORTING ENGINE (FOR VISUALIZER & BENCHMARK)
+    // =========================================================================
+    function recordSortFrames(algo, inputArr, recordFullFrames = true) {
+      const a = [...inputArr];
+      const n = a.length;
+      const out = [];
+      let comparisons = 0;
+      let swaps = 0;
+
+      const push = (comparing = [], swapping = [], special = [], sorted = [], note = '') => {
+        if (!recordFullFrames) return;
+        out.push({
+          arr: [...a],
+          comparing: [...comparing],
+          swapping: [...swapping],
+          special: [...special],
+          sorted: [...sorted],
+          comparisons,
+          swaps,
+          note
+        });
+      };
+
+      push([], [], [], [], `Initial array: [${a.join(', ')}]`);
+
+      if (algo === 'selection') {
+        const sorted = [];
+        for (let i = 0; i < n - 1; i++) {
+          let minIdx = i;
+          push([], [], [minIdx], sorted, `Pass ${i + 1}: assume min is arr[${i}] = ${a[i]}`);
+          for (let j = i + 1; j < n; j++) {
+            comparisons++;
+            push([j, minIdx], [], [minIdx], sorted, `Compare arr[${j}] (${a[j]}) < arr[${minIdx}] (${a[minIdx]})`);
+            if (a[j] < a[minIdx]) {
+              minIdx = j;
+              push([], [], [minIdx], sorted, `New minimum found: arr[${minIdx}] = ${a[minIdx]}`);
+            }
+          }
+          if (minIdx !== i) {
+            swaps++;
+            [a[i], a[minIdx]] = [a[minIdx], a[i]];
+            push([], [i, minIdx], [], sorted, `Swap arr[${i}] and arr[${minIdx}]`);
+          }
+          sorted.push(i);
+        }
+        sorted.push(n - 1);
+        push([], [], [], sorted, `Selection Sort complete!`);
+      }
+
+      else if (algo === 'bubble') {
+        const sorted = [];
+        for (let i = 0; i < n - 1; i++) {
+          let swapped = false;
+          for (let j = 0; j < n - 1 - i; j++) {
+            comparisons++;
+            push([j, j + 1], [], [], sorted, `Compare adjacent arr[${j}] (${a[j]}) & arr[${j + 1}] (${a[j + 1]})`);
+            if (a[j] > a[j + 1]) {
+              swaps++;
+              [a[j], a[j + 1]] = [a[j + 1], a[j]];
+              swapped = true;
+              push([], [j, j + 1], [], sorted, `Swap ${a[j + 1]} and ${a[j]}`);
+            }
+          }
+          sorted.push(n - 1 - i);
+          if (!swapped) {
+            const allSorted = Array.from({ length: n }, (_, idx) => idx);
+            push([], [], [], allSorted, `Pass ${i + 1}: no swaps occurred — early exit (O(n) best case)!`);
+            return { frames: out, comparisons, swaps };
+          }
+        }
+        const allSorted = Array.from({ length: n }, (_, idx) => idx);
+        push([], [], [], allSorted, `Bubble Sort complete!`);
+      }
+
+      else if (algo === 'insertion') {
+        for (let i = 1; i < n; i++) {
+          const key = a[i];
+          let j = i - 1;
+          const leftSorted = Array.from({ length: i }, (_, idx) => idx);
+          push([], [], [i], leftSorted, `Pass ${i}: pick key = arr[${i}] (${key})`);
+          while (j >= 0) {
+            comparisons++;
+            push([j], [], [j + 1], leftSorted, `Compare arr[${j}] (${a[j]}) > key (${key})`);
+            if (a[j] > key) {
+              a[j + 1] = a[j];
+              swaps++;
+              push([], [j + 1], [j], leftSorted, `Shift ${a[j]} right to index ${j + 1}`);
+              j--;
+            } else {
+              break;
+            }
+          }
+          a[j + 1] = key;
+          swaps++;
+          const newSorted = Array.from({ length: i + 1 }, (_, idx) => idx);
+          push([], [j + 1], [], newSorted, `Insert key (${key}) at index ${j + 1}`);
+        }
+        const allSorted = Array.from({ length: n }, (_, idx) => idx);
+        push([], [], [], allSorted, `Insertion Sort complete!`);
+      }
+
+      else if (algo === 'merge') {
+        function mergeSortRec(l, r) {
+          if (l >= r) return;
+          const m = Math.floor(l + (r - l) / 2);
+          mergeSortRec(l, m);
+          mergeSortRec(m + 1, r);
+
+          const leftArr = a.slice(l, m + 1);
+          const rightArr = a.slice(m + 1, r + 1);
+          let i = 0, j = 0, k = l;
+          while (i < leftArr.length && j < rightArr.length) {
+            comparisons++;
+            push([l + i, m + 1 + j], [], [], [], `Merge [${l}..${r}]: compare ${leftArr[i]} <= ${rightArr[j]}`);
+            if (leftArr[i] <= rightArr[j]) {
+              a[k] = leftArr[i++];
+            } else {
+              a[k] = rightArr[j++];
+            }
+            swaps++;
+            push([], [k], [], [], `Write ${a[k]} into index ${k}`);
+            k++;
+          }
+          while (i < leftArr.length) {
+            a[k] = leftArr[i++];
+            swaps++;
+            push([], [k], [], [], `Copy remaining left value ${a[k]} to index ${k}`);
+            k++;
+          }
+          while (j < rightArr.length) {
+            a[k] = rightArr[j++];
+            swaps++;
+            push([], [k], [], [], `Copy remaining right value ${a[k]} to index ${k}`);
+            k++;
+          }
+        }
+        mergeSortRec(0, n - 1);
+        const allSorted = Array.from({ length: n }, (_, idx) => idx);
+        push([], [], [], allSorted, `Merge Sort complete!`);
+      }
+
+      else if (algo === 'quick') {
+        const locked = new Set();
+        function qs(low, high) {
+          if (low >= high) {
+            if (low === high) locked.add(low);
+            return;
+          }
+          const pivot = a[high];
+          let i = low - 1;
+          push([], [], [high], [...locked], `Partition [${low}..${high}] with pivot = ${pivot} (index ${high})`);
+          for (let j = low; j < high; j++) {
+            comparisons++;
+            push([j, high], [], [high], [...locked], `Compare arr[${j}] (${a[j]}) <= pivot (${pivot})`);
+            if (a[j] <= pivot) {
+              i++;
+              if (i !== j) {
+                swaps++;
+                [a[i], a[j]] = [a[j], a[i]];
+                push([], [i, j], [high], [...locked], `Swap arr[${i}] and arr[${j}]`);
+              }
+            }
+          }
+          if (i + 1 !== high) {
+            swaps++;
+            [a[i + 1], a[high]] = [a[high], a[i + 1]];
+          }
+          const pIdx = i + 1;
+          locked.add(pIdx);
+          push([], [pIdx, high], [pIdx], [...locked], `Place pivot ${pivot} at final index ${pIdx}`);
+          qs(low, pIdx - 1);
+          qs(pIdx + 1, high);
+        }
+        qs(0, n - 1);
+        const allSorted = Array.from({ length: n }, (_, idx) => idx);
+        push([], [], [], allSorted, `Quick Sort complete!`);
+      }
+
+      return { frames: out, comparisons, swaps };
+    }
+
+    // =========================================================================
+    // VISUALIZER CONTROLS & RENDERING
+    // =========================================================================
+    function generateVizArray() {
+      stopPlay();
+      const algo = document.getElementById('vizAlgo').value;
+      const preset = document.getElementById('vizPreset').value;
+      const size = Number(document.getElementById('vizSize').value);
+
+      if (preset === 'textbook') {
+        const found = ALGORITHMS.find(x => x.id === algo);
+        baseArray = [...found.textbookArray];
+        document.getElementById('vizSize').value = baseArray.length;
+        document.getElementById('vizSizeLabel').textContent = baseArray.length;
+      } else if (preset === 'random') {
+        baseArray = Array.from({ length: size }, () => Math.floor(Math.random() * 90) + 8);
+      } else if (preset === 'reversed') {
+        baseArray = Array.from({ length: size }, (_, i) => Math.round(95 - (i * (85 / Math.max(1, size - 1)))));
+      } else if (preset === 'nearly') {
+        baseArray = Array.from({ length: size }, (_, i) => Math.round(10 + (i * (85 / Math.max(1, size - 1)))));
+        if (size >= 4) {
+          const idx = Math.floor(size / 2);
+          [baseArray[idx], baseArray[idx - 1]] = [baseArray[idx - 1], baseArray[idx]];
+        }
+      }
+      rebuildVisualizer(false);
+    }
+
+    function onSizeSliderChange() {
+      const size = Number(document.getElementById('vizSize').value);
+      document.getElementById('vizSizeLabel').textContent = size;
+      if (document.getElementById('vizPreset').value === 'textbook') {
+        document.getElementById('vizPreset').value = 'random';
+      }
+      generateVizArray();
+    }
+
+    function rebuildVisualizer(syncTextbook = false) {
+      stopPlay();
+      const algo = document.getElementById('vizAlgo').value;
+      if (syncTextbook && document.getElementById('vizPreset').value === 'textbook') {
+        const found = ALGORITHMS.find(x => x.id === algo);
+        baseArray = [...found.textbookArray];
+        document.getElementById('vizSize').value = baseArray.length;
+        document.getElementById('vizSizeLabel').textContent = baseArray.length;
+      }
+      const res = recordSortFrames(algo, baseArray, true);
+      frames = res.frames;
+      currentFrame = 0;
+      renderFrame(0);
+    }
+
+    function renderFrame(idx) {
+      const f = frames[idx];
+      if (!f) return;
+      const container = document.getElementById('barsContainer');
+      const maxVal = Math.max(...f.arr, 1);
+      const showLabels = f.arr.length <= 18;
+
+      container.innerHTML = f.arr.map((val, i) => {
+        const pct = Math.max(10, Math.round((val / maxVal) * 100));
+        let barColor = 'bg-indigo-500 dark:bg-indigo-500';
+        if (f.sorted.includes(i)) barColor = 'bg-emerald-500';
+        if (f.special.includes(i)) barColor = 'bg-fuchsia-500';
+        if (f.comparing.includes(i)) barColor = 'bg-amber-400';
+        if (f.swapping.includes(i)) barColor = 'bg-rose-500 scale-x-105';
+
+        return `
+          <div class="flex-1 max-w-[44px] h-full flex flex-col justify-end items-center gap-1">
+            ${showLabels ? `<span class="text-[10px] sm:text-xs font-mono font-bold text-slate-600 dark:text-slate-300">${val}</span>` : ''}
+            <div class="sort-bar w-full rounded-t-md ${barColor}" style="height: ${pct}%"></div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('statComparisons').textContent = f.comparisons;
+      document.getElementById('statSwaps').textContent = f.swaps;
+      document.getElementById('statStep').textContent = `${idx} / ${frames.length - 1}`;
+      document.getElementById('vizNarration').textContent = f.note;
+    }
+
+    function getSpeedMs() {
+      const map = { 1: 700, 2: 380, 3: 180, 4: 75, 5: 25 };
+      return map[Number(document.getElementById('vizSpeed').value)] || 180;
+    }
+
+    function updateSpeedLabel() {
+      const labels = { 1: 'Very Slow', 2: 'Slow', 3: 'Normal', 4: 'Fast', 5: 'Turbo' };
+      document.getElementById('vizSpeedLabel').textContent = labels[Number(document.getElementById('vizSpeed').value)];
+      if (isPlaying) {
+        stopPlay();
+        startPlay();
+      }
+    }
+
+    function togglePlay() {
+      if (isPlaying) stopPlay();
+      else startPlay();
+    }
+
+    function startPlay() {
+      if (currentFrame >= frames.length - 1) currentFrame = 0;
+      isPlaying = true;
+      document.getElementById('playPauseBtn').textContent = '⏸ Pause';
+      playTimer = setInterval(() => {
+        if (currentFrame < frames.length - 1) {
+          currentFrame++;
+          renderFrame(currentFrame);
+        } else {
+          stopPlay();
+        }
+      }, getSpeedMs());
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      clearInterval(playTimer);
+      playTimer = null;
+      document.getElementById('playPauseBtn').textContent = '▶ Play';
+    }
+
+    function stepForward() {
+      stopPlay();
+      if (currentFrame < frames.length - 1) {
+        currentFrame++;
+        renderFrame(currentFrame);
+      }
+    }
+
+    function stepBackward() {
+      stopPlay();
+      if (currentFrame > 0) {
+        currentFrame--;
+        renderFrame(currentFrame);
+      }
+    }
+
+    function resetVisualizer() {
+      stopPlay();
+      currentFrame = 0;
+      renderFrame(0);
+    }
+
+    function loadInVisualizer(algoId) {
+      document.getElementById('vizAlgo').value = algoId;
+      document.getElementById('vizPreset').value = 'textbook';
+      rebuildVisualizer(true);
+      document.getElementById('sec-visualizer').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => startPlay(), 350);
+    }
+
+    // =========================================================================
+    // LIVE BENCHMARK CHART (CANVAS)
+    // =========================================================================
+    function setBenchDist(dist) {
+      benchDist = dist;
+      document.querySelectorAll('.bdist-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`bdist-${dist}`);
+      active.classList.add('bg-indigo-600', 'text-white');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      runBenchmark();
+    }
+
+    function runBenchmark() {
+      const n = Number(document.getElementById('benchN').value);
+      document.getElementById('benchNLabel').textContent = n;
+
+      let arr;
+      if (benchDist === 'random') {
+        arr = Array.from({ length: n }, () => Math.floor(Math.random() * 1000));
+      } else if (benchDist === 'sorted') {
+        arr = Array.from({ length: n }, (_, i) => i + 1);
+      } else {
+        arr = Array.from({ length: n }, (_, i) => n - i);
+      }
+
+      const algos = [
+        { id: 'selection', label: 'Selection' },
+        { id: 'bubble', label: 'Bubble' },
+        { id: 'insertion', label: 'Insertion' },
+        { id: 'merge', label: 'Merge' },
+        { id: 'quick', label: 'Quick (Lomuto)' }
+      ];
+
+      const results = algos.map(a => {
+        const res = recordSortFrames(a.id, arr, false);
+        return { ...a, comparisons: res.comparisons, swaps: res.swaps };
+      });
+
+      drawBenchmarkCanvas(results);
+
+      const insight = document.getElementById('benchInsight');
+      if (benchDist === 'random') {
+        insight.innerHTML = `<strong>Random Input (N=${n}):</strong> Notice how <strong>Merge Sort</strong> and <strong>Quick Sort</strong> crush quadratic algorithms in comparisons, while <strong>Selection Sort</strong> keeps swaps at most <code>N - 1</code>.`;
+      } else if (benchDist === 'sorted') {
+        insight.innerHTML = `<strong>Already Sorted (N=${n}):</strong> <strong>Bubble Sort</strong> (with early exit) and <strong>Insertion Sort</strong> hit their <strong>O(n)</strong> best case! Meanwhile, naive Lomuto <strong>Quick Sort</strong> degrades to <strong>O(n²)</strong> because the last element is always the maximum.`;
+      } else {
+        insight.innerHTML = `<strong>Reverse Sorted (N=${n}):</strong> Worst case for Bubble, Insertion, and Lomuto Quick Sort (all <strong>O(n²)</strong>). Only <strong>Merge Sort</strong> maintains a rock-solid <strong>O(n log n)</strong> guarantee.`;
+      }
+    }
+
+    function drawBenchmarkCanvas(results) {
+      const canvas = document.getElementById('benchmarkCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+      const isDark = document.documentElement.classList.contains('dark');
+
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { top: 32, right: 20, bottom: 38, left: 56 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxVal = Math.max(...results.flatMap(r => [r.comparisons, r.swaps]), 10);
+
+      // Legend at top right
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(W - 210, 10, 10, 10);
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+      ctx.fillText('Comparisons', W - 195, 19);
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(W - 110, 10, 10, 10);
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+      ctx.fillText('Swaps/Writes', W - 95, 19);
+
+      // Horizontal grid lines
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(148,163,184,0.3)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px JetBrains Mono, monospace';
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        const val = Math.round(maxVal * (1 - i / 4));
+        ctx.fillText(val.toLocaleString(), 6, y + 3);
+      }
+
+      const groupW = plotW / results.length;
+      const barW = Math.min(28, groupW * 0.3);
+
+      results.forEach((r, idx) => {
+        const cx = pad.left + groupW * idx + groupW / 2;
+
+        // Comparisons bar
+        const h1 = (r.comparisons / maxVal) * plotH;
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(cx - barW - 2, pad.top + plotH - h1, barW, h1);
+
+        // Swaps/Writes bar
+        const h2 = (r.swaps / maxVal) * plotH;
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(cx + 2, pad.top + plotH - h2, barW, h2);
+
+        // Label
+        ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(r.label, cx, H - 14);
+        ctx.textAlign = 'left';
+      });
+    }
+
+    // =========================================================================
+    // MASTERY, SEARCH, CLIPBOARD, THEME & MERMAID
+    // =========================================================================
+    function toggleMastered(id) {
+      mastered = mastered.includes(id) ? mastered.filter(x => x !== id) : [...mastered, id];
+      localStorage.setItem('java_sort_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.algo-card').forEach(card => {
+        const id = card.dataset.algo;
+        const btn = card.querySelector('.master-btn');
+        const done = mastered.includes(id);
+        btn.textContent = done ? '✓ Mastered' : '☐ Master';
+        btn.className = done
+          ? 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition'
+          : 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${ALGORITHMS.length}`;
+      document.getElementById('progressBar').style.width = `${Math.round((mastered.length / ALGORITHMS.length) * 100)}%`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('.algo-card').forEach(card => {
+        card.style.display = (!q || card.textContent.toLowerCase().includes(q)) ? '' : 'none';
+      });
+    });
+
+    function copyTextToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyCodeBlock(btn) {
+      const code = btn.closest('.code-container').querySelector('pre code').textContent;
+      copyTextToClipboard(code, 'Java code copied!');
+    }
+
+    function copyMermaid(btn) {
+      const code = btn.closest('.diagram-card').querySelector('.mermaid-source').textContent.trim();
+      copyTextToClipboard(code, 'Mermaid diagram copied!');
+    }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      document.getElementById('modalTitle').textContent = card.querySelector('.diagram-header span').textContent;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = card.querySelector('.diagram-render').innerHTML;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) {
+        svgEl.style.width = '100%';
+        svgEl.style.maxWidth = '900px';
+        svgEl.style.height = 'auto';
+      }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    document.querySelectorAll('#tocNav a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileSidebar();
+      });
+    });
+
+    function initTheme() {
+      const saved = localStorage.getItem('java_sort_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+      runBenchmark();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('java_sort_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+      runBenchmark();
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#6366f1',
+          lineColor: '#94a3b8'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#4f46e5',
+          lineColor: '#475569'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        try {
+          const { svg } = await mermaid.render(`sort-mmd-${seed}-${idx++}`, srcEl.textContent.trim());
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    window.addEventListener('resize', runBenchmark);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('backToTopBtn');
+      const show = window.scrollY > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+    });
+
+    // Bootstrap
+    renderAlgorithms();
+    updateMasteredUI();
+    rebuildVisualizer(true);
+    initTheme();
+
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code').forEach(el => {
+        hljs.highlightElement(el);
+      });
+    }
+  </script>
+</body>
+</html>

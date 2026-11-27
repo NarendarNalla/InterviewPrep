@@ -1,0 +1,4984 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Trees &amp; Interview Study Guide</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-header: #1e293b;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --sidebar-w: 290px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #1f2937;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.3);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(251, 191, 36, 0.25);
+      --purple: #a78bfa;
+      --purple-soft: rgba(139, 92, 246, 0.14);
+      --code-bg: #090d16;
+      --code-text: #e2e8f0;
+      --code-header: #151c2c;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .search-box {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.875rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .nav-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 24px;
+    }
+
+    .nav-group-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      padding: 12px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      transition: background 0.15s, color 0.15s;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-check {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-text {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Layout */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-btn {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    /* Content Area */
+    .content {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 28px 80px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Topic Card */
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      scroll-margin-top: 76px;
+    }
+
+    .topic-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .topic-title-wrap {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .topic-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .cat-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .cat-badge.bonus {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .topic-num {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .topic-card h2 {
+      font-size: 1.3rem;
+      letter-spacing: -0.01em;
+    }
+
+    .complexity-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .c-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .c-badge strong {
+      color: var(--accent);
+    }
+
+    .topic-body {
+      padding: 20px 24px 24px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      margin: 18px 0 8px;
+    }
+
+    .section-label:first-child {
+      margin-top: 0;
+    }
+
+    .idea-text {
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .idea-text ul, .idea-text ol {
+      margin: 8px 0 8px 20px;
+    }
+
+    .idea-text li {
+      margin-bottom: 4px;
+    }
+
+    .idea-text code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    /* Tree Diagram */
+    .diagram-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      white-space: pre;
+      color: var(--text);
+    }
+
+    /* Callout */
+    .callout {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-size: 0.88rem;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Trace Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Code Tabs */
+    .code-container {
+      margin-top: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+    }
+
+    .code-header {
+      background: var(--code-header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px 0 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 8px;
+    }
+
+    .code-tabs {
+      display: flex;
+      overflow-x: auto;
+    }
+
+    .code-tab {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .code-tab:hover {
+      color: #e2e8f0;
+    }
+
+    .code-tab.active {
+      color: #60a5fa;
+      border-bottom-color: #60a5fa;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .copy-btn.copied {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+
+    pre.code-block {
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--code-text);
+      margin: 0;
+      display: none;
+    }
+
+    pre.code-block.active {
+      display: block;
+    }
+
+    /* Syntax Highlighting */
+    .tok-kw { color: #c084fc; font-weight: 500; }
+    .tok-type { color: #38bdf8; }
+    .tok-str { color: #4ade80; }
+    .tok-num { color: #fb923c; }
+    .tok-com { color: #64748b; font-style: italic; }
+    .tok-ann { color: #facc15; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 35;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .overlay.open {
+        display: block;
+      }
+      .main {
+        margin-left: 0;
+      }
+      .menu-btn {
+        display: inline-flex;
+      }
+      .topbar {
+        padding: 10px 16px;
+      }
+      .content {
+        padding: 18px 14px 60px;
+      }
+      .topic-header, .topic-body {
+        padding: 16px;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      .sidebar, .topbar, .copy-btn, .menu-btn, .overlay {
+        display: none !important;
+      }
+      .main {
+        margin-left: 0 !important;
+      }
+      .content {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .topic-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      pre.code-block {
+        display: block !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border-top: 1px solid #e2e8f0;
+        white-space: pre-wrap;
+      }
+      .code-header {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+      }
+      .code-tab {
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">🌳</div>
+        <span>Binary Trees Guide</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Study Progress</span>
+          <span id="progressText">0 / 45</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search topics, algorithms, LeetCode..."
+      />
+    </div>
+
+    <nav class="nav-list" id="navList"></nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu">☰</button>
+        <div class="filter-pills" id="filterPills">
+          <button class="pill active" data-cat="All">All</button>
+          <button class="pill" data-cat="Core">Core &amp; Counting</button>
+          <button class="pill" data-cat="Traversals">Traversals</button>
+          <button class="pill" data-cat="Properties">Properties</button>
+          <button class="pill" data-cat="Depth">Depth &amp; Balance</button>
+          <button class="pill" data-cat="Levels">Level Stats</button>
+          <button class="pill" data-cat="Paths">Path Sums</button>
+          <button class="pill" data-cat="Views">Views &amp; Special</button>
+          <button class="pill" data-cat="Diameter">Diameter &amp; Paths</button>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="themeBtn">🌙 Dark</button>
+        <button class="btn" id="printBtn">🖨️ Print / PDF</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="hero">
+        <h1>Binary Trees — Complete 45-Program Study Guide</h1>
+        <p>
+          Structured, interactive interview reference covering all 45 Binary Tree programs in your exact study order—from core counting and traversals to views, path sums, and diameter problems—each with ASCII diagrams, execution traces, edge-case callouts, and both Recursive &amp; Iterative Java implementations.
+        </p>
+        <div class="stats-row">
+          <span class="stat-badge">45 Binary Tree Programs</span>
+          <span class="stat-badge">8 Structured Categories</span>
+          <span class="stat-badge">Recursive &amp; Iterative Java</span>
+          <span class="stat-badge">1-Click Copy &amp; Print Ready</span>
+        </div>
+      </section>
+
+      <div id="topicsContainer"></div>
+    </main>
+  </div>
+
+  <script>
+    const TOPICS = [
+      // ==================== 1. CORE & COUNTING ====================
+      {
+        id: "count-nodes",
+        num: 1,
+        category: "Core",
+        categoryLabel: "1. Core & Counting",
+        title: "Count Number of Nodes",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Every non-null node contributes <code>1</code> plus the node counts of its left and right subtrees, while a <code>null</code> node contributes <code>0</code>.</p>
+          <ul>
+            <li><strong>Recurrence:</strong> <code>count(root) = 0</code> if null, else <code>1 + count(root.left) + count(root.right)</code>.</li>
+          </ul>`,
+        diagram: `      1         -> 1 + 2 + 1 = 4
+     / \\
+    2   3       -> 2: (1 + 1 + 0 = 2), 3: (1 + 0 + 0 = 1)
+   /
+  4             -> 4: (1 + 0 + 0 = 1)`,
+        trace: {
+          headers: ["Step", "Current Node", "Left Count", "Right Count", "Returned (1 + L + R)"],
+          rows: [
+            ["1", "1 → 2 → 4", "0 (null)", "0 (null)", "1"],
+            ["2", "Back at 2", "1 (from 4)", "0 (null)", "2"],
+            ["3", "Back at 1 → 3", "0 (null)", "0 (null)", "1"],
+            ["4", "Back at 1", "2 (from 2)", "1 (from 3)", "4 (Final)"]
+          ]
+        },
+        gotcha: "Bonus (LeetCode 222 — Complete Binary Tree): If the tree is complete, compare leftmost and rightmost heights to solve in O((log n)²).",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public int countNodes(TreeNode root) {
+        if (root == null) return 0;
+        return 1 + countNodes(root.left) + countNodes(root.right);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionIterative {
+    public int countNodes(TreeNode root) {
+        if (root == null) return 0;
+
+        int count = 0;
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            count++;
+            if (curr.left != null) queue.offer(curr.left);
+            if (curr.right != null) queue.offer(curr.right);
+        }
+        return count;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "count-leaves",
+        num: 2,
+        category: "Core",
+        categoryLabel: "1. Core & Counting",
+        title: "Count Leaf Nodes",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Count only nodes that have <strong>no children</strong> (<code>node.left == null && node.right == null</code>). Internal nodes contribute <code>0</code> directly and sum their left and right subtree results.</p>`,
+        diagram: `      1         -> left(1) + right(1) = 2 leaves
+     / \\
+    2   3       -> 3 is a leaf (1); 2 passes up 1
+   /
+  4             -> 4 is a leaf (1)`,
+        trace: {
+          headers: ["Step", "Current Node", "Status", "Returned Leaf Count"],
+          rows: [
+            ["1", "1 → 2 → 4", "left == null && right == null (Leaf)", "1"],
+            ["2", "Back at 2", "left = 1, right = null (0)", "1"],
+            ["3", "Back at 1 → 3", "left == null && right == null (Leaf)", "1"],
+            ["4", "Back at 1", "left (1) + right (1)", "2 (Final)"]
+          ]
+        },
+        gotcha: "A single-node tree ([1]) has 1 leaf node (the root itself has no children). An empty tree (null) returns 0.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public int countLeaves(TreeNode root) {
+        if (root == null) return 0;
+        if (root.left == null && root.right == null) return 1;
+        return countLeaves(root.left) + countLeaves(root.right);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionIterative {
+    public int countLeaves(TreeNode root) {
+        if (root == null) return 0;
+
+        int leaves = 0;
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            if (curr.left == null && curr.right == null) {
+                leaves++;
+            }
+            if (curr.left != null) queue.offer(curr.left);
+            if (curr.right != null) queue.offer(curr.right);
+        }
+        return leaves;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "sum-nodes",
+        num: 3,
+        category: "Core",
+        categoryLabel: "1. Core & Counting",
+        title: "Sum of All Nodes",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Every non-null node adds its own <code>val</code> to the sum of its left and right subtrees. A <code>null</code> node contributes the additive identity <code>0</code>.</p>`,
+        diagram: `       10
+      /  \\
+     5    25
+    / \\     \\
+   2   8     30
+
+Sum = 10 + (5 + 2 + 8) + (25 + 30) = 80`,
+        trace: {
+          headers: ["Popped Node", "Enqueued Children", "Running Sum"],
+          rows: [
+            ["10", "5, 25", "10"],
+            ["5", "2, 8", "15"],
+            ["25", "30", "40"],
+            ["2, 8, 30", "none", "42 → 50 → 80"]
+          ]
+        },
+        gotcha: "If node values are large, return a long instead of int to prevent 32-bit integer overflow.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public int sumNodes(TreeNode root) {
+        if (root == null) return 0;
+        return root.val + sumNodes(root.left) + sumNodes(root.right);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionIterative {
+    public int sumNodes(TreeNode root) {
+        if (root == null) return 0;
+
+        int sum = 0;
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            sum += curr.val;
+            if (curr.left != null) queue.offer(curr.left);
+            if (curr.right != null) queue.offer(curr.right);
+        }
+        return sum;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "find-max",
+        num: 4,
+        category: "Core",
+        categoryLabel: "1. Core & Counting",
+        title: "Find Maximum Value",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Compare <code>root.val</code> against the maximum values returned by the left and right subtrees. A <code>null</code> node returns the sentinel <code>Integer.MIN_VALUE</code> so it never beats any real node value (including negative numbers).</p>`,
+        diagram: `       10
+      /  \\
+     5    25
+    / \\     \\
+   2   8     30   <- Maximum = 30`,
+        trace: {
+          headers: ["Node", "Left Max", "Right Max", "Returned Max"],
+          rows: [
+            ["5", "2", "8", "max(5, 2, 8) = 8"],
+            ["25", "-∞", "30", "max(25, -∞, 30) = 30"],
+            ["10 (root)", "8", "30", "max(10, 8, 30) = 30"]
+          ]
+        },
+        gotcha: "Never initialize max = 0! If all tree nodes are negative, initializing to 0 returns the wrong answer. Always use Integer.MIN_VALUE.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public int findMax(TreeNode root) {
+        if (root == null) return Integer.MIN_VALUE;
+        int leftMax = findMax(root.left);
+        int rightMax = findMax(root.right);
+        return Math.max(root.val, Math.max(leftMax, rightMax));
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionIterative {
+    public int findMax(TreeNode root) {
+        if (root == null) return Integer.MIN_VALUE;
+
+        int max = Integer.MIN_VALUE;
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            max = Math.max(max, curr.val);
+            if (curr.left != null) queue.offer(curr.left);
+            if (curr.right != null) queue.offer(curr.right);
+        }
+        return max;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "find-min",
+        num: 5,
+        category: "Core",
+        categoryLabel: "1. Core & Counting",
+        title: "Find Minimum Value",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Compare <code>root.val</code> against the minimum values returned by the left and right subtrees. A <code>null</code> node returns <code>Integer.MAX_VALUE</code> so it never overrides any real node value.</p>`,
+        diagram: `       10
+      /  \\
+     5    25
+    / \\     \\
+   2   8     30   <- Minimum = 2`,
+        trace: {
+          headers: ["Node", "Left Min", "Right Min", "Returned Min"],
+          rows: [
+            ["5", "2", "8", "min(5, 2, 8) = 2"],
+            ["25", "+∞", "30", "min(25, +∞, 30) = 25"],
+            ["10 (root)", "2", "25", "min(10, 2, 25) = 2"]
+          ]
+        },
+        gotcha: "If the tree is empty (root == null), Integer.MAX_VALUE acts as the sentinel identity (or throw IllegalArgumentException if your API requires a non-empty tree).",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public int findMin(TreeNode root) {
+        if (root == null) return Integer.MAX_VALUE;
+        int leftMin = findMin(root.left);
+        int rightMin = findMin(root.right);
+        return Math.min(root.val, Math.min(leftMin, rightMin));
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionIterative {
+    public int findMin(TreeNode root) {
+        if (root == null) return Integer.MAX_VALUE;
+
+        int min = Integer.MAX_VALUE;
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            min = Math.min(min, curr.val);
+            if (curr.left != null) queue.offer(curr.left);
+            if (curr.right != null) queue.offer(curr.right);
+        }
+        return min;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "search-value",
+        num: 6,
+        category: "Core",
+        categoryLabel: "1. Core & Counting",
+        title: "Search for a Value",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Unlike a Binary Search Tree (BST), a general Binary Tree has no ordering invariant, so we must potentially inspect both left and right subtrees.</p>
+          <ul>
+            <li>Return <code>false</code> if <code>root == null</code>.</li>
+            <li>Return <code>true</code> immediately if <code>root.val == target</code>.</li>
+            <li>Otherwise short-circuit with <code>search(root.left, target) || search(root.right, target)</code>.</li>
+          </ul>`,
+        diagram: `       10
+      /  \\
+     5    25
+    / \\     \\
+   2   8     30
+
+search(8)  -> true  (stops immediately once 8 is found)
+search(99) -> false (all nodes checked)`,
+        trace: {
+          headers: ["Step", "Node Checked", "Matches target (8)?", "Next Action"],
+          rows: [
+            ["1", "10", "No", "Search left (5)"],
+            ["2", "5", "No", "Search left (2)"],
+            ["3", "2", "No", "Left/Right null → backtrack to 5, search right (8)"],
+            ["4", "8", "Yes", "Short-circuit and return true!"]
+          ]
+        },
+        gotcha: "Short-circuiting with || in DFS (or returning immediately inside the BFS loop) ensures we never visit the remaining branches once target is found.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public boolean search(TreeNode root, int target) {
+        if (root == null) return false;
+        if (root.val == target) return true;
+        return search(root.left, target) || search(root.right, target);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionIterative {
+    public boolean search(TreeNode root, int target) {
+        if (root == null) return false;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            if (curr.val == target) return true;
+            if (curr.left != null) queue.offer(curr.left);
+            if (curr.right != null) queue.offer(curr.right);
+        }
+        return false;
+    }
+}`
+          }
+        ]
+      },
+
+      // ==================== 2. TRAVERSALS ====================
+      {
+        id: "preorder-traversal",
+        num: 7,
+        category: "Traversals",
+        categoryLabel: "2. Traversals",
+        title: "Preorder Traversal (LeetCode 144)",
+        time: "O(n)",
+        space: "O(h)",
+        idea: `<p>Visit nodes in <strong>Root → Left → Right</strong> order. Useful for copying/serializing a tree because parents are processed before children.</p>
+          <ul>
+            <li><strong>Iterative Stack Trick:</strong> Because a stack is LIFO, push <code>curr.right</code> <em>first</em> and <code>curr.left</code> <em>second</em> so the left child is popped and visited first.</li>
+          </ul>`,
+        diagram: `      1
+     / \\
+    2   3
+   / \\
+  4   5
+
+Preorder (Root-Left-Right): [1, 2, 4, 5, 3]`,
+        trace: {
+          headers: ["Step", "Popped Node", "Output", "Stack (top → bottom)"],
+          rows: [
+            ["1", "1", "[1]", "[2, 3] (pushed 3 then 2)"],
+            ["2", "2", "[1, 2]", "[4, 5, 3] (pushed 5 then 4)"],
+            ["3", "4", "[1, 2, 4]", "[5, 3]"],
+            ["4", "5", "[1, 2, 4, 5]", "[3]"],
+            ["5", "3", "[1, 2, 4, 5, 3]", "[]"]
+          ]
+        },
+        gotcha: "Always guard against root == null before pushing onto ArrayDeque, since ArrayDeque throws NullPointerException on null elements.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List<Integer> preorderTraversal(TreeNode root) {
+        List<Integer> result = new ArrayList<>();
+        dfs(root, result);
+        return result;
+    }
+
+    private void dfs(TreeNode node, List<Integer> result) {
+        if (node == null) return;
+        result.add(node.val);
+        dfs(node.left, result);
+        dfs(node.right, result);
+    }
+}`
+          },
+          {
+            label: "Iterative Stack (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+class SolutionIterative {
+    public List<Integer> preorderTraversal(TreeNode root) {
+        List<Integer> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        stack.push(root);
+
+        while (!stack.isEmpty()) {
+            TreeNode curr = stack.pop();
+            result.add(curr.val);
+            if (curr.right != null) stack.push(curr.right);
+            if (curr.left != null) stack.push(curr.left);
+        }
+        return result;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "inorder-traversal",
+        num: 8,
+        category: "Traversals",
+        categoryLabel: "2. Traversals",
+        title: "Inorder Traversal (LeetCode 94)",
+        time: "O(n)",
+        space: "O(h)",
+        idea: `<p>Visit nodes in <strong>Left → Root → Right</strong> order. On a Binary Search Tree (BST), inorder traversal yields elements in sorted ascending order.</p>
+          <ul>
+            <li><strong>Iterative Pointer + Stack:</strong> Keep walking left (<code>curr = curr.left</code>) while pushing nodes; when <code>curr == null</code>, pop the top node, record its value, and move to <code>curr.right</code>.</li>
+          </ul>`,
+        diagram: `      1
+     / \\
+    2   3
+   / \\
+  4   5
+
+Inorder (Left-Root-Right): [4, 2, 5, 1, 3]`,
+        trace: {
+          headers: ["Step", "Action", "Stack (top → bottom)", "Output"],
+          rows: [
+            ["1", "Push left spine: 1, 2, 4", "[4, 2, 1]", "[]"],
+            ["2", "Pop 4, go right (null)", "[2, 1]", "[4]"],
+            ["3", "Pop 2, go right (5), push 5", "[5, 1]", "[4, 2]"],
+            ["4", "Pop 5, pop 1, push 3, pop 3", "[]", "[4, 2, 5, 1, 3]"]
+          ]
+        },
+        gotcha: "The loop condition must be while (curr != null || !stack.isEmpty())—checking only !stack.isEmpty() would terminate right after popping the root before visiting root.right!",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List<Integer> inorderTraversal(TreeNode root) {
+        List<Integer> result = new ArrayList<>();
+        dfs(root, result);
+        return result;
+    }
+
+    private void dfs(TreeNode node, List<Integer> result) {
+        if (node == null) return;
+        dfs(node.left, result);
+        result.add(node.val);
+        dfs(node.right, result);
+    }
+}`
+          },
+          {
+            label: "Iterative Stack (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+class SolutionIterative {
+    public List<Integer> inorderTraversal(TreeNode root) {
+        List<Integer> result = new ArrayList<>();
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        TreeNode curr = root;
+
+        while (curr != null || !stack.isEmpty()) {
+            while (curr != null) {
+                stack.push(curr);
+                curr = curr.left;
+            }
+            curr = stack.pop();
+            result.add(curr.val);
+            curr = curr.right;
+        }
+        return result;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "postorder-traversal",
+        num: 9,
+        category: "Traversals",
+        categoryLabel: "2. Traversals",
+        title: "Postorder Traversal (LeetCode 145)",
+        time: "O(n)",
+        space: "O(h)",
+        idea: `<p>Visit nodes in <strong>Left → Right → Root</strong> order. Essential for bottom-up tree computations (heights, deleting nodes, evaluating expression trees).</p>
+          <ul>
+            <li><strong>Iterative Trick (Reverse Modified Preorder):</strong> Run <code>Root → Right → Left</code> using a stack (push <code>left</code> then <code>right</code>), and prepend each value (or reverse at the end) to get <code>Left → Right → Root</code>!</li>
+          </ul>`,
+        diagram: `      1
+     / \\
+    2   3
+   / \\
+  4   5
+
+Postorder (Left-Right-Root): [4, 5, 2, 3, 1]`,
+        trace: {
+          headers: ["Step", "Popped (Root-Right-Left)", "Prepended Result"],
+          rows: [
+            ["1", "1", "[1]"],
+            ["2", "3", "[3, 1]"],
+            ["3", "2", "[2, 3, 1]"],
+            ["4", "5", "[5, 2, 3, 1]"],
+            ["5", "4", "[4, 5, 2, 3, 1]"]
+          ]
+        },
+        gotcha: "Using LinkedList.addFirst(curr.val) avoids needing a separate Collections.reverse() pass at the end.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List<Integer> postorderTraversal(TreeNode root) {
+        List<Integer> result = new ArrayList<>();
+        dfs(root, result);
+        return result;
+    }
+
+    private void dfs(TreeNode node, List<Integer> result) {
+        if (node == null) return;
+        dfs(node.left, result);
+        dfs(node.right, result);
+        result.add(node.val);
+    }
+}`
+          },
+          {
+            label: "Iterative Stack (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.LinkedList;
+import java.util.List;
+
+class SolutionIterative {
+    public List<Integer> postorderTraversal(TreeNode root) {
+        LinkedList<Integer> result = new LinkedList<>();
+        if (root == null) return result;
+
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        stack.push(root);
+
+        while (!stack.isEmpty()) {
+            TreeNode curr = stack.pop();
+            result.addFirst(curr.val);
+            if (curr.left != null) stack.push(curr.left);
+            if (curr.right != null) stack.push(curr.right);
+        }
+        return result;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "level-order",
+        num: 10,
+        category: "Traversals",
+        categoryLabel: "2. Traversals",
+        title: "Level Order Traversal (LeetCode 102)",
+        time: "O(n)",
+        space: "O(w) BFS / O(h) DFS",
+        idea: `<p>Visit nodes <strong>level by level</strong> from top to bottom, left to right (Breadth-First Search).</p>
+          <ol>
+            <li>Push <code>root</code> into a <code>Queue</code>.</li>
+            <li>On each iteration, capture <code>int levelSize = queue.size()</code>.</li>
+            <li>Pop exactly <code>levelSize</code> nodes into the current level list and enqueue their non-null left and right children.</li>
+          </ol>`,
+        diagram: `      3         <- Level 0: [3]
+     / \\
+    9  20       <- Level 1: [9, 20]
+      /  \\
+     15   7     <- Level 2: [15, 7]
+
+Output: [[3], [9, 20], [15, 7]]`,
+        trace: {
+          headers: ["Level", "levelSize", "Popped Nodes", "Queue After Level"],
+          rows: [
+            ["0", "1", "[3]", "[9, 20]"],
+            ["1", "2", "[9, 20]", "[15, 7]"],
+            ["2", "2", "[15, 7]", "[]"]
+          ]
+        },
+        gotcha: "Always store levelSize = queue.size() BEFORE the inner for-loop—queue.size() changes as you enqueue children!",
+        tabs: [
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
+class SolutionBFS {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> levels = new ArrayList<>();
+        if (root == null) return levels;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            List<Integer> currentLevel = new ArrayList<>(levelSize);
+
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                currentLevel.add(curr.val);
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+            levels.add(currentLevel);
+        }
+        return levels;
+    }
+}`
+          },
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> levels = new ArrayList<>();
+        dfs(root, 0, levels);
+        return levels;
+    }
+
+    private void dfs(TreeNode node, int depth, List<List<Integer>> levels) {
+        if (node == null) return;
+        if (depth == levels.size()) levels.add(new ArrayList<>());
+        levels.get(depth).add(node.val);
+        dfs(node.left, depth + 1, levels);
+        dfs(node.right, depth + 1, levels);
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "reverse-level-order",
+        num: 11,
+        category: "Traversals",
+        categoryLabel: "2. Traversals",
+        title: "Reverse Level Order Traversal (LeetCode 107)",
+        time: "O(n)",
+        space: "O(w) BFS / O(h) DFS",
+        idea: `<p>Visits binary tree nodes <strong>bottom-up</strong> (leaf level to root level) while keeping nodes within each level ordered left-to-right.</p>
+          <ul>
+            <li><strong>Iterative BFS:</strong> Process each level normally and prepend it with <code>LinkedList.addFirst(currentLevel)</code>.</li>
+            <li><strong>Recursive DFS:</strong> Collect levels top-down by <code>depth</code>, then call <code>Collections.reverse(levels)</code>.</li>
+          </ul>`,
+        diagram: `      3
+     / \\
+    9  20
+      /  \\
+     15   7
+
+Top-Down:  [[3], [9, 20], [15, 7]]
+Bottom-Up: [[15, 7], [9, 20], [3]]`,
+        trace: {
+          headers: ["Step", "Node (depth)", "Action on levels", "levels Before Reverse"],
+          rows: [
+            ["1", "3 (depth=0)", "Create level 0, add 3", "[[3]]"],
+            ["2", "9, 20 (depth=1)", "Create level 1, add 9, 20", "[[3], [9, 20]]"],
+            ["3", "15, 7 (depth=2)", "Create level 2, add 15, 7", "[[3], [9, 20], [15, 7]]"],
+            ["4", "Done", "Reverse outer list", "[[15, 7], [9, 20], [3]]"]
+          ]
+        },
+        gotcha: "Reversing the outer list takes only O(h) time (h ≤ n), so total runtime remains O(n).",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+class SolutionDFS {
+    public List<List<Integer>> levelOrderBottom(TreeNode root) {
+        List<List<Integer>> levels = new ArrayList<>();
+        dfs(root, 0, levels);
+        Collections.reverse(levels);
+        return levels;
+    }
+
+    private void dfs(TreeNode node, int depth, List<List<Integer>> levels) {
+        if (node == null) return;
+        if (depth == levels.size()) levels.add(new ArrayList<>());
+        levels.get(depth).add(node.val);
+        dfs(node.left, depth + 1, levels);
+        dfs(node.right, depth + 1, levels);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+
+class SolutionBFS {
+    public List<List<Integer>> levelOrderBottom(TreeNode root) {
+        LinkedList<List<Integer>> levels = new LinkedList<>();
+        if (root == null) return levels;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            List<Integer> currentLevel = new ArrayList<>(levelSize);
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                currentLevel.add(curr.val);
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+            levels.addFirst(currentLevel);
+        }
+        return levels;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "recursive-level-order",
+        num: 12,
+        category: "Traversals",
+        categoryLabel: "2. Traversals",
+        title: "Recursive Level Order Traversal (Depth-Aware DFS)",
+        time: "O(n)",
+        space: "O(h) stack + O(n) output",
+        idea: `<p>Performs level-order grouping <strong>without a Queue</strong> by passing <code>depth</code> down a standard pre-order DFS:</p>
+          <ol>
+            <li>If <code>depth == levels.size()</code>, this is the first time we have reached this depth—create a new list.</li>
+            <li>Append <code>node.val</code> into <code>levels.get(depth)</code>.</li>
+            <li>Because we recurse on <code>node.left</code> before <code>node.right</code>, nodes within the same depth are guaranteed to arrive left-to-right.</li>
+          </ol>`,
+        diagram: `      3         depth 0 -> levels[0].add(3)
+     / \\
+    9  20       depth 1 -> levels[1].add(9), then levels[1].add(20)
+      /  \\
+     15   7     depth 2 -> levels[2].add(15), then levels[2].add(7)`,
+        trace: {
+          headers: ["Call Order", "Node (depth)", "levels State"],
+          rows: [
+            ["1", "3 (0)", "[[3]]"],
+            ["2", "9 (1)", "[[3], [9]]"],
+            ["3", "20 (1)", "[[3], [9, 20]]"],
+            ["4", "15 (2)", "[[3], [9, 20], [15]]"],
+            ["5", "7 (2)", "[[3], [9, 20], [15, 7]]"]
+          ]
+        },
+        gotcha: "Alternative textbook recursive level order computes tree height h and runs a printGivenLevel(root, level) loop from 1..h, which takes O(n²) on skewed trees. The depth-indexed DFS approach above is strictly O(n)!",
+        tabs: [
+          {
+            label: "Recursive Depth-Indexed DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionRecursive {
+    public List<List<Integer>> levelOrderRecursive(TreeNode root) {
+        List<List<Integer>> levels = new ArrayList<>();
+        collectLevels(root, 0, levels);
+        return levels;
+    }
+
+    private void collectLevels(TreeNode node, int depth, List<List<Integer>> levels) {
+        if (node == null) return;
+        if (depth == levels.size()) {
+            levels.add(new ArrayList<>());
+        }
+        levels.get(depth).add(node.val);
+        collectLevels(node.left, depth + 1, levels);
+        collectLevels(node.right, depth + 1, levels);
+    }
+}`
+          },
+          {
+            label: "Iterative Explicit Stack Equivalent (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+class SolutionIterativeStack {
+    private record NodeDepth(TreeNode node, int depth) {}
+
+    public List<List<Integer>> levelOrderWithStack(TreeNode root) {
+        List<List<Integer>> levels = new ArrayList<>();
+        if (root == null) return levels;
+
+        Deque<NodeDepth> stack = new ArrayDeque<>();
+        stack.push(new NodeDepth(root, 0));
+
+        while (!stack.isEmpty()) {
+            NodeDepth curr = stack.pop();
+            if (curr.depth == levels.size()) {
+                levels.add(new ArrayList<>());
+            }
+            levels.get(curr.depth).add(curr.node.val);
+
+            // Push right first so left is processed first
+            if (curr.node.right != null) {
+                stack.push(new NodeDepth(curr.node.right, curr.depth + 1));
+            }
+            if (curr.node.left != null) {
+                stack.push(new NodeDepth(curr.node.left, curr.depth + 1));
+            }
+        }
+        return levels;
+    }
+}`
+          }
+        ]
+      },
+
+      // ==================== 3. PROPERTIES & COMPARISONS ====================
+      {
+        id: "same-tree",
+        num: 13,
+        category: "Properties",
+        categoryLabel: "3. Properties & Comparisons",
+        title: "Same Tree (LeetCode 100)",
+        time: "O(min(n, m))",
+        space: "O(min(h1, h2))",
+        idea: `<p>Two binary trees <code>p</code> and <code>q</code> are identical if they have the exact same <strong>structure</strong> and equal <strong>node values</strong> at every corresponding position.</p>
+          <ol>
+            <li>Both <code>null</code> → <code>true</code>.</li>
+            <li>One <code>null</code>, one non-null → <code>false</code>.</li>
+            <li><code>p.val != q.val</code> → <code>false</code>.</li>
+            <li>Otherwise → <code>isSameTree(p.left, q.left) && isSameTree(p.right, q.right)</code>.</li>
+          </ol>`,
+        diagram: `Tree A:        Tree B:
+    1              1
+   / \\            / \\
+  2   3          2   3
+ /                  /
+4                  4
+
+Same values {1,2,3,4}, different structure -> false`,
+        trace: {
+          headers: ["Step", "Comparing (p, q)", "Check Result", "Next Action"],
+          rows: [
+            ["1", "(1, 1)", "Both non-null, 1 == 1", "Recurse left (2, 2) & right (3, 3)"],
+            ["2", "(2, 2)", "Both non-null, 2 == 2", "Children (null, null) → true"],
+            ["3", "(3, 3)", "Both non-null, 3 == 3", "Children (null, null) → true"],
+            ["4", "All matched", "true && true", "Returns true"]
+          ]
+        },
+        gotcha: "Java's ArrayDeque does not allow null elements. Use LinkedList<>() in the iterative BFS version when enqueueing potentially null child pairs.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public boolean isSameTree(TreeNode p, TreeNode q) {
+        if (p == null && q == null) return true;
+        if (p == null || q == null) return false;
+        if (p.val != q.val) return false;
+
+        return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.LinkedList;
+import java.util.Queue;
+
+class SolutionIterative {
+    public boolean isSameTree(TreeNode p, TreeNode q) {
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(p);
+        queue.offer(q);
+
+        while (!queue.isEmpty()) {
+            TreeNode first = queue.poll();
+            TreeNode second = queue.poll();
+
+            if (first == null && second == null) continue;
+            if (first == null || second == null) return false;
+            if (first.val != second.val) return false;
+
+            queue.offer(first.left);
+            queue.offer(second.left);
+            queue.offer(first.right);
+            queue.offer(second.right);
+        }
+        return true;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "invert-tree",
+        num: 14,
+        category: "Properties",
+        categoryLabel: "3. Properties & Comparisons",
+        title: "Invert Binary Tree (LeetCode 226)",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Mirror a binary tree horizontally by swapping the <code>left</code> and <code>right</code> child pointers of every non-null node.</p>`,
+        diagram: `Original:              Inverted:
+      4                      4
+    /   \\                  /   \\
+   2     7       ==>      7     2
+  / \\   / \\              / \\   / \\
+ 1   3 6   9            9   6 3   1`,
+        trace: {
+          headers: ["Step", "Current Node", "Swapped Children", "Result"],
+          rows: [
+            ["1", "4", "2 and 7 → 7 and 2", "Recurse on left (7) & right (2)"],
+            ["2", "7", "6 and 9 → 9 and 6", "7 has children 9 (left), 6 (right)"],
+            ["3", "2", "1 and 3 → 3 and 1", "2 has children 3 (left), 1 (right)"]
+          ]
+        },
+        gotcha: "Store root.left in a temp variable before overwriting root.left = invertTree(root.right), otherwise you lose the original left subtree.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public TreeNode invertTree(TreeNode root) {
+        if (root == null) return null;
+
+        TreeNode temp = root.left;
+        root.left = invertTree(root.right);
+        root.right = invertTree(temp);
+        return root;
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionIterative {
+    public TreeNode invertTree(TreeNode root) {
+        if (root == null) return null;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            TreeNode temp = curr.left;
+            curr.left = curr.right;
+            curr.right = temp;
+
+            if (curr.left != null) queue.offer(curr.left);
+            if (curr.right != null) queue.offer(curr.right);
+        }
+        return root;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "symmetric-tree",
+        num: 15,
+        category: "Properties",
+        categoryLabel: "3. Properties & Comparisons",
+        title: "Symmetric Tree (LeetCode 101)",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>A tree is symmetric if its left subtree is a <strong>mirror reflection</strong> of its right subtree:</p>
+          <ul>
+            <li><strong>Outer pair:</strong> <code>(t1.left, t2.right)</code></li>
+            <li><strong>Inner pair:</strong> <code>(t1.right, t2.left)</code></li>
+          </ul>`,
+        diagram: `        1
+      /   \\
+     2     2      <- 2 == 2
+    / \\   / \\
+   3   4 4   3    <- Outer (3,3) & Inner (4,4) match!`,
+        trace: {
+          headers: ["Step", "Mirror Pair (t1, t2)", "Check Result", "Next Pairs"],
+          rows: [
+            ["1", "(2, 2)", "Both non-null, 2 == 2", "Outer (3, 3) & Inner (4, 4)"],
+            ["2", "(3, 3)", "Both non-null, 3 == 3", "(null, null) → true"],
+            ["3", "(4, 4)", "Both non-null, 4 == 4", "(null, null) → true"]
+          ]
+        },
+        gotcha: "Use LinkedList for the iterative BFS queue because null child pointers are enqueued.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public boolean isSymmetric(TreeNode root) {
+        if (root == null) return true;
+        return isMirror(root.left, root.right);
+    }
+
+    private boolean isMirror(TreeNode left, TreeNode right) {
+        if (left == null && right == null) return true;
+        if (left == null || right == null) return false;
+        if (left.val != right.val) return false;
+
+        return isMirror(left.left, right.right)
+            && isMirror(left.right, right.left);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.LinkedList;
+import java.util.Queue;
+
+class SolutionIterative {
+    public boolean isSymmetric(TreeNode root) {
+        if (root == null) return true;
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root.left);
+        queue.offer(root.right);
+
+        while (!queue.isEmpty()) {
+            TreeNode t1 = queue.poll();
+            TreeNode t2 = queue.poll();
+
+            if (t1 == null && t2 == null) continue;
+            if (t1 == null || t2 == null) return false;
+            if (t1.val != t2.val) return false;
+
+            queue.offer(t1.left);
+            queue.offer(t2.right);
+            queue.offer(t1.right);
+            queue.offer(t2.left);
+        }
+        return true;
+    }
+}`
+          }
+        ]
+      },
+
+      // ==================== 4. DEPTH, HEIGHT & BALANCE ====================
+      {
+        id: "max-depth",
+        num: 16,
+        category: "Depth",
+        categoryLabel: "4. Depth, Height & Balance",
+        title: "Maximum Depth (LeetCode 104)",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>The number of nodes along the <strong>longest path</strong> from the root node down to the farthest leaf node.</p>
+          <ul>
+            <li><strong>Recurrence:</strong> <code>maxDepth(root) = 0</code> if null, else <code>1 + Math.max(maxDepth(root.left), maxDepth(root.right))</code>.</li>
+          </ul>`,
+        diagram: `      3         <- depth 1
+     / \\
+    9  20       <- depth 2
+      /  \\
+     15   7     <- depth 3  (Max Depth = 3)`,
+        trace: {
+          headers: ["Node", "Left Depth", "Right Depth", "Returned Depth"],
+          rows: [
+            ["9", "0", "0", "1"],
+            ["20", "1 (15)", "1 (7)", "2"],
+            ["3 (root)", "1 (9)", "2 (20)", "1 + max(1, 2) = 3"]
+          ]
+        },
+        gotcha: "In iterative BFS, increment depth once per outer while-loop iteration (once per level).",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    public int maxDepth(TreeNode root) {
+        if (root == null) return 0;
+        return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionBFS {
+    public int maxDepth(TreeNode root) {
+        if (root == null) return 0;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        int depth = 0;
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            depth++;
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+        }
+        return depth;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "min-depth",
+        num: 17,
+        category: "Depth",
+        categoryLabel: "4. Depth, Height & Balance",
+        title: "Minimum Depth (LeetCode 111)",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>The shortest path from root down to the <strong>nearest actual leaf</strong> (<code>left == null && right == null</code>).</p>
+          <ul>
+            <li><strong>Skewed Tree Trap:</strong> If one child is <code>null</code>, you CANNOT take <code>Math.min(0, childDepth)</code> because a <code>null</code> child is not a leaf! You must follow the non-null child.</li>
+            <li><strong>BFS Advantage:</strong> The very first leaf encountered level-by-level immediately gives the minimum depth.</li>
+          </ul>`,
+        diagram: `Skewed Tree:          Balanced Tree:
+    1                       3
+     \\                     / \\
+      2                   9  20
+     /                      /  \\
+    3                      15   7
+
+Min Depth = 3 (NOT 1!)   Min Depth = 2 (stops at 9)`,
+        trace: {
+          headers: ["Condition", "Meaning", "Return Value"],
+          rows: [
+            ["root == null", "Empty tree", "0"],
+            ["root.left == null", "No left subtree", "1 + minDepth(root.right)"],
+            ["root.right == null", "No right subtree", "1 + minDepth(root.left)"],
+            ["Both non-null", "Both subtrees exist", "1 + Math.min(minDepth(left), minDepth(right))"]
+          ]
+        },
+        gotcha: "Iterative BFS stops early at the shallowest leaf, making it much faster than DFS on lopsided trees.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    public int minDepth(TreeNode root) {
+        if (root == null) return 0;
+        if (root.left == null) return 1 + minDepth(root.right);
+        if (root.right == null) return 1 + minDepth(root.left);
+        return 1 + Math.min(minDepth(root.left), minDepth(root.right));
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionBFS {
+    public int minDepth(TreeNode root) {
+        if (root == null) return 0;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        int depth = 0;
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            depth++;
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                if (curr.left == null && curr.right == null) {
+                    return depth; // First leaf -> guaranteed minimum
+                }
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+        }
+        return depth;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "balanced-tree",
+        num: 18,
+        category: "Depth",
+        categoryLabel: "4. Depth, Height & Balance",
+        title: "Check Balanced Binary Tree (LeetCode 110)",
+        time: "O(n)",
+        space: "O(h) DFS / O(n) Iter",
+        idea: `<p>A binary tree is height-balanced if for <strong>every node</strong>, <code>|leftHeight - rightHeight| <= 1</code>.</p>
+          <ul>
+            <li><strong>Optimal Bottom-Up DFS (<code>-1</code> Sentinel):</strong> Returns the subtree height if balanced, or <code>-1</code> immediately upon detecting imbalance—avoiding O(n²) recomputation.</li>
+          </ul>`,
+        diagram: `Balanced:               Unbalanced:
+     3                       1
+    / \\                     /
+   9   20                  2
+      /  \\                /
+     15   7              3
+|1 - 2| <= 1 -> true    At root 1: |2 - 0| = 2 -> false`,
+        trace: {
+          headers: ["Node", "Left Height", "Right Height", "|L - R|", "Returned"],
+          rows: [
+            ["9", "0", "0", "0", "1"],
+            ["20", "1 (15)", "1 (7)", "0", "2"],
+            ["3 (root)", "1 (9)", "2 (20)", "1", "3 (!= -1 → true)"]
+          ]
+        },
+        gotcha: "Checking |height(root.left) - height(root.right)| <= 1 only at the root is wrong—a deep unbalanced subtree can hide underneath.",
+        tabs: [
+          {
+            label: "Recursive Bottom-Up DFS (Java)",
+            lang: "java",
+            code: `class Solution {
+    public boolean isBalanced(TreeNode root) {
+        return checkHeight(root) != -1;
+    }
+
+    private int checkHeight(TreeNode node) {
+        if (node == null) return 0;
+
+        int leftHeight = checkHeight(node.left);
+        if (leftHeight == -1) return -1;
+
+        int rightHeight = checkHeight(node.right);
+        if (rightHeight == -1) return -1;
+
+        if (Math.abs(leftHeight - rightHeight) > 1) return -1;
+        return 1 + Math.max(leftHeight, rightHeight);
+    }
+}`
+          },
+          {
+            label: "Iterative Post-Order (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+
+class SolutionIterative {
+    public boolean isBalanced(TreeNode root) {
+        if (root == null) return true;
+
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        Map<TreeNode, Integer> heights = new HashMap<>();
+        stack.push(root);
+        TreeNode lastVisited = null;
+
+        while (!stack.isEmpty()) {
+            TreeNode curr = stack.peek();
+            boolean leftDone = (curr.left == null) || heights.containsKey(curr.left);
+            boolean rightDone = (curr.right == null) || heights.containsKey(curr.right);
+
+            if (leftDone && rightDone) {
+                int leftH = (curr.left == null) ? 0 : heights.get(curr.left);
+                int rightH = (curr.right == null) ? 0 : heights.get(curr.right);
+                if (Math.abs(leftH - rightH) > 1) return false;
+                heights.put(curr, 1 + Math.max(leftH, rightH));
+                lastVisited = stack.pop();
+            } else {
+                if (curr.right != null && !heights.containsKey(curr.right) && curr.right != lastVisited) {
+                    stack.push(curr.right);
+                }
+                if (curr.left != null && !heights.containsKey(curr.left) && curr.left != lastVisited) {
+                    stack.push(curr.left);
+                }
+            }
+        }
+        return true;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "deepest-node",
+        num: 19,
+        category: "Depth",
+        categoryLabel: "4. Depth, Height & Balance",
+        title: "Find Deepest Node",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Find a node sitting at the <strong>maximum depth</strong> in the tree:</p>
+          <ul>
+            <li><strong>Iterative BFS:</strong> Overwrite <code>deepest = queue.poll()</code> on every step; when the queue empties, <code>deepest</code> is the last node on the deepest level.</li>
+            <li><strong>Recursive DFS:</strong> Track <code>maxDepth</code> and update <code>deepestNode</code> whenever <code>depth > maxDepth</code>.</li>
+          </ul>`,
+        diagram: `      1         <- depth 1
+     / \\
+    2   3       <- depth 2
+   / \\
+  4   5         <- depth 3 (deepest level: BFS returns 5, DFS '>' returns 4)`,
+        trace: {
+          headers: ["Step", "Popped Node", "Enqueued Children", "deepest After Step"],
+          rows: [
+            ["1", "1", "2, 3", "1"],
+            ["2", "2", "4, 5", "2"],
+            ["3", "3", "none", "3"],
+            ["4", "4", "none", "4"],
+            ["5", "5", "none", "5 (Returns 5)"]
+          ]
+        },
+        gotcha: "Related variant: Deepest Leaves Sum (LeetCode 1302) resets levelSum = 0 at the start of every BFS level and returns the final levelSum.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    private int maxDepth = 0;
+    private TreeNode deepestNode = null;
+
+    public TreeNode findDeepestNode(TreeNode root) {
+        maxDepth = 0;
+        deepestNode = null;
+        dfs(root, 1);
+        return deepestNode;
+    }
+
+    private void dfs(TreeNode node, int depth) {
+        if (node == null) return;
+        if (depth > maxDepth) {
+            maxDepth = depth;
+            deepestNode = node;
+        }
+        dfs(node.left, depth + 1);
+        dfs(node.right, depth + 1);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionBFS {
+    public TreeNode findDeepestNode(TreeNode root) {
+        if (root == null) return null;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        TreeNode deepest = null;
+
+        while (!queue.isEmpty()) {
+            deepest = queue.poll();
+            if (deepest.left != null) queue.offer(deepest.left);
+            if (deepest.right != null) queue.offer(deepest.right);
+        }
+        return deepest;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "depth-of-node",
+        num: 20,
+        category: "Depth",
+        categoryLabel: "4. Depth, Height & Balance",
+        title: "Find Depth of a Given Node",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Depth measures how far <strong>down from the root</strong> a target node sits (1-based node count: root = 1; returns <code>-1</code> if not found).</p>
+          <ul>
+            <li>Pass <code>depth + 1</code> down to children in DFS, or count levels in BFS until <code>curr.val == targetVal</code>.</li>
+          </ul>`,
+        diagram: `      1         <- depth 1
+     / \\
+    2   3       <- depth 2
+   / \\
+  4   5         <- depth 3
+
+Depth of 5 = 3`,
+        trace: {
+          headers: ["Step", "Node", "currentDepth", "Match (5)?", "Action"],
+          rows: [
+            ["1", "1", "1", "No", "Recurse left to 2 (depth=2)"],
+            ["2", "2", "2", "No", "Recurse left to 4 (depth=3)"],
+            ["3", "4", "3", "No", "Returns -1; backtrack to 2, try right (5)"],
+            ["4", "5", "3", "Yes", "Return 3"]
+          ]
+        },
+        gotcha: "For 0-based edge-count depth (root = 0), simply start DFS with depth = 0 (or initialize depth = -1 before incrementing in BFS).",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    public int findDepth(TreeNode root, int targetVal) {
+        return dfs(root, targetVal, 1);
+    }
+
+    private int dfs(TreeNode node, int targetVal, int depth) {
+        if (node == null) return -1;
+        if (node.val == targetVal) return depth;
+
+        int leftDepth = dfs(node.left, targetVal, depth + 1);
+        if (leftDepth != -1) return leftDepth;
+        return dfs(node.right, targetVal, depth + 1);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionBFS {
+    public int findDepth(TreeNode root, int targetVal) {
+        if (root == null) return -1;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        int depth = 0;
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            depth++;
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                if (curr.val == targetVal) return depth;
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+        }
+        return -1;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "height-of-node",
+        num: 21,
+        category: "Depth",
+        categoryLabel: "4. Depth, Height & Balance",
+        title: "Find Height of a Given Node",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>Height measures the longest path <strong>from the target node down to a leaf</strong> (1-based: leaf = 1, null = 0; returns <code>-1</code> if target is not found).</p>
+          <ol>
+            <li>First locate the target node in the tree.</li>
+            <li>Once found, treat the target node as the root of its own subtree and compute its maximum depth/height—everything above it is ignored.</li>
+          </ol>`,
+        diagram: `      1         <- height = 3
+     / \\
+    2   3       <- height(2) = 2 | height(3) = 1
+   /
+  4             <- height(4) = 1`,
+        trace: {
+          headers: ["Step", "Phase", "Current Node", "Result"],
+          rows: [
+            ["1", "Search for 2", "1 → left 2", "Found node 2"],
+            ["2", "Subtree height", "height(4) = 1, height(null) = 0", "1 + max(1, 0) = 2"]
+          ]
+        },
+        gotcha: "If your problem defines height in edges (leaf = 0, null = -1), change the base case of subtreeHeight(null) from 0 to -1.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    public int heightOfNode(TreeNode node, int targetVal) {
+        if (node == null) return -1;
+        if (node.val == targetVal) return subtreeHeight(node);
+
+        int lh = heightOfNode(node.left, targetVal);
+        if (lh != -1) return lh;
+        return heightOfNode(node.right, targetVal);
+    }
+
+    private int subtreeHeight(TreeNode node) {
+        if (node == null) return 0;
+        return 1 + Math.max(subtreeHeight(node.left), subtreeHeight(node.right));
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionBFS {
+    public int heightOfNode(TreeNode root, int targetVal) {
+        if (root == null) return -1;
+
+        // Step 1: Locate target node iteratively
+        TreeNode targetNode = null;
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            if (curr.val == targetVal) {
+                targetNode = curr;
+                break;
+            }
+            if (curr.left != null) queue.offer(curr.left);
+            if (curr.right != null) queue.offer(curr.right);
+        }
+        if (targetNode == null) return -1;
+
+        // Step 2: Compute subtree height via BFS
+        queue.clear();
+        queue.offer(targetNode);
+        int height = 0;
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            height++;
+            for (int i = 0; i < size; i++) {
+                TreeNode curr = queue.poll();
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+        }
+        return height;
+    }
+}`
+          }
+        ]
+      },
+
+      // ==================== 5. LEVEL AGGREGATIONS ====================
+      {
+        id: "avg-of-levels",
+        num: 22,
+        category: "Levels",
+        categoryLabel: "5. Level Aggregations",
+        title: "Average of Levels (LeetCode 637)",
+        time: "O(n)",
+        space: "O(w) BFS / O(h) DFS",
+        idea: `<p>Sum all node values on each level using a <code>long</code> (to avoid 32-bit overflow) and divide by the number of nodes on that level.</p>`,
+        diagram: `      3         <- Level 0: [3]     -> 3.0
+     / \\
+    9  20       <- Level 1: [9, 20] -> 14.5
+      /  \\
+     15   7     <- Level 2: [15, 7] -> 11.0`,
+        trace: {
+          headers: ["Level", "levelSize", "Popped Nodes", "levelSum", "Average"],
+          rows: [
+            ["0", "1", "3", "3", "3.0"],
+            ["1", "2", "9, 20", "29", "14.5"],
+            ["2", "2", "15, 7", "22", "11.0"]
+          ]
+        },
+        gotcha: "Always accumulate levelSum in a long, then cast (double) levelSum / levelSize.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<Double> averageOfLevels(TreeNode root) {
+        List<Long> sums = new ArrayList<>();
+        List<Integer> counts = new ArrayList<>();
+        dfs(root, 0, sums, counts);
+
+        List<Double> averages = new ArrayList<>(sums.size());
+        for (int i = 0; i < sums.size(); i++) {
+            averages.add((double) sums.get(i) / counts.get(i));
+        }
+        return averages;
+    }
+
+    private void dfs(TreeNode node, int depth, List<Long> sums, List<Integer> counts) {
+        if (node == null) return;
+        if (depth == sums.size()) {
+            sums.add((long) node.val);
+            counts.add(1);
+        } else {
+            sums.set(depth, sums.get(depth) + node.val);
+            counts.set(depth, counts.get(depth) + 1);
+        }
+        dfs(node.left, depth + 1, sums, counts);
+        dfs(node.right, depth + 1, sums, counts);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
+class SolutionBFS {
+    public List<Double> averageOfLevels(TreeNode root) {
+        List<Double> averages = new ArrayList<>();
+        if (root == null) return averages;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            long levelSum = 0;
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                levelSum += curr.val;
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+            averages.add((double) levelSum / levelSize);
+        }
+        return averages;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "max-at-each-level",
+        num: 23,
+        category: "Levels",
+        categoryLabel: "5. Level Aggregations",
+        title: "Maximum Value at Each Level (LeetCode 515)",
+        time: "O(n)",
+        space: "O(w) BFS / O(h) DFS",
+        idea: `<p>Track the largest node value on each row/depth of the binary tree. Initialize each level's maximum to <code>Integer.MIN_VALUE</code> in BFS or the first node seen at that depth in DFS.</p>`,
+        diagram: `       10        <- Level 0: max = 10
+      /  \\
+     5    25     <- Level 1: max = 25
+    / \\     \\
+  30   2     8   <- Level 2: max = 30
+
+Output: [10, 25, 30]`,
+        trace: {
+          headers: ["Level", "Nodes in Level", "levelMax"],
+          rows: [
+            ["0", "[10]", "10"],
+            ["1", "[5, 25]", "25"],
+            ["2", "[30, 2, 8]", "30"]
+          ]
+        },
+        gotcha: "Initialize levelMax = Integer.MIN_VALUE so levels containing all negative values are handled accurately.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<Integer> largestValues(TreeNode root) {
+        List<Integer> maxs = new ArrayList<>();
+        dfs(root, 0, maxs);
+        return maxs;
+    }
+
+    private void dfs(TreeNode node, int depth, List<Integer> maxs) {
+        if (node == null) return;
+        if (depth == maxs.size()) {
+            maxs.add(node.val);
+        } else {
+            maxs.set(depth, Math.max(maxs.get(depth), node.val));
+        }
+        dfs(node.left, depth + 1, maxs);
+        dfs(node.right, depth + 1, maxs);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
+class SolutionBFS {
+    public List<Integer> largestValues(TreeNode root) {
+        List<Integer> maxs = new ArrayList<>();
+        if (root == null) return maxs;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            int levelMax = Integer.MIN_VALUE;
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                levelMax = Math.max(levelMax, curr.val);
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+            maxs.add(levelMax);
+        }
+        return maxs;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "min-at-each-level",
+        num: 24,
+        category: "Levels",
+        categoryLabel: "5. Level Aggregations",
+        title: "Minimum Value at Each Level",
+        time: "O(n)",
+        space: "O(w) BFS / O(h) DFS",
+        idea: `<p>Track the smallest node value on each level/depth of the binary tree. Initialize each level's minimum to <code>Integer.MAX_VALUE</code> in BFS or the first node seen at that depth in DFS.</p>`,
+        diagram: `       10        <- Level 0: min = 10
+      /  \\
+     5    25     <- Level 1: min = 5
+    / \\     \\
+  30   2     8   <- Level 2: min = 2
+
+Output: [10, 5, 2]`,
+        trace: {
+          headers: ["Level", "Nodes in Level", "levelMin"],
+          rows: [
+            ["0", "[10]", "10"],
+            ["1", "[5, 25]", "5"],
+            ["2", "[30, 2, 8]", "2"]
+          ]
+        },
+        gotcha: "If you need both min and max per level, compute them together in a single BFS/DFS pass using a small record LevelMinMax(int min, int max).",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<Integer> smallestValues(TreeNode root) {
+        List<Integer> mins = new ArrayList<>();
+        dfs(root, 0, mins);
+        return mins;
+    }
+
+    private void dfs(TreeNode node, int depth, List<Integer> mins) {
+        if (node == null) return;
+        if (depth == mins.size()) {
+            mins.add(node.val);
+        } else {
+            mins.set(depth, Math.min(mins.get(depth), node.val));
+        }
+        dfs(node.left, depth + 1, mins);
+        dfs(node.right, depth + 1, mins);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
+class SolutionBFS {
+    public List<Integer> smallestValues(TreeNode root) {
+        List<Integer> mins = new ArrayList<>();
+        if (root == null) return mins;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            int levelMin = Integer.MAX_VALUE;
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                levelMin = Math.min(levelMin, curr.val);
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+            mins.add(levelMin);
+        }
+        return mins;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "max-level-sum",
+        num: 25,
+        category: "Levels",
+        categoryLabel: "5. Level Aggregations",
+        title: "Maximum Level Sum (LeetCode 1161)",
+        time: "O(n)",
+        space: "O(w) BFS / O(h) DFS",
+        idea: `<p>Compute the sum of each level (1-based indexing) and return the smallest level number that achieves the maximum sum.</p>
+          <ul>
+            <li>Initialize <code>maxSum = Long.MIN_VALUE</code> (not <code>0</code>, since all nodes can be negative).</li>
+            <li>Use strict <code>&gt;</code> so ties automatically preserve the smaller level index.</li>
+          </ul>`,
+        diagram: `      1         <- Level 1: sum = 1
+     / \\
+    7   0       <- Level 2: sum = 7  (Maximum!)
+   / \\
+  7  -8         <- Level 3: sum = -1`,
+        trace: {
+          headers: ["Level", "Nodes", "levelSum", "maxSum", "bestLevel"],
+          rows: [
+            ["1", "1", "1", "1", "1"],
+            ["2", "7, 0", "7", "7", "2"],
+            ["3", "7, -8", "-1", "7", "2"]
+          ]
+        },
+        gotcha: "Never initialize maxSum = 0; if every node is negative, 0 would wrongly beat every level.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public int maxLevelSum(TreeNode root) {
+        if (root == null) return 0;
+        List<Long> levelSums = new ArrayList<>();
+        dfs(root, 0, levelSums);
+
+        long maxSum = Long.MIN_VALUE;
+        int bestLevel = 1;
+        for (int i = 0; i < levelSums.size(); i++) {
+            if (levelSums.get(i) > maxSum) {
+                maxSum = levelSums.get(i);
+                bestLevel = i + 1;
+            }
+        }
+        return bestLevel;
+    }
+
+    private void dfs(TreeNode node, int depth, List<Long> levelSums) {
+        if (node == null) return;
+        if (depth == levelSums.size()) {
+            levelSums.add((long) node.val);
+        } else {
+            levelSums.set(depth, levelSums.get(depth) + node.val);
+        }
+        dfs(node.left, depth + 1, levelSums);
+        dfs(node.right, depth + 1, levelSums);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionBFS {
+    public int maxLevelSum(TreeNode root) {
+        if (root == null) return 0;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        long maxSum = Long.MIN_VALUE;
+        int bestLevel = 1;
+        int currentLevel = 0;
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            currentLevel++;
+            long levelSum = 0;
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                levelSum += curr.val;
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+            if (levelSum > maxSum) {
+                maxSum = levelSum;
+                bestLevel = currentLevel;
+            }
+        }
+        return bestLevel;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "bottom-left",
+        num: 26,
+        category: "Levels",
+        categoryLabel: "5. Level Aggregations",
+        title: "Bottom Left Value (LeetCode 513)",
+        time: "O(n)",
+        space: "O(w) BFS / O(h) DFS",
+        idea: `<p>Find the leftmost node on the deepest level (it does not have to be a left child).</p>
+          <ul>
+            <li><strong>Iterative BFS (Right-to-Left):</strong> Enqueue <code>curr.right</code> BEFORE <code>curr.left</code>. The last popped node is guaranteed to be the bottom-left value.</li>
+            <li><strong>Recursive DFS (Left-to-Right):</strong> Update only when <code>depth > maxDepth</code>.</li>
+          </ul>`,
+        diagram: `        1
+       / \\
+      2   3
+     /   / \\
+    4   5   6
+       /
+      7          <- Deepest level (depth 4) -> Answer: 7`,
+        trace: {
+          headers: ["Step", "Popped Node", "Enqueued (R then L)", "bottomLeft"],
+          rows: [
+            ["1", "1", "3, 2", "1"],
+            ["2–3", "3, 2", "6, 5, 4", "2"],
+            ["4–6", "6, 5, 4", "7", "4"],
+            ["7", "7", "none", "7 (Final)"]
+          ]
+        },
+        gotcha: "The bottom-left value is always equal to the last element of leftView(root).",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    private int maxDepth = -1;
+    private int bottomLeftVal = 0;
+
+    public int findBottomLeftValue(TreeNode root) {
+        maxDepth = -1;
+        bottomLeftVal = root.val;
+        dfs(root, 0);
+        return bottomLeftVal;
+    }
+
+    private void dfs(TreeNode node, int depth) {
+        if (node == null) return;
+        if (depth > maxDepth) {
+            maxDepth = depth;
+            bottomLeftVal = node.val;
+        }
+        dfs(node.left, depth + 1);
+        dfs(node.right, depth + 1);
+    }
+}`
+          },
+          {
+            label: "Iterative Right-to-Left BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+class SolutionBFS {
+    public int findBottomLeftValue(TreeNode root) {
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        int bottomLeft = root.val;
+
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            bottomLeft = curr.val;
+            if (curr.right != null) queue.offer(curr.right);
+            if (curr.left != null) queue.offer(curr.left);
+        }
+        return bottomLeft;
+    }
+}`
+          }
+        ]
+      },
+
+      // ==================== 6. PATH SUM & ROOT-TO-LEAF ====================
+      {
+        id: "path-sum-1",
+        num: 27,
+        category: "Paths",
+        categoryLabel: "6. Path Sum & Root-to-Leaf",
+        title: "Path Sum (LeetCode 112)",
+        time: "O(n)",
+        space: "O(h)",
+        idea: `<p>Check whether at least one complete <strong>root-to-leaf</strong> path sums to <code>targetSum</code>.</p>
+          <ul>
+            <li>Subtract <code>node.val</code> as you descend (using <code>long</code>) and check <code>remaining == node.val</code> only at a leaf.</li>
+          </ul>`,
+        diagram: `        5
+       / \\
+      4   8
+     /   / \\
+    11  13  4
+   /  \\      \\
+  7    2      1
+
+target = 22 -> Path 5 -> 4 -> 11 -> 2 -> true`,
+        trace: {
+          headers: ["Step", "Node", "Remaining", "Leaf?", "Decision"],
+          rows: [
+            ["1", "5", "22", "No", "Left (4) with rem=17"],
+            ["2", "4 → 11", "17 → 13", "No", "Left (7) with rem=2"],
+            ["3", "7", "2", "Yes", "7 == 2 false; try right (2)"],
+            ["4", "2", "2", "Yes", "2 == 2 true → returns true!"]
+          ]
+        },
+        gotcha: "Never prune when sum > targetSum because negative nodes can bring the sum back down. Empty tree returns false even when targetSum == 0.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    public boolean hasPathSum(TreeNode root, int targetSum) {
+        if (root == null) return false;
+        return dfs(root, (long) targetSum);
+    }
+
+    private boolean dfs(TreeNode node, long remaining) {
+        if (node == null) return false;
+        if (node.left == null && node.right == null) {
+            return remaining == node.val;
+        }
+        long next = remaining - node.val;
+        return dfs(node.left, next) || dfs(node.right, next);
+    }
+}`
+          },
+          {
+            label: "Iterative Parallel Stacks (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Deque;
+
+class SolutionIterative {
+    public boolean hasPathSum(TreeNode root, int targetSum) {
+        if (root == null) return false;
+
+        Deque<TreeNode> nodeStack = new ArrayDeque<>();
+        Deque<Long> sumStack = new ArrayDeque<>();
+        nodeStack.push(root);
+        sumStack.push((long) root.val);
+
+        while (!nodeStack.isEmpty()) {
+            TreeNode curr = nodeStack.pop();
+            long currSum = sumStack.pop();
+
+            if (curr.left == null && curr.right == null && currSum == targetSum) {
+                return true;
+            }
+            if (curr.right != null) {
+                nodeStack.push(curr.right);
+                sumStack.push(currSum + curr.right.val);
+            }
+            if (curr.left != null) {
+                nodeStack.push(curr.left);
+                sumStack.push(currSum + curr.left.val);
+            }
+        }
+        return false;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "path-sum-2",
+        num: 28,
+        category: "Paths",
+        categoryLabel: "6. Path Sum & Root-to-Leaf",
+        title: "Path Sum II (LeetCode 113)",
+        time: "O(n²)",
+        space: "O(h) aux",
+        idea: `<p>Return <strong>all</strong> root-to-leaf paths summing to <code>targetSum</code> using <strong>DFS + Backtracking</strong> (<code>add → recurse → remove</code>).</p>`,
+        diagram: `        5
+       / \\
+      4   8
+     /   / \\
+    11  13  4
+   /  \\    / \\
+  7    2  5   1
+
+target = 22 -> [[5, 4, 11, 2], [5, 8, 4, 5]]`,
+        trace: {
+          headers: ["Step", "Node", "currentPath", "Action"],
+          rows: [
+            ["1", "5 → 4 → 11 → 2", "[5, 4, 11, 2]", "Leaf matches 22 → save copy & backtrack"],
+            ["2", "5 → 8 → 4 → 5", "[5, 8, 4, 5]", "Leaf matches 22 → save copy & backtrack"]
+          ]
+        },
+        gotcha: "Always copy currentPath (new ArrayList<>(currentPath)) when saving to result so later backtracks do not mutate stored paths.",
+        tabs: [
+          {
+            label: "Recursive DFS + Backtracking (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<List<Integer>> pathSum(TreeNode root, int targetSum) {
+        List<List<Integer>> result = new ArrayList<>();
+        if (root == null) return result;
+        dfs(root, (long) targetSum, new ArrayList<>(), result);
+        return result;
+    }
+
+    private void dfs(TreeNode node, long remaining,
+                     List<Integer> path, List<List<Integer>> result) {
+        if (node == null) return;
+
+        path.add(node.val);
+        if (node.left == null && node.right == null) {
+            if (remaining == node.val) result.add(new ArrayList<>(path));
+        } else {
+            dfs(node.left, remaining - node.val, path, result);
+            dfs(node.right, remaining - node.val, path, result);
+        }
+        path.remove(path.size() - 1);
+    }
+}`
+          },
+          {
+            label: "Iterative Stack (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+class SolutionIterative {
+    private record State(TreeNode node, long sum, List<Integer> path) {}
+
+    public List<List<Integer>> pathSum(TreeNode root, int targetSum) {
+        List<List<Integer>> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Deque<State> stack = new ArrayDeque<>();
+        stack.push(new State(root, root.val, List.of(root.val)));
+
+        while (!stack.isEmpty()) {
+            State curr = stack.pop();
+            TreeNode node = curr.node;
+
+            if (node.left == null && node.right == null && curr.sum == targetSum) {
+                result.add(curr.path);
+                continue;
+            }
+            if (node.right != null) {
+                List<Integer> nextPath = new ArrayList<>(curr.path);
+                nextPath.add(node.right.val);
+                stack.push(new State(node.right, curr.sum + node.right.val, nextPath));
+            }
+            if (node.left != null) {
+                List<Integer> nextPath = new ArrayList<>(curr.path);
+                nextPath.add(node.left.val);
+                stack.push(new State(node.left, curr.sum + node.left.val, nextPath));
+            }
+        }
+        return result;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "all-root-to-leaf-paths",
+        num: 29,
+        category: "Paths",
+        categoryLabel: "6. Path Sum & Root-to-Leaf",
+        title: "All Root-to-Leaf Paths (LeetCode 257)",
+        time: "O(n²)",
+        space: "O(h) aux",
+        idea: `<p>Return all root-to-leaf paths formatted as strings (e.g., <code>"1->2->5"</code>). Using a shared <code>StringBuilder</code> with <code>sb.setLength(len)</code> lets you backtrack in O(1) without creating intermediate strings at every node.</p>`,
+        diagram: `      1
+     / \\
+    2   3
+     \\
+      5
+
+Output: ["1->2->5", "1->3"]`,
+        trace: {
+          headers: ["Step", "Node", "StringBuilder", "Action"],
+          rows: [
+            ["1", "1 → 2 → 5", "\"1->2->5\"", "Leaf reached → add to result, restore length"],
+            ["2", "Backtrack to 1 → 3", "\"1->3\"", "Leaf reached → add to result"]
+          ]
+        },
+        gotcha: "Remember to save int savedLen = sb.length() BEFORE appending node.val so sb.setLength(savedLen) cleanly undoes both the arrow and the digits.",
+        tabs: [
+          {
+            label: "Recursive DFS + StringBuilder (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<String> binaryTreePaths(TreeNode root) {
+        List<String> result = new ArrayList<>();
+        if (root == null) return result;
+        dfs(root, new StringBuilder(), result);
+        return result;
+    }
+
+    private void dfs(TreeNode node, StringBuilder sb, List<String> result) {
+        if (node == null) return;
+
+        int savedLen = sb.length();
+        if (savedLen > 0) sb.append("->");
+        sb.append(node.val);
+
+        if (node.left == null && node.right == null) {
+            result.add(sb.toString());
+        } else {
+            dfs(node.left, sb, result);
+            dfs(node.right, sb, result);
+        }
+        sb.setLength(savedLen); // Backtrack
+    }
+}`
+          },
+          {
+            label: "Iterative Parallel Stacks (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+class SolutionIterative {
+    public List<String> binaryTreePaths(TreeNode root) {
+        List<String> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Deque<TreeNode> nodeStack = new ArrayDeque<>();
+        Deque<String> pathStack = new ArrayDeque<>();
+        nodeStack.push(root);
+        pathStack.push(String.valueOf(root.val));
+
+        while (!nodeStack.isEmpty()) {
+            TreeNode curr = nodeStack.pop();
+            String path = pathStack.pop();
+
+            if (curr.left == null && curr.right == null) {
+                result.add(path);
+            }
+            if (curr.right != null) {
+                nodeStack.push(curr.right);
+                pathStack.push(path + "->" + curr.right.val);
+            }
+            if (curr.left != null) {
+                nodeStack.push(curr.left);
+                pathStack.push(path + "->" + curr.left.val);
+            }
+        }
+        return result;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "sum-root-to-leaf-numbers",
+        num: 30,
+        category: "Paths",
+        categoryLabel: "6. Path Sum & Root-to-Leaf",
+        title: "Sum Root-to-Leaf Numbers (LeetCode 129)",
+        time: "O(n)",
+        space: "O(h)",
+        idea: `<p>Each root-to-leaf path represents a base-10 integer (e.g., <code>4 → 9 → 5</code> represents <code>495</code>). Return the total sum of all root-to-leaf numbers.</p>
+          <ul>
+            <li>At each step down, update the running number with <code>currNum = currNum * 10 + node.val</code>.</li>
+            <li>When reaching a leaf, return <code>currNum</code>; otherwise sum the left and right recursive calls.</li>
+          </ul>`,
+        diagram: `      4
+     / \\
+    9   0
+   / \\
+  5   1
+
+Paths: 495 + 491 + 40 = 1026`,
+        trace: {
+          headers: ["Path", "Running Number Steps", "Leaf Contribution"],
+          rows: [
+            ["4 → 9 → 5", "4 → 49 → 495", "495"],
+            ["4 → 9 → 1", "4 → 49 → 491", "491"],
+            ["4 → 0", "4 → 40", "40 (Total = 1026)"]
+          ]
+        },
+        gotcha: "Do NOT convert paths to Strings and parse them back to ints—using currNum * 10 + node.val is O(1) per node with zero String allocation.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    public int sumNumbers(TreeNode root) {
+        return dfs(root, 0);
+    }
+
+    private int dfs(TreeNode node, int currNum) {
+        if (node == null) return 0;
+
+        currNum = currNum * 10 + node.val;
+        if (node.left == null && node.right == null) {
+            return currNum;
+        }
+        return dfs(node.left, currNum) + dfs(node.right, currNum);
+    }
+}`
+          },
+          {
+            label: "Iterative Stack (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Deque;
+
+class SolutionIterative {
+    public int sumNumbers(TreeNode root) {
+        if (root == null) return 0;
+
+        int totalSum = 0;
+        Deque<TreeNode> nodeStack = new ArrayDeque<>();
+        Deque<Integer> numStack = new ArrayDeque<>();
+        nodeStack.push(root);
+        numStack.push(root.val);
+
+        while (!nodeStack.isEmpty()) {
+            TreeNode curr = nodeStack.pop();
+            int currNum = numStack.pop();
+
+            if (curr.left == null && curr.right == null) {
+                totalSum += currNum;
+            }
+            if (curr.right != null) {
+                nodeStack.push(curr.right);
+                numStack.push(currNum * 10 + curr.right.val);
+            }
+            if (curr.left != null) {
+                nodeStack.push(curr.left);
+                numStack.push(currNum * 10 + curr.left.val);
+            }
+        }
+        return totalSum;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "max-root-to-leaf-sum",
+        num: 31,
+        category: "Paths",
+        categoryLabel: "6. Path Sum & Root-to-Leaf",
+        title: "Maximum Root-to-Leaf Sum",
+        time: "O(n)",
+        space: "O(h)",
+        idea: `<p>Find the largest possible sum along any path starting at the <strong>root</strong> and ending at a <strong>leaf</strong>.</p>
+          <ul>
+            <li>Just like <code>minDepth</code>, watch out for single-child nodes! A <code>null</code> child is NOT a leaf, so return <code>Integer.MIN_VALUE</code> for <code>null</code> (and explicitly return <code>node.val</code> at actual leaves).</li>
+          </ul>`,
+        diagram: `       10
+      /  \\
+    -2    7
+    / \\
+   8  -4
+
+Paths: 10->-2->8 (16), 10->-2->-4 (4), 10->7 (17)
+Maximum Root-to-Leaf Sum = 17`,
+        trace: {
+          headers: ["Node", "Left Sum", "Right Sum", "Returned Max Path Sum"],
+          rows: [
+            ["-2", "8", "-4", "-2 + max(8, -4) = 6"],
+            ["7 (leaf)", "—", "—", "7"],
+            ["10 (root)", "6", "7", "10 + max(6, 7) = 17"]
+          ]
+        },
+        gotcha: "If root has a negative child and a null child (e.g., [10, -5, null]), returning 0 for null would falsely pick 10 + 0 = 10 instead of the only valid root-to-leaf path 10 + (-5) = 5!",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    public int maxRootToLeafSum(TreeNode root) {
+        if (root == null) return Integer.MIN_VALUE;
+        if (root.left == null && root.right == null) return root.val;
+
+        int leftSum = maxRootToLeafSum(root.left);
+        int rightSum = maxRootToLeafSum(root.right);
+        return root.val + Math.max(leftSum, rightSum);
+    }
+}`
+          },
+          {
+            label: "Iterative Stack (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Deque;
+
+class SolutionIterative {
+    public int maxRootToLeafSum(TreeNode root) {
+        if (root == null) return Integer.MIN_VALUE;
+
+        int maxSum = Integer.MIN_VALUE;
+        Deque<TreeNode> nodeStack = new ArrayDeque<>();
+        Deque<Integer> sumStack = new ArrayDeque<>();
+        nodeStack.push(root);
+        sumStack.push(root.val);
+
+        while (!nodeStack.isEmpty()) {
+            TreeNode curr = nodeStack.pop();
+            int currSum = sumStack.pop();
+
+            if (curr.left == null && curr.right == null) {
+                maxSum = Math.max(maxSum, currSum);
+            }
+            if (curr.right != null) {
+                nodeStack.push(curr.right);
+                sumStack.push(currSum + curr.right.val);
+            }
+            if (curr.left != null) {
+                nodeStack.push(curr.left);
+                sumStack.push(currSum + curr.left.val);
+            }
+        }
+        return maxSum;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "min-root-to-leaf-sum",
+        num: 32,
+        category: "Paths",
+        categoryLabel: "6. Path Sum & Root-to-Leaf",
+        title: "Minimum Root-to-Leaf Sum",
+        time: "O(n)",
+        space: "O(h)",
+        idea: `<p>Find the smallest possible sum along any path from the <strong>root</strong> down to an actual <strong>leaf</strong>.</p>
+          <ul>
+            <li>Return <code>Integer.MAX_VALUE</code> for <code>null</code> children so missing branches are ignored, and return <code>root.val</code> directly at leaves.</li>
+          </ul>`,
+        diagram: `       10
+      /  \\
+    -2    7
+    / \\
+   8  -4
+
+Paths: 10->-2->8 (16), 10->-2->-4 (4), 10->7 (17)
+Minimum Root-to-Leaf Sum = 4`,
+        trace: {
+          headers: ["Node", "Left Sum", "Right Sum", "Returned Min Path Sum"],
+          rows: [
+            ["-2", "8", "-4", "-2 + min(8, -4) = -6"],
+            ["7 (leaf)", "—", "—", "7"],
+            ["10 (root)", "-6", "7", "10 + min(-6, 7) = 4"]
+          ]
+        },
+        gotcha: "Always guard leaves explicitly (root.left == null && root.right == null) before adding root.val + Math.min(left, right) to prevent Integer.MAX_VALUE overflow.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    public int minRootToLeafSum(TreeNode root) {
+        if (root == null) return Integer.MAX_VALUE;
+        if (root.left == null && root.right == null) return root.val;
+
+        int leftSum = minRootToLeafSum(root.left);
+        int rightSum = minRootToLeafSum(root.right);
+        return root.val + Math.min(leftSum, rightSum);
+    }
+}`
+          },
+          {
+            label: "Iterative Stack (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Deque;
+
+class SolutionIterative {
+    public int minRootToLeafSum(TreeNode root) {
+        if (root == null) return Integer.MAX_VALUE;
+
+        int minSum = Integer.MAX_VALUE;
+        Deque<TreeNode> nodeStack = new ArrayDeque<>();
+        Deque<Integer> sumStack = new ArrayDeque<>();
+        nodeStack.push(root);
+        sumStack.push(root.val);
+
+        while (!nodeStack.isEmpty()) {
+            TreeNode curr = nodeStack.pop();
+            int currSum = sumStack.pop();
+
+            if (curr.left == null && curr.right == null) {
+                minSum = Math.min(minSum, currSum);
+            }
+            if (curr.right != null) {
+                nodeStack.push(curr.right);
+                sumStack.push(currSum + curr.right.val);
+            }
+            if (curr.left != null) {
+                nodeStack.push(curr.left);
+                sumStack.push(currSum + curr.left.val);
+            }
+        }
+        return minSum;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "count-paths-target-sum",
+        num: 33,
+        category: "Paths",
+        categoryLabel: "6. Path Sum & Root-to-Leaf",
+        title: "Count Paths With Target Sum (Path Sum III — LeetCode 437)",
+        time: "O(n) Prefix Sum",
+        space: "O(h)",
+        idea: `<p>Count the number of downward paths (starting and ending at <strong>any</strong> node, not necessarily root or leaf) whose values sum to <code>targetSum</code>.</p>
+          <ul>
+            <li><strong>Optimal Prefix Sum + HashMap (O(n)):</strong> Maintain <code>prefixCount</code> mapping cumulative sum → frequency along the current root-to-node path. At each node, add <code>prefixCount.getOrDefault(currSum - targetSum, 0)</code> to the count, increment <code>currSum</code>, recurse, and <strong>decrement</strong> on backtrack!</li>
+          </ul>`,
+        diagram: `        10
+       /  \\
+      5   -3
+     / \\    \\
+    3   2    11
+   / \\   \\
+  3  -2   1
+
+target = 8 -> 3 paths: [5,3], [5,2,1], [-3,11]`,
+        trace: {
+          headers: ["Current Path", "currSum", "currSum - 8", "Matches Found"],
+          rows: [
+            ["10 → 5 → 3", "18", "10 (in map: 1)", "+1 ([5, 3])"],
+            ["10 → 5 → 2 → 1", "18", "10 (in map: 1)", "+1 ([5, 2, 1])"],
+            ["10 → -3 → 11", "18", "10 (in map: 1)", "+1 ([-3, 11])"]
+          ]
+        },
+        gotcha: "Initialize prefixCount.put(0L, 1) to catch paths starting directly at the root, use Long for sums to avoid overflow, and ALWAYS decrement prefixCount on backtrack so sibling branches don't see each other's prefixes.",
+        tabs: [
+          {
+            label: "Recursive Prefix-Sum DFS (Java)",
+            lang: "java",
+            code: `import java.util.HashMap;
+import java.util.Map;
+
+class SolutionDFS {
+    public int pathSum(TreeNode root, int targetSum) {
+        Map<Long, Integer> prefixCount = new HashMap<>();
+        prefixCount.put(0L, 1);
+        return dfs(root, 0L, targetSum, prefixCount);
+    }
+
+    private int dfs(TreeNode node, long currSum, int targetSum,
+                    Map<Long, Integer> prefixCount) {
+        if (node == null) return 0;
+
+        currSum += node.val;
+        int count = prefixCount.getOrDefault(currSum - targetSum, 0);
+
+        prefixCount.put(currSum, prefixCount.getOrDefault(currSum, 0) + 1);
+        count += dfs(node.left, currSum, targetSum, prefixCount);
+        count += dfs(node.right, currSum, targetSum, prefixCount);
+
+        // Backtrack: remove current prefix before returning to parent
+        prefixCount.put(currSum, prefixCount.get(currSum) - 1);
+        return count;
+    }
+}`
+          },
+          {
+            label: "Iterative Stack (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+class SolutionIterative {
+    private record State(TreeNode node, List<Long> pathSums) {}
+
+    public int pathSum(TreeNode root, int targetSum) {
+        if (root == null) return 0;
+
+        int totalCount = 0;
+        Deque<State> stack = new ArrayDeque<>();
+        stack.push(new State(root, List.of((long) root.val)));
+
+        while (!stack.isEmpty()) {
+            State curr = stack.pop();
+            for (long s : curr.pathSums) {
+                if (s == targetSum) totalCount++;
+            }
+
+            if (curr.node.right != null) {
+                stack.push(nextState(curr.node.right, curr.pathSums));
+            }
+            if (curr.node.left != null) {
+                stack.push(nextState(curr.node.left, curr.pathSums));
+            }
+        }
+        return totalCount;
+    }
+
+    private State nextState(TreeNode child, List<Long> parentSums) {
+        List<Long> nextSums = new ArrayList<>(parentSums.size() + 1);
+        for (long s : parentSums) nextSums.add(s + child.val);
+        nextSums.add((long) child.val);
+        return new State(child, nextSums);
+    }
+}`
+          }
+        ]
+      },
+
+      // ==================== 7. VIEWS & SPECIAL TRAVERSALS ====================
+      {
+        id: "left-view",
+        num: 34,
+        category: "Views",
+        categoryLabel: "7. Views & Special Traversals",
+        title: "Left View of Binary Tree",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>The first node visible on each depth level when looking from the left side:</p>
+          <ul>
+            <li><strong>Recursive DFS (Left before Right):</strong> Record <code>node.val</code> when <code>depth == view.size()</code>.</li>
+            <li><strong>Iterative BFS:</strong> Record the first node (<code>i == 0</code>) in every level.</li>
+          </ul>`,
+        diagram: `      1          <- Level 0: 1
+     / \\
+    2   3        <- Level 1: 2
+     \\
+      4          <- Level 2: 4
+
+Left View: [1, 2, 4]`,
+        trace: {
+          headers: ["Level", "Nodes in Level", "Left View Pick (i == 0)"],
+          rows: [
+            ["0", "[1]", "1"],
+            ["1", "[2, 3]", "2"],
+            ["2", "[4]", "4"]
+          ]
+        },
+        gotcha: "Left view is NOT just walking root.left—a deeper right subtree will still be visible on lower levels.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<Integer> leftView(TreeNode root) {
+        List<Integer> view = new ArrayList<>();
+        dfs(root, 0, view);
+        return view;
+    }
+
+    private void dfs(TreeNode node, int depth, List<Integer> view) {
+        if (node == null) return;
+        if (depth == view.size()) view.add(node.val);
+        dfs(node.left, depth + 1, view);
+        dfs(node.right, depth + 1, view);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
+class SolutionBFS {
+    public List<Integer> leftView(TreeNode root) {
+        List<Integer> view = new ArrayList<>();
+        if (root == null) return view;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                if (i == 0) view.add(curr.val);
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+        }
+        return view;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "right-view",
+        num: 35,
+        category: "Views",
+        categoryLabel: "7. Views & Special Traversals",
+        title: "Right View of Binary Tree (LeetCode 199)",
+        time: "O(n)",
+        space: "O(h) DFS / O(w) BFS",
+        idea: `<p>The last node visible on each depth level when looking from the right side:</p>
+          <ul>
+            <li><strong>Recursive DFS (Right before Left):</strong> Record <code>node.val</code> when <code>depth == view.size()</code>.</li>
+            <li><strong>Iterative BFS:</strong> Record the last node (<code>i == levelSize - 1</code>) in every level.</li>
+          </ul>`,
+        diagram: `      1          <- Level 0: 1
+     / \\
+    2   3        <- Level 1: 3
+     \\
+      4          <- Level 2: 4
+
+Right View: [1, 3, 4]`,
+        trace: {
+          headers: ["Level", "Nodes in Level", "Right View Pick (i == size - 1)"],
+          rows: [
+            ["0", "[1]", "1"],
+            ["1", "[2, 3]", "3"],
+            ["2", "[4]", "4"]
+          ]
+        },
+        gotcha: "In DFS, visiting node.right BEFORE node.left guarantees the rightmost node at each depth is always the first to hit depth == view.size().",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<Integer> rightSideView(TreeNode root) {
+        List<Integer> view = new ArrayList<>();
+        dfs(root, 0, view);
+        return view;
+    }
+
+    private void dfs(TreeNode node, int depth, List<Integer> view) {
+        if (node == null) return;
+        if (depth == view.size()) view.add(node.val);
+        dfs(node.right, depth + 1, view);
+        dfs(node.left, depth + 1, view);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
+class SolutionBFS {
+    public List<Integer> rightSideView(TreeNode root) {
+        List<Integer> view = new ArrayList<>();
+        if (root == null) return view;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode curr = queue.poll();
+                if (i == levelSize - 1) view.add(curr.val);
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+        }
+        return view;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "top-view",
+        num: 36,
+        category: "Views",
+        categoryLabel: "7. Views & Special Traversals",
+        title: "Top View of Binary Tree",
+        time: "O(n log n)",
+        space: "O(n)",
+        idea: `<p>The set of nodes visible when looking from <strong>above</strong> the tree—meaning the <strong>topmost (smallest row)</strong> node in each vertical column <code>col</code>, ordered left-to-right.</p>
+          <ul>
+            <li><strong>Iterative BFS + TreeMap:</strong> Because BFS visits nodes top-to-bottom, simply use <code>colMap.putIfAbsent(col, node.val)</code>!</li>
+            <li><strong>Recursive DFS + TreeMap:</strong> Track <code>(row, val)</code> per column and overwrite only when <code>row &lt; existingRow</code>.</li>
+          </ul>`,
+        diagram: `        1         col = 0
+       / \\
+      2   3       col = -1 | col = +1
+       \\
+        4         col = 0 (hidden behind 1)
+         \\
+          5       col = +1 (hidden behind 3)
+           \\
+            6     col = +2
+
+Top View: [2, 1, 3, 6]`,
+        trace: {
+          headers: ["Popped (node, col)", "colMap Action", "colMap State"],
+          rows: [
+            ["(1, 0)", "putIfAbsent(0, 1)", "{0: 1}"],
+            ["(2, -1), (3, +1)", "putIfAbsent(-1, 2), (+1, 3)", "{-1: 2, 0: 1, 1: 3}"],
+            ["(4, 0), (5, +1)", "Already present → skip", "{-1: 2, 0: 1, 1: 3}"],
+            ["(6, +2)", "putIfAbsent(+2, 6)", "{-1: 2, 0: 1, 1: 3, 2: 6}"]
+          ]
+        },
+        gotcha: "In Recursive DFS, you MUST track row/depth—otherwise a deeper node in the left subtree could visit a column before a shallower node in the right subtree!",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+class SolutionDFS {
+    private record RowVal(int row, int val) {}
+
+    public List<Integer> topView(TreeNode root) {
+        Map<Integer, RowVal> colMap = new TreeMap<>();
+        dfs(root, 0, 0, colMap);
+
+        List<Integer> result = new ArrayList<>(colMap.size());
+        for (RowVal rv : colMap.values()) result.add(rv.val);
+        return result;
+    }
+
+    private void dfs(TreeNode node, int col, int row, Map<Integer, RowVal> colMap) {
+        if (node == null) return;
+        if (!colMap.containsKey(col) || row < colMap.get(col).row) {
+            colMap.put(col, new RowVal(row, node.val));
+        }
+        dfs(node.left, col - 1, row + 1, colMap);
+        dfs(node.right, col + 1, row + 1, colMap);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+import java.util.TreeMap;
+
+class SolutionBFS {
+    private record NodeCol(TreeNode node, int col) {}
+
+    public List<Integer> topView(TreeNode root) {
+        List<Integer> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Map<Integer, Integer> colMap = new TreeMap<>();
+        Queue<NodeCol> queue = new ArrayDeque<>();
+        queue.offer(new NodeCol(root, 0));
+
+        while (!queue.isEmpty()) {
+            NodeCol curr = queue.poll();
+            colMap.putIfAbsent(curr.col, curr.node.val);
+
+            if (curr.node.left != null) queue.offer(new NodeCol(curr.node.left, curr.col - 1));
+            if (curr.node.right != null) queue.offer(new NodeCol(curr.node.right, curr.col + 1));
+        }
+        result.addAll(colMap.values());
+        return result;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "bottom-view",
+        num: 37,
+        category: "Views",
+        categoryLabel: "7. Views & Special Traversals",
+        title: "Bottom View of Binary Tree",
+        time: "O(n log n)",
+        space: "O(n)",
+        idea: `<p>The set of nodes visible when looking from <strong>below</strong> the tree—meaning the <strong>bottommost (largest row)</strong> node in each vertical column <code>col</code>, ordered left-to-right.</p>
+          <ul>
+            <li><strong>Iterative BFS + TreeMap:</strong> Always overwrite <code>colMap.put(col, node.val)</code>; the last node visited at each column is the deepest (and rightmost on ties).</li>
+            <li><strong>Recursive DFS + TreeMap:</strong> Overwrite when <code>row &gt;= existingRow</code>.</li>
+          </ul>`,
+        diagram: `        20         col = 0
+       /  \\
+      8    22      col = -1 | col = +1
+     / \\     \\
+    5   3     25   col = -2 | col = 0 | col = +2
+       / \\
+      10  14       col = -1 | col = +1
+
+Bottom View: [5, 10, 3, 14, 25]`,
+        trace: {
+          headers: ["Column", "Nodes Top-to-Bottom", "Bottom View Pick"],
+          rows: [
+            ["-2", "5", "5"],
+            ["-1", "8 → 10", "10"],
+            ["0", "20 → 3", "3"],
+            ["+1", "22 → 14", "14"],
+            ["+2", "25", "25"]
+          ]
+        },
+        gotcha: "The ONLY difference from Top View in BFS is changing putIfAbsent(col, val) to put(col, val)!",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+class SolutionDFS {
+    private record RowVal(int row, int val) {}
+
+    public List<Integer> bottomView(TreeNode root) {
+        Map<Integer, RowVal> colMap = new TreeMap<>();
+        dfs(root, 0, 0, colMap);
+
+        List<Integer> result = new ArrayList<>(colMap.size());
+        for (RowVal rv : colMap.values()) result.add(rv.val);
+        return result;
+    }
+
+    private void dfs(TreeNode node, int col, int row, Map<Integer, RowVal> colMap) {
+        if (node == null) return;
+        if (!colMap.containsKey(col) || row >= colMap.get(col).row) {
+            colMap.put(col, new RowVal(row, node.val));
+        }
+        dfs(node.left, col - 1, row + 1, colMap);
+        dfs(node.right, col + 1, row + 1, colMap);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+import java.util.TreeMap;
+
+class SolutionBFS {
+    private record NodeCol(TreeNode node, int col) {}
+
+    public List<Integer> bottomView(TreeNode root) {
+        List<Integer> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Map<Integer, Integer> colMap = new TreeMap<>();
+        Queue<NodeCol> queue = new ArrayDeque<>();
+        queue.offer(new NodeCol(root, 0));
+
+        while (!queue.isEmpty()) {
+            NodeCol curr = queue.poll();
+            colMap.put(curr.col, curr.node.val);
+
+            if (curr.node.left != null) queue.offer(new NodeCol(curr.node.left, curr.col - 1));
+            if (curr.node.right != null) queue.offer(new NodeCol(curr.node.right, curr.col + 1));
+        }
+        result.addAll(colMap.values());
+        return result;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "vertical-order",
+        num: 38,
+        category: "Views",
+        categoryLabel: "7. Views & Special Traversals",
+        title: "Vertical Order Traversal (LeetCode 987)",
+        time: "O(n log n)",
+        space: "O(n)",
+        idea: `<p>Group all nodes into vertical columns left-to-right, ordering nodes within each column by <code>row</code> ascending, and breaking ties at the same <code>(col, row)</code> by <code>val</code> ascending.</p>`,
+        diagram: `       3         (col=0, row=0)
+      / \\
+     9   20      (col=-1, row=1) | (col=+1, row=1)
+        /  \\
+       15   7    (col=0, row=2)  | (col=+2, row=2)
+
+Result: [[9], [3, 15], [20], [7]]`,
+        trace: {
+          headers: ["Step", "Popped (node, col, row)", "Column Map State"],
+          rows: [
+            ["1", "(3, 0, 0)", "0: [(0,3)]"],
+            ["2", "(9, -1, 1)", "-1: [(1,9)], 0: [(0,3)]"],
+            ["3", "(20, 1, 1)", "-1: [(1,9)], 0: [(0,3)], 1: [(1,20)]"],
+            ["4–5", "(15, 0, 2), (7, 2, 2)", "-1:[9], 0:[3,15], 1:[20], 2:[7]"]
+          ]
+        },
+        gotcha: "Sorting collected (col, row, val) tuples with Comparator.comparingInt is concise, clean, and handles same-(col, row) tie-breaking automatically.",
+        tabs: [
+          {
+            label: "Recursive DFS + Sort (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+class SolutionDFS {
+    private record Point(int col, int row, int val) {}
+
+    public List<List<Integer>> verticalTraversal(TreeNode root) {
+        List<List<Integer>> result = new ArrayList<>();
+        if (root == null) return result;
+
+        List<Point> points = new ArrayList<>();
+        dfs(root, 0, 0, points);
+
+        points.sort(
+            Comparator.comparingInt(Point::col)
+                .thenComparingInt(Point::row)
+                .thenComparingInt(Point::val)
+        );
+
+        int currentCol = Integer.MIN_VALUE;
+        for (Point p : points) {
+            if (p.col != currentCol) {
+                result.add(new ArrayList<>());
+                currentCol = p.col;
+            }
+            result.get(result.size() - 1).add(p.val);
+        }
+        return result;
+    }
+
+    private void dfs(TreeNode node, int col, int row, List<Point> points) {
+        if (node == null) return;
+        points.add(new Point(col, row, node.val));
+        dfs(node.left, col - 1, row + 1, points);
+        dfs(node.right, col + 1, row + 1, points);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS + TreeMap & PQ (Java)",
+            lang: "java",
+            code: `import java.util.*;
+
+class SolutionBFS {
+    private record NodeEntry(TreeNode node, int col, int row) {}
+    private record Cell(int row, int val) {}
+
+    public List<List<Integer>> verticalTraversal(TreeNode root) {
+        List<List<Integer>> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Map<Integer, PriorityQueue<Cell>> colMap = new TreeMap<>();
+        Queue<NodeEntry> queue = new ArrayDeque<>();
+        queue.offer(new NodeEntry(root, 0, 0));
+
+        while (!queue.isEmpty()) {
+            NodeEntry curr = queue.poll();
+            colMap.computeIfAbsent(curr.col, k -> new PriorityQueue<>((a, b) ->
+                a.row != b.row ? Integer.compare(a.row, b.row) : Integer.compare(a.val, b.val)
+            )).offer(new Cell(curr.row, curr.node.val));
+
+            if (curr.node.left != null) {
+                queue.offer(new NodeEntry(curr.node.left, curr.col - 1, curr.row + 1));
+            }
+            if (curr.node.right != null) {
+                queue.offer(new NodeEntry(curr.node.right, curr.col + 1, curr.row + 1));
+            }
+        }
+
+        for (PriorityQueue<Cell> pq : colMap.values()) {
+            List<Integer> colVals = new ArrayList<>(pq.size());
+            while (!pq.isEmpty()) colVals.add(pq.poll().val);
+            result.add(colVals);
+        }
+        return result;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "boundary-traversal",
+        num: 39,
+        category: "Views",
+        categoryLabel: "7. Views & Special Traversals",
+        title: "Boundary Traversal (LeetCode 545)",
+        time: "O(n)",
+        space: "O(h)",
+        idea: `<p>Traverse the outer perimeter of a binary tree <strong>anti-clockwise</strong> without duplicating corners:</p>
+          <ol>
+            <li><strong>Root:</strong> Add <code>root.val</code> (if not a leaf, or handle single-node root directly).</li>
+            <li><strong>Left Boundary (top-down, excluding leaves):</strong> Walk <code>left</code> if present, else <code>right</code>.</li>
+            <li><strong>All Leaves (left-to-right):</strong> Collect every leaf node via DFS or Stack.</li>
+            <li><strong>Right Boundary (bottom-up, excluding leaves):</strong> Walk <code>right</code> if present, else <code>left</code>, then add in reverse.</li>
+          </ol>`,
+        diagram: `          1
+        /   \\
+       2     3
+      / \\   /
+     4   5 6
+        / \\ \\
+       7   8 9
+
+Left: [1, 2] | Leaves: [4, 7, 8, 9] | Right(rev): [6, 3]
+Output: [1, 2, 4, 7, 8, 9, 6, 3]`,
+        trace: {
+          headers: ["Phase", "Nodes Collected", "Notes"],
+          rows: [
+            ["1. Root", "[1]", "Added first if not a leaf"],
+            ["2. Left Boundary", "[2]", "Stop before leaf 4"],
+            ["3. Leaves", "[4, 7, 8, 9]", "Left-to-right DFS / Stack"],
+            ["4. Right Boundary (rev)", "[6, 3]", "3 → 6 (stop before leaf 9), reversed"]
+          ]
+        },
+        gotcha: "If root is a single node ([1]), check if (!isLeaf(root)) before adding root separately—otherwise the leaves phase would add root a second time!",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<Integer> boundaryOfBinaryTree(TreeNode root) {
+        List<Integer> res = new ArrayList<>();
+        if (root == null) return res;
+        if (!isLeaf(root)) res.add(root.val);
+
+        addLeftBoundary(root.left, res);
+        addLeaves(root, res);
+        addRightBoundary(root.right, res);
+        return res;
+    }
+
+    private boolean isLeaf(TreeNode node) {
+        return node.left == null && node.right == null;
+    }
+
+    private void addLeftBoundary(TreeNode node, List<Integer> res) {
+        if (node == null || isLeaf(node)) return;
+        res.add(node.val);
+        addLeftBoundary(node.left != null ? node.left : node.right, res);
+    }
+
+    private void addLeaves(TreeNode node, List<Integer> res) {
+        if (node == null) return;
+        if (isLeaf(node)) {
+            res.add(node.val);
+            return;
+        }
+        addLeaves(node.left, res);
+        addLeaves(node.right, res);
+    }
+
+    private void addRightBoundary(TreeNode node, List<Integer> res) {
+        if (node == null || isLeaf(node)) return;
+        addRightBoundary(node.right != null ? node.right : node.left, res);
+        res.add(node.val); // Post-order adds in reverse (bottom-up)
+    }
+}`
+          },
+          {
+            label: "Iterative (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+class SolutionIterative {
+    public List<Integer> boundaryOfBinaryTree(TreeNode root) {
+        List<Integer> res = new ArrayList<>();
+        if (root == null) return res;
+        if (!isLeaf(root)) res.add(root.val);
+
+        // 1. Left boundary (excluding leaves)
+        TreeNode curr = root.left;
+        while (curr != null) {
+            if (!isLeaf(curr)) res.add(curr.val);
+            curr = (curr.left != null) ? curr.left : curr.right;
+        }
+
+        // 2. All leaves left-to-right (iterative preorder)
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            TreeNode node = stack.pop();
+            if (isLeaf(node)) res.add(node.val);
+            if (node.right != null) stack.push(node.right);
+            if (node.left != null) stack.push(node.left);
+        }
+
+        // 3. Right boundary (excluding leaves, reversed via stack)
+        Deque<Integer> rightStack = new ArrayDeque<>();
+        curr = root.right;
+        while (curr != null) {
+            if (!isLeaf(curr)) rightStack.push(curr.val);
+            curr = (curr.right != null) ? curr.right : curr.left;
+        }
+        while (!rightStack.isEmpty()) res.add(rightStack.pop());
+
+        return res;
+    }
+
+    private boolean isLeaf(TreeNode node) {
+        return node.left == null && node.right == null;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "diagonal-traversal",
+        num: 40,
+        category: "Views",
+        categoryLabel: "7. Views & Special Traversals",
+        title: "Diagonal Traversal",
+        time: "O(n)",
+        space: "O(n)",
+        idea: `<p>Group nodes along sloping diagonals going down-and-right:</p>
+          <ul>
+            <li>Move <strong>right</strong> (<code>node.right</code>): stays on the <strong>same diagonal</strong> (<code>d</code>).</li>
+            <li>Move <strong>left</strong> (<code>node.left</code>): shifts to the <strong>next diagonal</strong> (<code>d + 1</code>).</li>
+          </ul>`,
+        diagram: `        8          d = 0
+      /   \\
+     3     10      d = 1 | d = 0
+    / \\      \\
+   1   6      14   d = 2 | d = 1 | d = 0
+      / \\    /
+     4   7  13     d = 2, 2 | d = 1
+
+Diagonal 0: [8, 10, 14]
+Diagonal 1: [3, 6, 13]
+Diagonal 2: [1, 4, 7]`,
+        trace: {
+          headers: ["Diagonal d", "Nodes Collected"],
+          rows: [
+            ["0", "[8, 10, 14]"],
+            ["1", "[3, 6, 13]"],
+            ["2", "[1, 4, 7]"]
+          ]
+        },
+        gotcha: "In Iterative BFS, each popped node walks its entire right chain (while (curr != null)) and enqueues every non-null curr.left for the next diagonal.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<List<Integer>> diagonalTraversal(TreeNode root) {
+        List<List<Integer>> diagonals = new ArrayList<>();
+        dfs(root, 0, diagonals);
+        return diagonals;
+    }
+
+    private void dfs(TreeNode node, int d, List<List<Integer>> diagonals) {
+        if (node == null) return;
+        if (d == diagonals.size()) diagonals.add(new ArrayList<>());
+        diagonals.get(d).add(node.val);
+        dfs(node.left, d + 1, diagonals);
+        dfs(node.right, d, diagonals);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
+class SolutionBFS {
+    public List<List<Integer>> diagonalTraversal(TreeNode root) {
+        List<List<Integer>> diagonals = new ArrayList<>();
+        if (root == null) return diagonals;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            List<Integer> currentDiag = new ArrayList<>();
+            for (int i = 0; i < size; i++) {
+                TreeNode curr = queue.poll();
+                while (curr != null) {
+                    currentDiag.add(curr.val);
+                    if (curr.left != null) queue.offer(curr.left);
+                    curr = curr.right;
+                }
+            }
+            diagonals.add(currentDiag);
+        }
+        return diagonals;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "zigzag-level-order",
+        num: 41,
+        category: "Views",
+        categoryLabel: "7. Views & Special Traversals",
+        title: "Zigzag Level Order Traversal (LeetCode 103)",
+        time: "O(n)",
+        space: "O(w) BFS / O(h) DFS",
+        idea: `<p>Traverse level by level, alternating direction at each depth: Level 0 is <strong>left-to-right</strong>, Level 1 is <strong>right-to-left</strong>, Level 2 is <strong>left-to-right</strong>, etc.</p>
+          <ul>
+            <li>Use a <code>LinkedList&lt;Integer&gt;</code> per level: <code>addLast(val)</code> on even levels and <code>addFirst(val)</code> on odd levels—O(1) insertion without ever reversing arrays!</li>
+          </ul>`,
+        diagram: `      3         <- Level 0 (L -> R): [3]
+     / \\
+    9  20       <- Level 1 (R -> L): [20, 9]
+      /  \\
+     15   7     <- Level 2 (L -> R): [15, 7]
+
+Output: [[3], [20, 9], [15, 7]]`,
+        trace: {
+          headers: ["Level", "Direction", "Nodes Polled", "Level List"],
+          rows: [
+            ["0", "L → R (addLast)", "3", "[3]"],
+            ["1", "R → L (addFirst)", "9, 20", "[20, 9]"],
+            ["2", "L → R (addLast)", "15, 7", "[15, 7]"]
+          ]
+        },
+        gotcha: "Keep enqueueing children normally (left then right) in BFS; only toggle addLast vs. addFirst when adding to the current level list.",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+
+class SolutionDFS {
+    public List<List<Integer>> zigzagLevelOrder(TreeNode root) {
+        List<List<Integer>> result = new ArrayList<>();
+        dfs(root, 0, result);
+        return result;
+    }
+
+    private void dfs(TreeNode node, int depth, List<List<Integer>> result) {
+        if (node == null) return;
+        if (depth == result.size()) result.add(new LinkedList<>());
+
+        LinkedList<Integer> level = (LinkedList<Integer>) result.get(depth);
+        if (depth % 2 == 0) level.addLast(node.val);
+        else level.addFirst(node.val);
+
+        dfs(node.left, depth + 1, result);
+        dfs(node.right, depth + 1, result);
+    }
+}`
+          },
+          {
+            label: "Iterative BFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+
+class SolutionBFS {
+    public List<List<Integer>> zigzagLevelOrder(TreeNode root) {
+        List<List<Integer>> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        boolean leftToRight = true;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            LinkedList<Integer> level = new LinkedList<>();
+
+            for (int i = 0; i < size; i++) {
+                TreeNode curr = queue.poll();
+                if (leftToRight) level.addLast(curr.val);
+                else level.addFirst(curr.val);
+
+                if (curr.left != null) queue.offer(curr.left);
+                if (curr.right != null) queue.offer(curr.right);
+            }
+            result.add(level);
+            leftToRight = !leftToRight;
+        }
+        return result;
+    }
+}`
+          }
+        ]
+      },
+
+      // ==================== 8. DIAMETER & PATH LENGTHS ====================
+      {
+        id: "diameter-of-tree",
+        num: 42,
+        category: "Diameter",
+        categoryLabel: "8. Diameter & Path Lengths",
+        title: "Diameter of Binary Tree (LeetCode 543)",
+        time: "O(n)",
+        space: "O(h) DFS / O(n) Iter",
+        idea: `<p>The diameter is the length (in <strong>edges</strong>) of the longest path between any two nodes in the tree. This path may or may not pass through the root.</p>
+          <ul>
+            <li>At every node, the longest path passing through that node has length <code>leftHeight + rightHeight</code>.</li>
+            <li>Update global <code>maxDiameter = Math.max(maxDiameter, leftH + rightH)</code> during a single bottom-up height DFS, and return <code>1 + Math.max(leftH, rightH)</code> to the parent.</li>
+          </ul>`,
+        diagram: `        1
+       / \\
+      2   3
+     / \\
+    4   5
+
+Longest path: 4 -> 2 -> 1 -> 3 (or 5 -> 2 -> 1 -> 3)
+Edges = 3  (leftH(1)=2 + rightH(1)=1 = 3)`,
+        trace: {
+          headers: ["Node", "leftH", "rightH", "leftH + rightH", "maxDiameter"],
+          rows: [
+            ["4, 5, 3 (leaves)", "0", "0", "0", "0"],
+            ["2", "1", "1", "2", "2"],
+            ["1 (root)", "2", "1", "3", "3 (Final)"]
+          ]
+        },
+        gotcha: "Clarify with your interviewer whether diameter is measured in edges (LeetCode 543: leftH + rightH) or nodes (leftH + rightH + 1).",
+        tabs: [
+          {
+            label: "Recursive Bottom-Up DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    private int maxDiameter = 0;
+
+    public int diameterOfBinaryTree(TreeNode root) {
+        maxDiameter = 0;
+        height(root);
+        return maxDiameter;
+    }
+
+    private int height(TreeNode node) {
+        if (node == null) return 0;
+
+        int leftH = height(node.left);
+        int rightH = height(node.right);
+        maxDiameter = Math.max(maxDiameter, leftH + rightH);
+
+        return 1 + Math.max(leftH, rightH);
+    }
+}`
+          },
+          {
+            label: "Iterative Post-Order (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+
+class SolutionIterative {
+    public int diameterOfBinaryTree(TreeNode root) {
+        if (root == null) return 0;
+
+        int maxDiameter = 0;
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        Map<TreeNode, Integer> heights = new HashMap<>();
+        stack.push(root);
+
+        while (!stack.isEmpty()) {
+            TreeNode curr = stack.peek();
+            boolean leftDone = (curr.left == null) || heights.containsKey(curr.left);
+            boolean rightDone = (curr.right == null) || heights.containsKey(curr.right);
+
+            if (leftDone && rightDone) {
+                int leftH = (curr.left == null) ? 0 : heights.get(curr.left);
+                int rightH = (curr.right == null) ? 0 : heights.get(curr.right);
+                maxDiameter = Math.max(maxDiameter, leftH + rightH);
+                heights.put(curr, 1 + Math.max(leftH, rightH));
+                stack.pop();
+            } else {
+                if (curr.right != null && !heights.containsKey(curr.right)) stack.push(curr.right);
+                if (curr.left != null && !heights.containsKey(curr.left)) stack.push(curr.left);
+            }
+        }
+        return maxDiameter;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "longest-path-two-nodes",
+        num: 43,
+        category: "Diameter",
+        categoryLabel: "8. Diameter & Path Lengths",
+        title: "Longest Path Between Two Nodes (Actual Node List)",
+        time: "O(n)",
+        space: "O(n)",
+        idea: `<p>Whereas Diameter returns only the <em>length</em>, this problem reconstructs the actual <strong>sequence of nodes</strong> along the longest path between any two nodes.</p>
+          <ul>
+            <li><strong>Recursive DFS:</strong> Each node returns the deepest downward path in its subtree. When <code>leftPath.size() + 1 + rightPath.size()</code> beats the best length, combine <code>reverse(leftPath) + [node] + rightPath</code>.</li>
+            <li><strong>Iterative Double-BFS (Classic Tree Diameter Algorithm):</strong> Treat the tree as an undirected graph (via a parent map). BFS #1 from root finds the farthest node <code>u</code>; BFS #2 from <code>u</code> finds the farthest node <code>v</code> and reconstructs the exact path <code>u → ... → v</code>!</li>
+          </ul>`,
+        diagram: `        1
+       / \\
+      2   3
+     / \\
+    4   5
+   /
+  6
+
+Longest Path: [6, 4, 2, 1, 3]  (5 nodes / 4 edges)`,
+        trace: {
+          headers: ["Double-BFS Phase", "Start Node", "Farthest Node Found", "Path Reconstructed"],
+          rows: [
+            ["BFS #1", "root (1)", "u = 6", "—"],
+            ["BFS #2", "u (6)", "v = 3", "6 → 4 → 2 → 1 → 3"]
+          ]
+        },
+        gotcha: "The Double-BFS algorithm works in O(n) time even on skewed trees without any risk of stack overflow or O(n²) list copying!",
+        tabs: [
+          {
+            label: "Recursive DFS (Java)",
+            lang: "java",
+            code: `import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+class SolutionDFS {
+    private List<Integer> bestPath = new ArrayList<>();
+
+    public List<Integer> longestPath(TreeNode root) {
+        bestPath = new ArrayList<>();
+        deepestDownPath(root);
+        return bestPath;
+    }
+
+    private List<Integer> deepestDownPath(TreeNode node) {
+        if (node == null) return new ArrayList<>();
+
+        List<Integer> left = deepestDownPath(node.left);
+        List<Integer> right = deepestDownPath(node.right);
+
+        if (left.size() + 1 + right.size() > bestPath.size()) {
+            List<Integer> candidate = new ArrayList<>(left.size() + 1 + right.size());
+            for (int i = left.size() - 1; i >= 0; i--) candidate.add(left.get(i));
+            candidate.add(node.val);
+            candidate.addAll(right);
+            bestPath = candidate;
+        }
+
+        List<Integer> longer = (left.size() >= right.size()) ? left : right;
+        List<Integer> down = new ArrayList<>(longer.size() + 1);
+        down.add(node.val);
+        down.addAll(longer);
+        return down;
+    }
+}`
+          },
+          {
+            label: "Iterative Double-BFS (Java)",
+            lang: "java",
+            code: `import java.util.*;
+
+class SolutionIterative {
+    public List<Integer> longestPath(TreeNode root) {
+        List<Integer> path = new ArrayList<>();
+        if (root == null) return path;
+
+        // Build parent map so we can traverse upward too
+        Map<TreeNode, TreeNode> parent = new HashMap<>();
+        Queue<TreeNode> q = new ArrayDeque<>();
+        q.offer(root);
+        TreeNode u = root;
+        while (!q.isEmpty()) {
+            u = q.poll();
+            if (u.left != null) { parent.put(u.left, u); q.offer(u.left); }
+            if (u.right != null) { parent.put(u.right, u); q.offer(u.right); }
+        }
+
+        // BFS #2 from farthest node u to find farthest node v and track prev pointers
+        Map<TreeNode, TreeNode> prev = new HashMap<>();
+        Set<TreeNode> visited = new HashSet<>();
+        q.offer(u);
+        visited.add(u);
+        TreeNode v = u;
+
+        while (!q.isEmpty()) {
+            v = q.poll();
+            for (TreeNode next : new TreeNode[]{v.left, v.right, parent.get(v)}) {
+                if (next != null && visited.add(next)) {
+                    prev.put(next, v);
+                    q.offer(next);
+                }
+            }
+        }
+
+        // Reconstruct path from v back to u
+        for (TreeNode curr = v; curr != null; curr = prev.get(curr)) {
+            path.add(curr.val);
+        }
+        Collections.reverse(path);
+        return path;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "max-path-sum",
+        num: 44,
+        category: "Diameter",
+        categoryLabel: "8. Diameter & Path Lengths",
+        title: "Maximum Path Sum (LeetCode 124 — Hard)",
+        time: "O(n)",
+        space: "O(h) DFS / O(n) Iter",
+        idea: `<p>Find the maximum sum of <strong>any</strong> non-empty path between any two nodes in the tree.</p>
+          <ul>
+            <li>At each node, compute <code>leftGain = Math.max(0, dfs(node.left))</code> and <code>rightGain = Math.max(0, dfs(node.right))</code>—discarding negative subtrees by clamping at <code>0</code>!</li>
+            <li>Update global <code>maxSum = Math.max(maxSum, node.val + leftGain + rightGain)</code> (the inverted-V path turning at <code>node</code>).</li>
+            <li>Return <code>node.val + Math.max(leftGain, rightGain)</code> to the parent (a parent can only extend ONE branch).</li>
+          </ul>`,
+        diagram: `       -10
+       /  \\
+      9    20
+          /  \\
+         15   7
+
+Best path: 15 -> 20 -> 7  =  42`,
+        trace: {
+          headers: ["Node", "leftGain", "rightGain", "Turn Path (val+L+R)", "Returned to Parent"],
+          rows: [
+            ["15, 7", "0", "0", "15, 7", "15, 7"],
+            ["20", "15", "7", "20 + 15 + 7 = 42", "20 + max(15, 7) = 35"],
+            ["9", "0", "0", "9", "9"],
+            ["-10", "9", "35", "-10 + 9 + 35 = 34", "maxSum stays 42"]
+          ]
+        },
+        gotcha: "Initialize maxSum = Integer.MIN_VALUE (NOT 0!) so a tree with all negative nodes (e.g., [-3]) correctly returns -3.",
+        tabs: [
+          {
+            label: "Recursive Bottom-Up DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    private int maxSum = Integer.MIN_VALUE;
+
+    public int maxPathSum(TreeNode root) {
+        maxSum = Integer.MIN_VALUE;
+        maxGain(root);
+        return maxSum;
+    }
+
+    private int maxGain(TreeNode node) {
+        if (node == null) return 0;
+
+        int leftGain = Math.max(0, maxGain(node.left));
+        int rightGain = Math.max(0, maxGain(node.right));
+
+        maxSum = Math.max(maxSum, node.val + leftGain + rightGain);
+        return node.val + Math.max(leftGain, rightGain);
+    }
+}`
+          },
+          {
+            label: "Iterative Post-Order (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+
+class SolutionIterative {
+    public int maxPathSum(TreeNode root) {
+        if (root == null) return 0;
+
+        int maxSum = Integer.MIN_VALUE;
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        Map<TreeNode, Integer> gains = new HashMap<>();
+        stack.push(root);
+
+        while (!stack.isEmpty()) {
+            TreeNode curr = stack.peek();
+            boolean leftDone = (curr.left == null) || gains.containsKey(curr.left);
+            boolean rightDone = (curr.right == null) || gains.containsKey(curr.right);
+
+            if (leftDone && rightDone) {
+                int leftGain = (curr.left == null) ? 0 : Math.max(0, gains.get(curr.left));
+                int rightGain = (curr.right == null) ? 0 : Math.max(0, gains.get(curr.right));
+
+                maxSum = Math.max(maxSum, curr.val + leftGain + rightGain);
+                gains.put(curr, curr.val + Math.max(leftGain, rightGain));
+                stack.pop();
+            } else {
+                if (curr.right != null && !gains.containsKey(curr.right)) stack.push(curr.right);
+                if (curr.left != null && !gains.containsKey(curr.left)) stack.push(curr.left);
+            }
+        }
+        return maxSum;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: "longest-univalue-path",
+        num: 45,
+        category: "Diameter",
+        categoryLabel: "8. Diameter & Path Lengths",
+        title: "Longest Univalue Path (LeetCode 687)",
+        time: "O(n)",
+        space: "O(h) DFS / O(n) Iter",
+        idea: `<p>Find the length (in <strong>edges</strong>) of the longest path where every node in the path has the <strong>same value</strong>.</p>
+          <ul>
+            <li>Compute downward univalue lengths <code>leftLen</code> and <code>rightLen</code> from both children.</li>
+            <li><code>leftArrow = (node.left != null && node.left.val == node.val) ? leftLen + 1 : 0</code></li>
+            <li><code>rightArrow = (node.right != null && node.right.val == node.val) ? rightLen + 1 : 0</code></li>
+            <li>Update <code>maxLen = Math.max(maxLen, leftArrow + rightArrow)</code> and return <code>Math.max(leftArrow, rightArrow)</code>.</li>
+          </ul>`,
+        diagram: `        1
+       / \\
+      4   5
+     / \\   \\
+    4   4   5
+
+Longest univalue path: 4 -> 4 -> 4  (2 edges)`,
+        trace: {
+          headers: ["Node", "leftArrow", "rightArrow", "leftArrow + rightArrow", "maxLen"],
+          rows: [
+            ["Leaf 4s", "0", "0", "0", "0"],
+            ["Node 4", "1 (matches left 4)", "1 (matches right 4)", "2", "2"],
+            ["Node 5", "0", "1 (matches right 5)", "1", "2"],
+            ["Root 1", "0 (1 != 4)", "0 (1 != 5)", "0", "2 (Final)"]
+          ]
+        },
+        gotcha: "Even if a child does NOT match node.val, you MUST still recurse into both children first so a longer univalue path deeper inside a subtree isn't missed!",
+        tabs: [
+          {
+            label: "Recursive Bottom-Up DFS (Java)",
+            lang: "java",
+            code: `class SolutionDFS {
+    private int maxLen = 0;
+
+    public int longestUnivaluePath(TreeNode root) {
+        maxLen = 0;
+        dfs(root);
+        return maxLen;
+    }
+
+    private int dfs(TreeNode node) {
+        if (node == null) return 0;
+
+        int leftLen = dfs(node.left);
+        int rightLen = dfs(node.right);
+
+        int leftArrow = (node.left != null && node.left.val == node.val) ? leftLen + 1 : 0;
+        int rightArrow = (node.right != null && node.right.val == node.val) ? rightLen + 1 : 0;
+
+        maxLen = Math.max(maxLen, leftArrow + rightArrow);
+        return Math.max(leftArrow, rightArrow);
+    }
+}`
+          },
+          {
+            label: "Iterative Post-Order (Java)",
+            lang: "java",
+            code: `import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+
+class SolutionIterative {
+    public int longestUnivaluePath(TreeNode root) {
+        if (root == null) return 0;
+
+        int maxLen = 0;
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        Map<TreeNode, Integer> downLen = new HashMap<>();
+        stack.push(root);
+
+        while (!stack.isEmpty()) {
+            TreeNode curr = stack.peek();
+            boolean leftDone = (curr.left == null) || downLen.containsKey(curr.left);
+            boolean rightDone = (curr.right == null) || downLen.containsKey(curr.right);
+
+            if (leftDone && rightDone) {
+                int leftArrow = (curr.left != null && curr.left.val == curr.val)
+                    ? downLen.get(curr.left) + 1 : 0;
+                int rightArrow = (curr.right != null && curr.right.val == curr.val)
+                    ? downLen.get(curr.right) + 1 : 0;
+
+                maxLen = Math.max(maxLen, leftArrow + rightArrow);
+                downLen.put(curr, Math.max(leftArrow, rightArrow));
+                stack.pop();
+            } else {
+                if (curr.right != null && !downLen.containsKey(curr.right)) stack.push(curr.right);
+                if (curr.left != null && !downLen.containsKey(curr.left)) stack.push(curr.left);
+            }
+        }
+        return maxLen;
+    }
+}`
+          }
+        ]
+      }
+    ];
+
+    // Lightweight Syntax Highlighter
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightCode(code) {
+      let html = escapeHtml(code);
+      // Comments
+      html = html.replace(/(\/\/[^\n]*|#[^\n]*)/g, '<span class="tok-com">$1</span>');
+      // Strings
+      html = html.replace(/('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")/g, '<span class="tok-str">$1</span>');
+      // Annotations
+      html = html.replace(/(@[A-Za-z_]\w*)/g, '<span class="tok-ann">$1</span>');
+      // Keywords
+      const kwRegex = /\b(public|private|protected|class|record|import|return|if|else|while|for|new|void|boolean|int|long|double|continue|break|final|null|true|false|this)\b/g;
+      html = html.replace(kwRegex, '<span class="tok-kw">$1</span>');
+      // Common Types
+      const typeRegex = /\b(TreeNode|List|ArrayList|Queue|Deque|ArrayDeque|LinkedList|Map|HashMap|TreeMap|Set|HashSet|PriorityQueue|Integer|Long|Double|String|StringBuilder|Math|Collections|Arrays|Comparator|NodeDepth|State|RowVal|NodeCol|Point|NodeEntry|Cell)\b/g;
+      html = html.replace(typeRegex, '<span class="tok-type">$1</span>');
+      return html;
+    }
+
+    // State
+    let activeCategory = "All";
+    let searchQuery = "";
+    const STORAGE_KEY = "bt_study_completed_v2";
+    const validIds = new Set(TOPICS.map((t) => t.id));
+    let completedSet = new Set(
+      JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").filter((id) => validIds.has(id))
+    );
+
+    const navList = document.getElementById("navList");
+    const topicsContainer = document.getElementById("topicsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const filterPills = document.getElementById("filterPills");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+
+    function updateProgress() {
+      const done = completedSet.size;
+      const total = TOPICS.length;
+      progressText.textContent = `${done} / ${total}`;
+      progressFill.style.width = `${Math.round((done / total) * 100)}%`;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedSet]));
+    }
+
+    function getFilteredTopics() {
+      return TOPICS.filter((t) => {
+        const matchCat = activeCategory === "All" || t.category === activeCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchQuery =
+          !q ||
+          t.title.toLowerCase().includes(q) ||
+          t.categoryLabel.toLowerCase().includes(q) ||
+          t.idea.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+    }
+
+    function renderSidebar() {
+      const groups = {};
+      TOPICS.forEach((t) => {
+        if (!groups[t.categoryLabel]) groups[t.categoryLabel] = [];
+        groups[t.categoryLabel].push(t);
+      });
+
+      navList.innerHTML = "";
+      Object.entries(groups).forEach(([groupName, items]) => {
+        const titleEl = document.createElement("div");
+        titleEl.className = "nav-group-title";
+        titleEl.textContent = groupName;
+        navList.appendChild(titleEl);
+
+        items.forEach((t) => {
+          const item = document.createElement("a");
+          item.className = "nav-item";
+          item.href = `#${t.id}`;
+          item.dataset.id = t.id;
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.className = "nav-check";
+          cb.checked = completedSet.has(t.id);
+          cb.title = "Mark as studied";
+          cb.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (cb.checked) completedSet.add(t.id);
+            else completedSet.delete(t.id);
+            updateProgress();
+          });
+
+          const span = document.createElement("span");
+          span.className = "nav-text";
+          span.textContent = `${t.num}. ${t.title}`;
+
+          item.appendChild(cb);
+          item.appendChild(span);
+          item.addEventListener("click", () => {
+            if (activeCategory !== "All" && activeCategory !== t.category) {
+              activeCategory = "All";
+              updatePillsUI();
+              renderTopics();
+            }
+            closeMobileMenu();
+          });
+
+          navList.appendChild(item);
+        });
+      });
+    }
+
+    function renderTopics() {
+      const list = getFilteredTopics();
+      if (!list.length) {
+        topicsContainer.innerHTML = `<div class="empty-state"><h3>No matching topics found</h3><p>Try clearing your search or switching the category filter.</p></div>`;
+        return;
+      }
+
+      topicsContainer.innerHTML = list
+        .map((t) => {
+          const diagramHtml = t.diagram
+            ? `<div class="section-label">Visual Example</div><div class="diagram-box">${escapeHtml(t.diagram)}</div>`
+            : "";
+
+          const traceHtml = t.trace
+            ? `<div class="section-label">Step-by-Step Trace / Comparison</div>
+               <div class="table-wrap">
+                 <table>
+                   <thead><tr>${t.trace.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+                   <tbody>
+                     ${t.trace.rows
+                       .map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`)
+                       .join("")}
+                   </tbody>
+                 </table>
+               </div>`
+            : "";
+
+          const gotchaHtml = t.gotcha
+            ? `<div class="callout"><div class="callout-title">Key Tip &amp; Edge Cases</div><div>${escapeHtml(t.gotcha)}</div></div>`
+            : "";
+
+          const tabsButtons = t.tabs
+            .map(
+              (tab, idx) =>
+                `<button class="code-tab ${idx === 0 ? "active" : ""}" data-tab-idx="${idx}">${escapeHtml(tab.label)}</button>`
+            )
+            .join("");
+
+          const codeBlocks = t.tabs
+            .map(
+              (tab, idx) =>
+                `<pre class="code-block ${idx === 0 ? "active" : ""}" data-tab-idx="${idx}"><code>${highlightCode(tab.code)}</code></pre>`
+            )
+            .join("");
+
+          return `
+            <article class="topic-card" id="${t.id}">
+              <div class="topic-header">
+                <div class="topic-title-wrap">
+                  <div class="topic-meta">
+                    <span class="cat-badge ${t.category === "Bonus" ? "bonus" : ""}">${escapeHtml(t.categoryLabel)}</span>
+                    <span class="topic-num">Topic #${t.num}</span>
+                  </div>
+                  <h2>${escapeHtml(t.title)}</h2>
+                </div>
+                <div class="complexity-badges">
+                  <span class="c-badge"><strong>Time:</strong> ${escapeHtml(t.time)}</span>
+                  <span class="c-badge"><strong>Space:</strong> ${escapeHtml(t.space)}</span>
+                </div>
+              </div>
+              <div class="topic-body">
+                <div class="section-label">Core Idea</div>
+                <div class="idea-text">${t.idea}</div>
+                ${diagramHtml}
+                ${traceHtml}
+                ${gotchaHtml}
+                <div class="section-label">Implementation</div>
+                <div class="code-container" data-topic-id="${t.id}">
+                  <div class="code-header">
+                    <div class="code-tabs">${tabsButtons}</div>
+                    <button class="copy-btn">Copy</button>
+                  </div>
+                  ${codeBlocks}
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      attachCodeHandlers();
+    }
+
+    function attachCodeHandlers() {
+      document.querySelectorAll(".code-container").forEach((container) => {
+        const topicId = container.dataset.topicId;
+        const topic = TOPICS.find((t) => t.id === topicId);
+        const tabs = container.querySelectorAll(".code-tab");
+        const blocks = container.querySelectorAll(".code-block");
+        const copyBtn = container.querySelector(".copy-btn");
+
+        let activeIdx = 0;
+
+        tabs.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeIdx = Number(btn.dataset.tabIdx);
+            tabs.forEach((b) => b.classList.toggle("active", Number(b.dataset.tabIdx) === activeIdx));
+            blocks.forEach((bl) => bl.classList.toggle("active", Number(bl.dataset.tabIdx) === activeIdx));
+          });
+        });
+
+        copyBtn.addEventListener("click", () => {
+          const rawCode = topic.tabs[activeIdx].code;
+          const onSuccess = () => {
+            copyBtn.textContent = "Copied!";
+            copyBtn.classList.add("copied");
+            setTimeout(() => {
+              copyBtn.textContent = "Copy";
+              copyBtn.classList.remove("copied");
+            }, 1500);
+          };
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(rawCode).then(onSuccess).catch(() => fallbackCopy(rawCode, onSuccess));
+          } else {
+            fallbackCopy(rawCode, onSuccess);
+          }
+        });
+      });
+    }
+
+    function fallbackCopy(text, callback) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        callback();
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function updatePillsUI() {
+      filterPills.querySelectorAll(".pill").forEach((p) => {
+        p.classList.toggle("active", p.dataset.cat === activeCategory);
+      });
+    }
+
+    filterPills.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      activeCategory = btn.dataset.cat;
+      updatePillsUI();
+      renderTopics();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderTopics();
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute("data-theme") === "dark";
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeBtn.textContent = isDark ? "🌙 Dark" : "☀️ Light";
+    });
+
+    // Print / Save PDF
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Mobile drawer
+    function closeMobileMenu() {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("open");
+    }
+
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+      overlay.classList.toggle("open");
+    });
+    overlay.addEventListener("click", closeMobileMenu);
+
+    // Init
+    renderSidebar();
+    renderTopics();
+    updateProgress();
+  </script>
+</body>
+</html>

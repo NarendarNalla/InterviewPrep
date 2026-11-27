@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microservices Design Patterns — Complete Interview Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    /* Diagram styling */
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* Active nav link */
+    .nav-link.active {
+      background-color: rgba(99, 102, 241, 0.12);
+      color: #4f46e5;
+      font-weight: 600;
+      border-left: 3px solid #4f46e5;
+    }
+    .dark .nav-link.active {
+      background-color: rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      border-left-color: #818cf8;
+    }
+
+    /* Quiz blur */
+    .quiz-hidden {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .quiz-hidden:hover {
+      filter: blur(3px);
+    }
+
+    /* Pattern card highlight on search */
+    .pattern-card {
+      scroll-margin-top: 5.5rem;
+    }
+    section {
+      scroll-margin-top: 5rem;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand Header -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-bold text-sm shadow-sm">
+            MS
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Microservices Guide</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Java / Spring Boot Interview</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          ✕
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Patterns Mastered</span>
+          <span id="progressText" class="font-semibold text-indigo-600 dark:text-indigo-400">0 / 26</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search Box -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search patterns, topics..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Quick Filters -->
+      <div class="mt-2.5 flex gap-1.5">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn flex-1 text-[11px] font-medium py-1 px-2 rounded-md bg-indigo-600 text-white transition">All</button>
+        <button onclick="setFilter('must-know')" id="filter-must-know" class="filter-btn flex-1 text-[11px] font-medium py-1 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Must Know</button>
+        <button onclick="setFilter('unmastered')" id="filter-unmastered" class="filter-btn flex-1 text-[11px] font-medium py-1 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">To Study</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tree -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-0.5 text-xs">
+      <a href="#sec-1" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">1. Introduction</a>
+      <a href="#sec-2" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">2. Classification Matrix</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">3. Decomposition</div>
+      <a href="#p-business-cap" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">3.1 Business Capability</a>
+      <a href="#p-subdomain" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">3.2 Subdomain (DDD)</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">4. Communication</div>
+      <a href="#p-api-gateway" class="nav-link flex items-center justify-between px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"><span>4.1 API Gateway</span><span class="w-1.5 h-1.5 rounded-full bg-amber-500" title="Must Know"></span></a>
+      <a href="#p-bff" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">4.2 Backend for Frontend</a>
+      <a href="#p-service-discovery" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">4.3 Service Discovery</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">5. Data Management</div>
+      <a href="#p-db-per-service" class="nav-link flex items-center justify-between px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"><span>5.1 Database per Service</span><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span></a>
+      <a href="#p-cqrs" class="nav-link flex items-center justify-between px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"><span>5.2 CQRS</span><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span></a>
+      <a href="#p-event-sourcing" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">5.3 Event Sourcing</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">6. Transactions</div>
+      <a href="#p-saga" class="nav-link flex items-center justify-between px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"><span>6.1 Saga Pattern</span><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span></a>
+      <a href="#p-outbox" class="nav-link flex items-center justify-between px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"><span>6.2 Transactional Outbox</span><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span></a>
+      <a href="#p-idempotency" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">6.3 Idempotency</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">7. Resilience</div>
+      <a href="#p-circuit-breaker" class="nav-link flex items-center justify-between px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"><span>7.1 Circuit Breaker</span><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span></a>
+      <a href="#p-retry" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">7.2 Retry Pattern</a>
+      <a href="#p-timeout" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">7.3 Timeout Pattern</a>
+      <a href="#p-bulkhead" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">7.4 Bulkhead Pattern</a>
+      <a href="#p-fallback" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">7.5 Fallback Pattern</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">8. Integration</div>
+      <a href="#p-aggregator" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">8.1 Aggregator</a>
+      <a href="#p-api-composition" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">8.2 API Composition</a>
+      <a href="#p-eda" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">8.3 Event-Driven Arch</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">9. Scalability</div>
+      <a href="#p-caching" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">9.1 Caching</a>
+      <a href="#p-load-balancing" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">9.2 Load Balancing</a>
+      <a href="#p-rate-limiting" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">9.3 Rate Limiting</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">10. Deployment</div>
+      <a href="#p-strangler-fig" class="nav-link flex items-center justify-between px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"><span>10.1 Strangler Fig</span><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span></a>
+      <a href="#p-sidecar" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">10.2 Sidecar</a>
+      <a href="#p-blue-green" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">10.3 Blue-Green</a>
+      <a href="#p-canary" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">10.4 Canary</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">11. Observability</div>
+      <a href="#p-logging" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">11.1 Centralized Logging</a>
+      <a href="#p-tracing" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">11.2 Distributed Tracing</a>
+      <a href="#p-health-check" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">11.3 Health Check</a>
+
+      <div class="pt-2 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Interview Prep</div>
+      <a href="#sec-12" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">12. Quick Revision Table</a>
+      <a href="#sec-13" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">13. Real Project Mapping</a>
+      <a href="#sec-14" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">14. Priority Roadmap</a>
+      <a href="#sec-15" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">15. Scenario Questions</a>
+      <a href="#sec-16" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">16. Spring Boot Sequence</a>
+      <a href="#sec-17" class="nav-link block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">17. Final Strategy</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-5 h-0.5 bg-slate-600 dark:bg-slate-300 inline-block"></span>
+            Sync / Control Flow
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-5 h-0.5 border-b-2 border-dashed border-indigo-500 inline-block"></span>
+            Async / Event / Infra
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-4">
+            <span>☕ Java / Spring Boot / Kafka / Redis</span>
+            <span>•</span>
+            <span>39 Live Diagrams</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Microservices Design Patterns</h1>
+          <p class="mt-2 text-indigo-100 text-sm sm:text-base max-w-2xl">
+            Complete Interview Guide — Interactive architectural canvas covering decomposition, communication, distributed transactions, resilience, scalability, deployment, and observability.
+          </p>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-cyan-400/20 blur-3xl"></div>
+      </div>
+
+      <!-- SECTION 1: INTRODUCTION -->
+      <section id="sec-1" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+          <span class="text-indigo-500">1.</span> Introduction
+        </h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+            Microservices design patterns are reusable architectural solutions used to build <strong>scalable, reliable, loosely coupled, and independently deployable</strong> services. When building a microservices application, services communicate with each other, manage their own data, handle failures, and process transactions across distributed systems. Design patterns help solve these challenges.
+          </p>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 rounded-xl p-4">
+            <h3 class="text-sm font-semibold text-indigo-900 dark:text-indigo-200 mb-2">🎯 For Backend Java / Spring Boot Interviews, always understand:</h3>
+            <ol class="grid sm:grid-cols-2 gap-2 text-sm text-indigo-800 dark:text-indigo-300 list-decimal list-inside">
+              <li>What problem does the pattern solve?</li>
+              <li>Why do we need it?</li>
+              <li>How does it work internally?</li>
+              <li>When should we use it?</li>
+              <li class="sm:col-span-2">How do we implement it using Spring Boot, Kafka, Redis, etc.?</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: CLASSIFICATION -->
+      <section id="sec-2" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+          <span class="text-indigo-500">2.</span> Microservices Design Patterns — Classification
+        </h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 uppercase text-xs">
+                <tr>
+                  <th class="px-5 py-3.5 font-semibold">Category</th>
+                  <th class="px-5 py-3.5 font-semibold">Patterns</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400">Decomposition</td><td class="px-5 py-3">Business Capability, Subdomain</td></tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400">Communication</td><td class="px-5 py-3">API Gateway, BFF, Service Discovery</td></tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400">Data Management</td><td class="px-5 py-3">Database per Service, CQRS, Event Sourcing</td></tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400">Transaction Management</td><td class="px-5 py-3">Saga, Transactional Outbox, Idempotency</td></tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400">Reliability / Resilience</td><td class="px-5 py-3">Circuit Breaker, Retry, Timeout, Bulkhead, Fallback</td></tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400">Scalability</td><td class="px-5 py-3">Caching, Load Balancing, Rate Limiting</td></tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400">Integration</td><td class="px-5 py-3">Aggregator, API Composition, Choreography, Orchestration</td></tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400">Observability</td><td class="px-5 py-3">Centralized Logging, Distributed Tracing, Health Check</td></tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400">Deployment</td><td class="px-5 py-3">Strangler Fig, Sidecar, Blue-Green, Canary</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: DECOMPOSITION PATTERNS -->
+      <section id="sec-3" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">3.</span> Decomposition Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">These patterns help decide how to split a monolithic application into microservices.</p>
+        </div>
+
+        <!-- 3.1 Decompose by Business Capability -->
+        <article id="p-business-cap" data-pattern="business-cap" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">3.1 Decompose by Business Capability</h3>
+            <button onclick="toggleMastered('business-cap')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4 text-sm">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem</div>
+              <p class="text-slate-700 dark:text-slate-300">In a monolithic application, all business functionalities (User, Product, Order, Payment, Inventory Management) are implemented inside one application.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4 text-sm">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p class="text-slate-700 dark:text-slate-300">Split the application based on business capabilities so each capability becomes an independently deployable service.</p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Before — Monolithic Architecture</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    subgraph MONO["Ecommerce Monolith"]
+        U[User Management]
+        P[Product Management]
+        O[Order Management]
+        PAY[Payment Management]
+        I[Inventory Management]
+    end
+    style MONO fill:transparent,stroke:#64748b,stroke-width:2px,stroke-dasharray: 5 5
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>After — Microservices Architecture</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Client] --> G[API Gateway]
+    G --> U[User Service]
+    G --> P[Product Service]
+    G --> O[Order Service]
+    G --> PAY[Payment Service]
+    G --> I[Inventory Service]
+    U -.-> UDB[(User DB)]
+    P -.-> PDB[(Product DB)]
+    O -.-> ODB[(Order DB)]
+    PAY -.-> PAYDB[(Payment DB)]
+    I -.-> IDB[(Inventory DB)]
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <div class="text-sm space-y-2 text-slate-600 dark:text-slate-300">
+            <p><strong>Example:</strong> Order Service handles order creation; Payment Service handles payment processing; Inventory Service manages stock.</p>
+            <p><strong>When to use:</strong> When breaking a monolithic application into independently deployable business services.</p>
+          </div>
+        </article>
+
+        <!-- 3.2 Decompose by Subdomain -->
+        <article id="p-subdomain" data-pattern="subdomain" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">3.2 Decompose by Subdomain</h3>
+            <button onclick="toggleMastered('subdomain')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Uses <strong>Domain-Driven Design (DDD)</strong> to divide a large business domain into smaller subdomains. Each subdomain can become a bounded context and potentially a separate microservice.</p>
+          <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-2.5">Subdomain</th><th class="px-4 py-2.5">Responsibility</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2 font-medium">Catalog</td><td class="px-4 py-2">Product information</td></tr>
+                <tr><td class="px-4 py-2 font-medium">Ordering</td><td class="px-4 py-2">Order lifecycle</td></tr>
+                <tr><td class="px-4 py-2 font-medium">Payment</td><td class="px-4 py-2">Payment processing</td></tr>
+                <tr><td class="px-4 py-2 font-medium">Shipping</td><td class="px-4 py-2">Delivery management</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-sm">
+            <strong class="text-indigo-800 dark:text-indigo-300">Interview Point:</strong> Business capability focuses on <em>what the business does</em>. Subdomain decomposition focuses on identifying <em>distinct areas of business knowledge and rules</em>.
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 4: COMMUNICATION PATTERNS -->
+      <section id="sec-4" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">4.</span> Communication Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">These patterns help services communicate with clients and other services.</p>
+        </div>
+
+        <!-- 4.1 API Gateway -->
+        <article id="p-api-gateway" data-pattern="api-gateway" data-must-know="true" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-xl font-bold">4.1 API Gateway Pattern</h3>
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Must Know</span>
+            </div>
+            <button onclick="toggleMastered('api-gateway')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4 text-sm space-y-1.5">
+              <div class="font-bold text-rose-700 dark:text-rose-400">Problem</div>
+              <p class="text-slate-700 dark:text-slate-300">Clients communicate with multiple microservices individually—requiring knowledge of individual URLs, duplicating auth logic, causing multiple network calls, and complicating API management.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4 text-sm space-y-1.5">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400">Solution</div>
+              <p class="text-slate-700 dark:text-slate-300">Introduce an <strong>API Gateway</strong> as a single entry point handling routing, auth, rate limiting, SSL termination, transformation, and logging.</p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Without API Gateway</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Client] -.-> U[User Service]
+    C -.-> O[Order Service]
+    C -.-> P[Payment Service]
+    C -.-> PR[Product Service]
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>With API Gateway</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Client] --> G[API Gateway]
+    G --> U[User Service]
+    G --> O[Order Service]
+    G --> P[Product Service]
+    G --> PAY[Payment Service]
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="font-semibold text-slate-500 py-1">Technologies:</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 font-medium">Spring Cloud Gateway</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 font-medium">Kong</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 font-medium">NGINX</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 font-medium">AWS API Gateway</span>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-bold mb-2">API Gateway vs Load Balancer</h4>
+            <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr><th class="px-4 py-2.5">API Gateway</th><th class="px-4 py-2.5">Load Balancer</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="px-4 py-2">API entry point</td><td class="px-4 py-2">Distributes traffic</td></tr>
+                  <tr><td class="px-4 py-2">Routes based on API paths and request details</td><td class="px-4 py-2">Distributes requests across instances</td></tr>
+                  <tr><td class="px-4 py-2">Authentication, rate limiting, transformations</td><td class="px-4 py-2">Health checks, traffic distribution</td></tr>
+                  <tr><td class="px-4 py-2">Can route to different services</td><td class="px-4 py-2">Usually distributes traffic for a particular backend pool</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4.2 BFF -->
+        <article id="p-bff" data-pattern="bff" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">4.2 Backend for Frontend (BFF) Pattern</h3>
+            <button onclick="toggleMastered('bff')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem</div>
+              <p>Web, mobile, and other clients may need different APIs and response structures.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p>Create a dedicated backend for each frontend that aggregates and transforms data specifically for its client.</p>
+            </div>
+          </div>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>BFF Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    W[Web Application] --> WB[Web BFF]
+    M[Mobile Application] --> MB[Mobile BFF]
+    WB --> U[User Service]
+    WB --> O[Order Service]
+    WB --> P[Product Service]
+    MB --> U
+    MB --> O
+    MB --> P
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Example:</strong> Web dashboard needs detailed order information; Mobile app needs a smaller payload with limited fields. <strong>When to use:</strong> When multiple client applications have significantly different API requirements.</p>
+        </article>
+
+        <!-- 4.3 Service Discovery -->
+        <article id="p-service-discovery" data-pattern="service-discovery" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">4.3 Service Discovery Pattern</h3>
+            <button onclick="toggleMastered('service-discovery')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem</div>
+              <p>Microservice instances have dynamic IP addresses and ports (e.g., <code>192.168.1.10</code>, <code>.11</code>, <code>.12</code>). Hardcoding IPs fails when instances scale or restart.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p>Use a <strong>Service Registry</strong> where services register themselves on startup and clients query to discover available instances.</p>
+            </div>
+          </div>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Service Discovery Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    R[(Service Registry / Eureka)]
+    O[Order Service] -->|Register| R
+    P[Payment Service] -->|Register| R
+    C[Service Client] -->|Discover Payment Service| R
+    R -.->|Available Instances| C
+    C --> P
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="font-semibold text-slate-500 py-1">Technologies:</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 font-medium">Netflix Eureka</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 font-medium">Consul</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 font-medium">Kubernetes Service Discovery</span>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-sm">
+            <strong class="text-indigo-800 dark:text-indigo-300">Interview Point:</strong> Kubernetes commonly provides service discovery through DNS and Services rather than requiring every application to use a separate Eureka registry.
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 5: DATA MANAGEMENT PATTERNS -->
+      <section id="sec-5" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">5.</span> Data Management Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">One of the biggest challenges in microservices is managing data across independent services.</p>
+        </div>
+
+        <!-- 5.1 Database per Service -->
+        <article id="p-db-per-service" data-pattern="db-per-service" data-must-know="true" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-xl font-bold">5.1 Database per Service Pattern</h3>
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Must Know</span>
+            </div>
+            <button onclick="toggleMastered('db-per-service')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem</div>
+              <p>Sharing a single database creates tight coupling—schema changes break multiple services, services directly mutate each other's data, and independent evolution is blocked.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p>Each microservice owns its own private database. Other services access data strictly through APIs or events.</p>
+            </div>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Without Database per Service</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    O[Order Service]
+    P[Payment Service]
+    U[User Service]
+    O --> DB[(Shared Database)]
+    P --> DB
+    U --> DB
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>With Database per Service</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    O[Order Service] --> ODB[(Order DB)]
+    P[Payment Service] --> PDB[(Payment DB)]
+    U[User Service] --> UDB[(User DB)]
+    I[Inventory Service] --> IDB[(Inventory DB)]
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-sm">
+            <strong class="text-indigo-800 dark:text-indigo-300">Interview Points:</strong> Polyglot persistence is enabled (different DB tech per service), each service owns its data, and cross-service SQL joins are no longer directly available.
+          </div>
+        </article>
+
+        <!-- 5.2 CQRS -->
+        <article id="p-cqrs" data-pattern="cqrs" data-must-know="true" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-xl font-bold">5.2 CQRS — Command Query Responsibility Segregation</h3>
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Must Know</span>
+            </div>
+            <button onclick="toggleMastered('cqrs')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem</div>
+              <p>The same data model handles both reads (dashboards, reports) and writes (create/update/cancel orders), despite vastly different performance and scaling needs.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p>Separate the <strong>Write Model (Commands)</strong> and <strong>Read Model (Queries)</strong>, syncing them via events or projections.</p>
+            </div>
+          </div>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>CQRS Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Client] --> A[Application]
+    A --> CMD[Command Side]
+    A --> Q[Query Side]
+    CMD --> W[Write Model]
+    Q --> R[Read Model]
+    W --> WDB[(Write DB)]
+    R --> RDB[(Read DB)]
+    W -.->|Events / Synchronization| R
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-2.5">Operation</th><th class="px-4 py-2.5">Model</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2">Place Order / Cancel Order / Update Order</td><td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">Command</span></td></tr>
+                <tr><td class="px-4 py-2">View Order History / Generate Order Report</td><td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">Query</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-sm">
+            <strong class="text-indigo-800 dark:text-indigo-300">Important:</strong> CQRS does <em>not</em> necessarily require two different databases—you can use separate models with the same database.
+          </div>
+        </article>
+
+        <!-- 5.3 Event Sourcing -->
+        <article id="p-event-sourcing" data-pattern="event-sourcing" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">5.3 Event Sourcing Pattern</h3>
+            <button onclick="toggleMastered('event-sourcing')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem</div>
+              <p>Traditional databases only store the latest state (e.g., <code>Balance = 5000</code>), making it hard to reconstruct how an entity reached that state.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p>Store every state-changing operation as an immutable, append-only event. Reconstruct current state by replaying events or using snapshots.</p>
+            </div>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs overflow-x-auto"><code>Event 1: Account Created       +0
+Event 2: Money Deposited       +5000
+Event 3: Money Withdrawn       -1000
+Event 4: Money Deposited       +1000
+------------------------------------
+Current Balance = 5000</code></pre>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Event Sourcing Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Command] --> A[Application / Aggregate]
+    A --> E[(Event Store)]
+    E -.->|Replay Events| S[Current State]
+    E -.->|Publish Events| P[Event Consumers]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold mb-2">CQRS vs Event Sourcing</h4>
+            <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr><th class="px-4 py-2.5">CQRS</th><th class="px-4 py-2.5">Event Sourcing</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="px-4 py-2">Separates reads and writes</td><td class="px-4 py-2">Stores changes as events</td></tr>
+                  <tr><td class="px-4 py-2">Can use traditional databases</td><td class="px-4 py-2">Uses an event store</td></tr>
+                  <tr><td class="px-4 py-2">Does not require events</td><td class="px-4 py-2">Events are the source of truth</td></tr>
+                  <tr><td class="px-4 py-2">Can be implemented independently</td><td class="px-4 py-2">Can be combined with CQRS</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 6: TRANSACTION MANAGEMENT PATTERNS -->
+      <section id="sec-6" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">6.</span> Transaction Management Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">One of the most important microservices interview topics.</p>
+        </div>
+
+        <!-- 6.1 Saga Pattern -->
+        <article id="p-saga" data-pattern="saga" data-must-know="true" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-xl font-bold">6.1 Saga Pattern</h3>
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Must Know</span>
+            </div>
+            <button onclick="toggleMastered('saga')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem</div>
+              <p>Each microservice owns its own DB, so a single ACID transaction cannot span Order → Payment → Inventory → Shipping. If Inventory fails after Payment succeeds, we cannot do a normal DB rollback.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p>Execute a sequence of <strong>local transactions</strong>. On failure, execute <strong>compensating transactions</strong> (new business operations that semantically undo prior steps).</p>
+            </div>
+          </div>
+
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Distributed Order Flow</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart LR
+    O[Order Service] -.-> P[Payment Service]
+    P -.-> I[Inventory Service]
+    I -.-> S[Shipping Service]
+            </script>
+            <div class="diagram-render p-4 min-h-[100px] flex items-center justify-center"></div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-emerald-50 dark:bg-emerald-950/40 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <span>Successful Saga Flow</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TD
+    A[Create Order] --> B[Process Payment]
+    B --> C[Reserve Inventory]
+    C --> D[Arrange Shipping]
+    D --> E[Order Confirmed]
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-rose-50 dark:bg-rose-950/40 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                <span>Failure & Compensation Flow</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TD
+    A[Create Order - SUCCESS] --> B[Process Payment - SUCCESS]
+    B --> C[Reserve Inventory - FAILED]
+    C --> D[Refund Payment - COMPENSATION]
+    D --> E[Cancel Order - COMPENSATION]
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>A. Choreography-based Saga (Event-driven)</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TD
+    O[Order Service]
+    K[(Kafka / Event Bus)]
+    P[Payment Service]
+    I[Inventory Service]
+    S[Shipping Service]
+    O -->|OrderCreated| K
+    K -.-> P
+    P -->|PaymentCompleted| K
+    K -.-> I
+    I -->|InventoryReserved| K
+    K -.-> S
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>B. Orchestration-based Saga (Command-driven)</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    O[Order Service]
+    S[Saga Orchestrator]
+    P[Payment Service]
+    I[Inventory Service]
+    SH[Shipping Service]
+    S -->|Create Order| O
+    S -->|Process Payment| P
+    S -->|Reserve Inventory| I
+    S -->|Arrange Shipping| SH
+    P -.->|Result| S
+    I -.->|Result| S
+    SH -.->|Result| S
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-2.5">Choreography</th><th class="px-4 py-2.5">Orchestration</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2">Event-driven, no central coordinator</td><td class="px-4 py-2">Command-driven, central coordinator</td></tr>
+                <tr><td class="px-4 py-2">Services react to events (loose coupling)</td><td class="px-4 py-2">Orchestrator controls workflow & compensation</td></tr>
+                <tr><td class="px-4 py-2">Good for simpler flows; harder to debug</td><td class="px-4 py-2">Good for complex workflows; easier visibility</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-sm">
+            <strong class="text-indigo-800 dark:text-indigo-300">Interview Question:</strong> <em>Is Saga equivalent to a distributed ACID transaction?</em> No. Saga manages distributed business transactions via local transactions + compensating actions; it does not provide automatic global ACID rollback.
+          </div>
+        </article>
+
+        <!-- 6.2 Transactional Outbox -->
+        <article id="p-outbox" data-pattern="outbox" data-must-know="true" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-xl font-bold">6.2 Transactional Outbox Pattern</h3>
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Must Know</span>
+            </div>
+            <button onclick="toggleMastered('outbox')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem (Dual-Write Problem)</div>
+              <p>If <code>orderRepository.save(order)</code> succeeds but <code>kafkaTemplate.send()</code> fails, the order exists in DB while downstream services never receive the event.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p>Save the domain entity and an Outbox event record in the <strong>same local DB transaction</strong>. A background relay or CDC tool (Debezium) publishes outbox rows to Kafka.</p>
+            </div>
+          </div>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Transactional Outbox Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TD
+    O[Order Service] --> TX[Single DB Transaction]
+    TX --> OT[(Orders Table)]
+    TX --> OUT[(Outbox Table)]
+    OUT -.->|Poll / CDC| RELAY[Outbox Relay]
+    RELAY -.-> K[(Kafka)]
+    K -.-> C[Consumer Services]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-2">Event ID</th><th class="px-4 py-2">Event Type</th><th class="px-4 py-2">Payload</th><th class="px-4 py-2">Status</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2 font-mono">101</td><td class="px-4 py-2">OrderCreated</td><td class="px-4 py-2">Order JSON</td><td class="px-4 py-2">Pending</td></tr>
+                <tr><td class="px-4 py-2 font-mono">102</td><td class="px-4 py-2">OrderCancelled</td><td class="px-4 py-2">Order JSON</td><td class="px-4 py-2">Pending</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-sm">
+            <strong class="text-indigo-800 dark:text-indigo-300">Interview Points:</strong> Solves DB + Kafka dual-write. Delivery is generally <strong>at-least-once</strong> (not automatically exactly-once), so consumers must be <strong>idempotent</strong>. Tech: Kafka, Debezium, PostgreSQL, Spring Boot.
+          </div>
+        </article>
+
+        <!-- 6.3 Idempotency -->
+        <article id="p-idempotency" data-pattern="idempotency" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">6.3 Idempotency Pattern</h3>
+            <button onclick="toggleMastered('idempotency')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem</div>
+              <p>A client retries a payment request after a network timeout even though the first attempt succeeded—risking charging the customer ₹1000 multiple times.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p>Send a unique <code>Idempotency-Key</code> header (e.g., <code>ABC123</code>). If already processed, return the stored result instead of executing again.</p>
+            </div>
+          </div>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Idempotency Flow</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TD
+    C[Client] -->|Request + Idempotency Key| P[Payment Service]
+    P --> CH{Key Already Processed?}
+    CH -->|Yes| R[Return Previous Result]
+    CH -->|No| TX[Process Payment]
+    TX --> DB[(Save Result Against Key)]
+    DB --> RESP[Return Response]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>When to use:</strong> Payment processing, order creation, booking systems, retryable APIs, and message consumers.</p>
+        </article>
+      </section>
+
+      <!-- SECTION 7: RESILIENCE PATTERNS -->
+      <section id="sec-7" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">7.</span> Resilience Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Networks fail and services time out. Resilience patterns prevent one service failure from cascading across the entire application.</p>
+        </div>
+
+        <!-- 7.1 Circuit Breaker -->
+        <article id="p-circuit-breaker" data-pattern="circuit-breaker" data-must-know="true" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-xl font-bold">7.1 Circuit Breaker Pattern</h3>
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Must Know</span>
+            </div>
+            <button onclick="toggleMastered('circuit-breaker')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg p-4">
+              <div class="font-bold text-rose-700 dark:text-rose-400 mb-1">Problem</div>
+              <p>Repeatedly calling a down Payment Service exhausts threads, connections, and resources in Order Service.</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-4">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Solution</div>
+              <p>Temporarily stop calling the failing service once a failure threshold is crossed, returning fast failures or fallbacks until recovery.</p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Without Circuit Breaker</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    O1[Order Service] -->|Request| P[Payment Service - Down]
+    P -->|Timeout| O2[Order Service]
+    O2 -.->|Next request| P
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Three Circuit Breaker States</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+stateDiagram-v2
+    [*] --> Closed
+    Closed --> Open: Failure threshold reached
+    Open --> HalfOpen: Wait duration elapsed
+    HalfOpen --> Closed: Test requests succeed
+    HalfOpen --> Open: Test requests fail
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50"><strong>Closed:</strong> Requests are allowed normally.</div>
+            <div class="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50"><strong>Open:</strong> Requests are blocked immediately (fast fail / fallback).</div>
+            <div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50"><strong>Half-Open:</strong> Limited test requests check recovery.</div>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold text-slate-500 mb-1.5">Spring Boot (Resilience4j) Example:</div>
+            <pre class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs overflow-x-auto"><code>@CircuitBreaker(
+    name = "paymentService",
+    fallbackMethod = "paymentFallback"
+)
+public String processPayment() {
+    return paymentClient.processPayment();
+}
+
+public String paymentFallback(Exception ex) {
+    return "Payment service temporarily unavailable";
+}</code></pre>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-sm">
+            <strong class="text-indigo-800 dark:text-indigo-300">Interview Question:</strong> <em>Circuit Breaker vs Retry?</em> Retry tries a failed operation again; Circuit Breaker stops calling a consistently failing service.
+          </div>
+        </article>
+
+        <!-- 7.2 Retry -->
+        <article id="p-retry" data-pattern="retry" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">7.2 Retry Pattern</h3>
+            <button onclick="toggleMastered('retry')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Problem:</strong> Temporary network glitches cause requests to fail. <strong>Solution:</strong> Retry the operation after a backoff delay (Fixed Delay, Exponential Backoff e.g. 1s → 2s → 4s, or Jitter).</p>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Retry with Backoff Flow</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TD
+    A[Request] --> B[Service Call]
+    B --> C{Success?}
+    C -->|Yes| D[Return Response]
+    C -->|No| E[Wait / Backoff]
+    E --> F{Retry Limit Reached?}
+    F -->|No| B
+    F -->|Yes| G[Return Failure]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <div class="bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 p-3.5 rounded-r-lg text-sm">
+            <strong>Important:</strong> Never blindly retry non-idempotent operations, and always set retry limits to prevent retry storms.
+          </div>
+        </article>
+
+        <!-- 7.3 Timeout -->
+        <article id="p-timeout" data-pattern="timeout" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">7.3 Timeout Pattern</h3>
+            <button onclick="toggleMastered('timeout')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Problem:</strong> Waiting indefinitely for a slow downstream service blocks threads and exhausts resources. <strong>Solution:</strong> Configure strict <code>connectTimeout</code> (e.g., 2s) and <code>responseTimeout</code> (e.g., 3s).</p>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Timeout Flow</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart LR
+    O[Order Service] -->|Request| P[Payment Service]
+    P -.->|No response within 3 seconds| T[Timeout Exception]
+            </script>
+            <div class="diagram-render p-4 min-h-[100px] flex items-center justify-center"></div>
+          </div>
+        </article>
+
+        <!-- 7.4 Bulkhead -->
+        <article id="p-bulkhead" data-pattern="bulkhead" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">7.4 Bulkhead Pattern</h3>
+            <button onclick="toggleMastered('bulkhead')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Problem:</strong> One slow downstream service consumes all application threads, starving unrelated features. <strong>Solution:</strong> Isolate thread/connection pools per dependency (like ship compartments). Tech: Resilience4j Bulkhead.</p>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Bulkhead Isolation Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    O[Order Service]
+    O --> PP[Payment Thread Pool]
+    O --> IP[Inventory Thread Pool]
+    O --> NP[Notification Thread Pool]
+    PP --> P[Payment Service]
+    IP --> I[Inventory Service]
+    NP --> N[Notification Service]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+        </article>
+
+        <!-- 7.5 Fallback -->
+        <article id="p-fallback" data-pattern="fallback" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">7.5 Fallback Pattern</h3>
+            <button onclick="toggleMastered('fallback')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Solution:</strong> When a dependency is unavailable, return cached data, default recommendations, a graceful error, or queue non-critical tasks. <strong>Warning:</strong> Never hide critical business failures (e.g., never return fake success for a failed payment).</p>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Fallback Flow</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TD
+    P[Product Service] --> R[Recommendation Service]
+    R --> C{Available?}
+    C -->|Yes| D[Return Recommendations]
+    C -->|No| F[Fallback]
+    F --> POP[Return Popular Products]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 8: INTEGRATION PATTERNS -->
+      <section id="sec-8" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">8.</span> Integration Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Combining data and coordinating workflows across multiple microservices.</p>
+        </div>
+
+        <!-- 8.1 Aggregator -->
+        <article id="p-aggregator" data-pattern="aggregator" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">8.1 Aggregator Pattern</h3>
+            <button onclick="toggleMastered('aggregator')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Instead of the client making multiple calls and stitching responses together, a dedicated <strong>Aggregator</strong> calls Order, User, and Payment services and returns a single combined payload. Note: API Gateway handles entry/cross-cutting concerns; Aggregator handles business-level composition.</p>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Without Aggregation</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Client] -.-> O[Order Service]
+    C -.-> U[User Service]
+    C -.-> P[Payment Service]
+    C -.-> PR[Product Service]
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>With Aggregator</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Client] --> A[Aggregator]
+    A --> O[Order Service]
+    A --> U[User Service]
+    A --> P[Payment Service]
+    O -.-> A
+    U -.-> A
+    P -.-> A
+    A --> R[Combined Response]
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs overflow-x-auto"><code>{
+  "orderId": 101,
+  "customerName": "John",
+  "paymentStatus": "SUCCESS",
+  "totalAmount": 2500
+}</code></pre>
+        </article>
+
+        <!-- 8.2 API Composition -->
+        <article id="p-api-composition" data-pattern="api-composition" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">8.2 API Composition Pattern</h3>
+            <button onclick="toggleMastered('api-composition')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">The broader approach of composing a query result from multiple services. <strong>Difference:</strong> Aggregator is the component/service; API Composition is the pattern/approach of answering queries across service boundaries.</p>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>API Composition</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TD
+    C[Client] --> A[API Composer]
+    A --> U[Customer Service]
+    A --> O[Order Service]
+    A --> P[Payment Service]
+    U -.-> A
+    O -.-> A
+    P -.-> A
+    A --> R[Combined Query Result]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+        </article>
+
+        <!-- 8.3 Event-Driven Architecture -->
+        <article id="p-eda" data-pattern="eda" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">8.3 Event-Driven Architecture Pattern</h3>
+            <button onclick="toggleMastered('eda')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Problem:</strong> Synchronous calls for every operation tightly couple services. <strong>Solution:</strong> Communicate asynchronously via events on an Event Bus (Kafka, RabbitMQ, AWS SNS/SQS).</p>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Event-Driven Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    O[Order Service] -->|OrderCreated| K[(Kafka / Event Bus)]
+    K -.-> P[Payment Service]
+    K -.-> I[Inventory Service]
+    K -.-> N[Notification Service]
+    P -.->|Payment Events| K
+    I -.->|Inventory Events| K
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-sm">
+            <strong class="text-indigo-800 dark:text-indigo-300">Trade-offs:</strong> Gains loose coupling and scalability, but introduces eventual consistency, duplicate delivery handling, ordering considerations, and more complex debugging.
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 9: SCALABILITY PATTERNS -->
+      <section id="sec-9" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">9.</span> Scalability Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Handle increasing traffic and large data volumes efficiently.</p>
+        </div>
+
+        <!-- 9.1 Caching -->
+        <article id="p-caching" data-pattern="caching" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">9.1 Caching Pattern</h3>
+            <button onclick="toggleMastered('caching')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Cache-Aside Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TD
+    C[Client] --> S[Product Service]
+    S --> CH{Check Redis Cache}
+    CH -->|HIT| R[Return Cached Data]
+    CH -->|MISS| DB[(Database)]
+    DB --> SAVE[Store in Cache]
+    SAVE --> R
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-2.5">Strategy</th><th class="px-4 py-2.5">Explanation</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2 font-medium">Cache-Aside</td><td class="px-4 py-2">Application checks cache; on miss, fetches DB and updates cache</td></tr>
+                <tr><td class="px-4 py-2 font-medium">Read-Through</td><td class="px-4 py-2">Cache automatically loads data from DB on a miss</td></tr>
+                <tr><td class="px-4 py-2 font-medium">Write-Through</td><td class="px-4 py-2">Data is written to cache and database together</td></tr>
+                <tr><td class="px-4 py-2 font-medium">Write-Behind</td><td class="px-4 py-2">Data is written to cache first and persisted to DB asynchronously</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-sm">
+            <strong class="text-indigo-800 dark:text-indigo-300">Interview Point:</strong> Tech: Redis, Hazelcast, Caffeine, Memcached. Key challenges: cache invalidation, TTL, stale data, and cache stampede.
+          </div>
+        </article>
+
+        <!-- 9.2 Load Balancing -->
+        <article id="p-load-balancing" data-pattern="load-balancing" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">9.2 Load Balancing Pattern</h3>
+            <button onclick="toggleMastered('load-balancing')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Load Balancing Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Client] --> LB[Load Balancer]
+    LB --> I1[Instance 1]
+    LB --> I2[Instance 2]
+    LB --> I3[Instance 3]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800"><strong>Round Robin:</strong> Sequential distribution</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800"><strong>Weighted RR:</strong> Based on assigned weights</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800"><strong>Least Connections:</strong> Fewest active connections</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800"><strong>IP Hash:</strong> Based on client IP</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800"><strong>Random:</strong> Random instance selection</div>
+          </div>
+          <p class="text-xs text-slate-500"><strong>Technologies:</strong> NGINX, HAProxy, Kubernetes Services, cloud load balancers.</p>
+        </article>
+
+        <!-- 9.3 Rate Limiting -->
+        <article id="p-rate-limiting" data-pattern="rate-limiting" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">9.3 Rate Limiting Pattern</h3>
+            <button onclick="toggleMastered('rate-limiting')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Solution:</strong> Restrict requests per client within a time window (e.g., 100 req/min/user). Returns HTTP <code>429 Too Many Requests</code> when exceeded.</p>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="font-semibold text-slate-500 py-1">Algorithms:</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Fixed Window Counter</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Sliding Window Log</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Sliding Window Counter</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Token Bucket</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Leaky Bucket</span>
+          </div>
+          <p class="text-xs text-slate-500"><strong>Technologies:</strong> Redis, Spring Cloud Gateway, API Gateway.</p>
+        </article>
+      </section>
+
+      <!-- SECTION 10: DEPLOYMENT PATTERNS -->
+      <section id="sec-10" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">10.</span> Deployment Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Migrate legacy applications safely and manage zero-downtime service releases.</p>
+        </div>
+
+        <!-- 10.1 Strangler Fig -->
+        <article id="p-strangler-fig" data-pattern="strangler-fig" data-must-know="true" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-xl font-bold">10.1 Strangler Fig Pattern</h3>
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Must Know</span>
+            </div>
+            <button onclick="toggleMastered('strangler-fig')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Problem:</strong> Big-bang rewrites of legacy monoliths are risky and expensive. <strong>Solution:</strong> Incrementally replace monolithic features with new microservices routed via an API Gateway until the monolith is retired.</p>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-3 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>1. Initial</span>
+                <button onclick="expandDiagram(this)" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 text-[11px]">Expand</button>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TD
+    C[Client] --> M[Monolithic Application]
+              </script>
+              <div class="diagram-render p-3 min-h-[120px] flex items-center justify-center"></div>
+            </div>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-3 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>2. During Migration</span>
+                <button onclick="expandDiagram(this)" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 text-[11px]">Expand</button>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TD
+    C[Client] --> G[API Gateway]
+    G --> M[Legacy Monolith]
+    G --> O[New Order Service]
+    G --> P[New Payment Service]
+              </script>
+              <div class="diagram-render p-3 min-h-[120px] flex items-center justify-center"></div>
+            </div>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-3 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>3. Final State</span>
+                <button onclick="expandDiagram(this)" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 text-[11px]">Expand</button>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TD
+    C[Client] --> G[API Gateway]
+    G --> U[User Service]
+    G --> O[Order Service]
+    G --> P[Payment Service]
+    G --> I[Inventory Service]
+              </script>
+              <div class="diagram-render p-3 min-h-[120px] flex items-center justify-center"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 10.2 Sidecar -->
+        <article id="p-sidecar" data-pattern="sidecar" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">10.2 Sidecar Pattern</h3>
+            <button onclick="toggleMastered('sidecar')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Deploy a helper container alongside the main app container in the same Kubernetes Pod (communicating via <code>localhost</code>) to handle logging, proxying, monitoring, and security. Tech: Envoy, Istio, Linkerd.</p>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Sidecar Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    subgraph POD["Kubernetes Pod"]
+        APP[Main Application Container]
+        SIDE[Sidecar Container]
+        APP <-->|Local Communication| SIDE
+    end
+    SIDE -.->|Proxy / Telemetry| INFRA[Infrastructure]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+        </article>
+
+        <!-- 10.3 & 10.4 Blue-Green & Canary -->
+        <div class="grid lg:grid-cols-2 gap-6">
+          <article id="p-blue-green" data-pattern="blue-green" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 class="text-lg font-bold">10.3 Blue-Green Deployment</h3>
+              <button onclick="toggleMastered('blue-green')" class="master-btn text-xs font-medium px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 transition">☐ Master</button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Maintain two environments (Blue v1 & Green v2). Test Green, switch traffic over, and instantly roll back to Blue if issues occur.</p>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-3 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Blue-Green Switch</span>
+                <button onclick="expandDiagram(this)" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 text-[11px]">Expand</button>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Incoming Traffic] --> LB[Load Balancer]
+    LB --> B[Blue - Version 1]
+    LB -.-> G[Green - Version 2]
+              </script>
+              <div class="diagram-render p-3 min-h-[120px] flex items-center justify-center"></div>
+            </div>
+          </article>
+
+          <article id="p-canary" data-pattern="canary" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 class="text-lg font-bold">10.4 Canary Deployment</h3>
+              <button onclick="toggleMastered('canary')" class="master-btn text-xs font-medium px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 transition">☐ Master</button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Route a small traffic percentage to v2 first (<code>5% → 20% → 50% → 100%</code>) for early production validation, rolling back immediately if error rates spike.</p>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-3 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Canary Rollout</span>
+                <button onclick="expandDiagram(this)" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 text-[11px]">Expand</button>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Incoming Traffic] --> LB[Load Balancer]
+    LB -->|95%| V1[Stable Version 1]
+    LB -.->|5%| V2[Canary Version 2]
+              </script>
+              <div class="diagram-render p-3 min-h-[120px] flex items-center justify-center"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 11: OBSERVABILITY PATTERNS -->
+      <section id="sec-11" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">11.</span> Observability Patterns</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Track, debug, and monitor a single request traveling across five or more services.</p>
+        </div>
+
+        <!-- 11.1 Centralized Logging -->
+        <article id="p-logging" data-pattern="logging" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">11.1 Centralized Logging Pattern</h3>
+            <button onclick="toggleMastered('logging')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Aggregate logs from all service instances into a single searchable platform (ELK Stack, EFK Stack, Grafana Loki).</p>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>Centralized Logging Architecture</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    O[Order Service] -.-> L[Centralized Logging]
+    P[Payment Service] -.-> L
+    I[Inventory Service] -.-> L
+    L --> DB[(Log Storage)]
+    DB --> D[Search Dashboard]
+            </script>
+            <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+          </div>
+        </article>
+
+        <!-- 11.2 Distributed Tracing -->
+        <article id="p-tracing" data-pattern="tracing" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">11.2 Distributed Tracing Pattern</h3>
+            <button onclick="toggleMastered('tracing')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Assign a unique <strong>Trace ID</strong> to the entire request and <strong>Span IDs</strong> to each service hop to pinpoint latency bottlenecks (e.g., Payment Service taking 500ms of a 700ms trace). Tech: OpenTelemetry, Jaeger, Zipkin, Grafana Tempo.</p>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Tracing Architecture</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TD
+    C[Client Request] --> O[Order Service]
+    O --> P[Payment Service]
+    P --> I[Inventory Service]
+    O -.-> T[Tracing Platform]
+    P -.-> T
+    I -.-> T
+    T --> D[Trace Visualization]
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>Trace ID & Spans Example (700 ms total)</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Client Request<br/>Trace ID: T123] --> O[Order Service<br/>Span 1 - 100 ms]
+    O --> P[Payment Service<br/>Span 2 - 500 ms]
+    P --> I[Inventory Service<br/>Span 3 - 100 ms]
+    C -.-> T[Distributed Trace]
+    O -.-> T
+    P -.-> T
+    I -.-> T
+              </script>
+              <div class="diagram-render p-4 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-2">Logging</th><th class="px-4 py-2">Monitoring</th><th class="px-4 py-2">Tracing</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2">What happened? (Events & errors)</td><td class="px-4 py-2">How is it performing? (Metrics & alerts)</td><td class="px-4 py-2">Where did it travel? (Request path)</td></tr>
+                <tr><td class="px-4 py-2 font-mono text-xs">ELK, Loki</td><td class="px-4 py-2 font-mono text-xs">Prometheus, Grafana</td><td class="px-4 py-2 font-mono text-xs">Jaeger, Tempo</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 11.3 Health Check -->
+        <article id="p-health-check" data-pattern="health-check" class="pattern-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h3 class="text-xl font-bold">11.3 Health Check Pattern</h3>
+            <button onclick="toggleMastered('health-check')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Mark Mastered</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Expose health endpoints (e.g., Spring Boot Actuator <code>GET /actuator/health</code> returning <code>{"status": "UP"}</code>) paired with Kubernetes Probes:</p>
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div class="p-3.5 rounded-lg bg-slate-100 dark:bg-slate-800"><strong>Liveness Probe:</strong> Is the application process alive? (Restart if failing)</div>
+            <div class="p-3.5 rounded-lg bg-slate-100 dark:bg-slate-800"><strong>Readiness Probe:</strong> Is it ready to receive traffic? (Remove from load balancer if failing)</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 12: QUICK REVISION TABLE -->
+      <section id="sec-12" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">12.</span> Complete Patterns — Quick Revision</h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 uppercase text-xs">
+                <tr><th class="px-4 py-3">Pattern</th><th class="px-4 py-3">Problem It Solves</th><th class="px-4 py-3">Key Concept</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2 font-semibold">Decompose by Business Capability</td><td class="px-4 py-2">Large monolithic application</td><td class="px-4 py-2">Split by business functionality</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Database per Service</td><td class="px-4 py-2">Shared database coupling</td><td class="px-4 py-2">Independent database ownership</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">API Gateway</td><td class="px-4 py-2">Multiple client entry points</td><td class="px-4 py-2">Single entry point</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">BFF</td><td class="px-4 py-2">Different frontend requirements</td><td class="px-4 py-2">Backend per frontend</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Service Discovery</td><td class="px-4 py-2">Dynamic service locations</td><td class="px-4 py-2">Service Registry</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">CQRS</td><td class="px-4 py-2">Read/write performance differences</td><td class="px-4 py-2">Separate command & query models</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Event Sourcing</td><td class="px-4 py-2">Losing historical state changes</td><td class="px-4 py-2">Store immutable events</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Saga</td><td class="px-4 py-2">Distributed transactions</td><td class="px-4 py-2">Local transactions + compensation</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Transactional Outbox</td><td class="px-4 py-2">Database and Kafka dual-write</td><td class="px-4 py-2">Store event in same DB transaction</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Idempotency</td><td class="px-4 py-2">Duplicate operations</td><td class="px-4 py-2">Same request = one business effect</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Circuit Breaker</td><td class="px-4 py-2">Repeated calls to failing service</td><td class="px-4 py-2">Closed, Open, Half-Open</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Retry</td><td class="px-4 py-2">Temporary failures</td><td class="px-4 py-2">Retry with backoff</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Timeout</td><td class="px-4 py-2">Indefinite waiting</td><td class="px-4 py-2">Maximum waiting duration</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Bulkhead</td><td class="px-4 py-2">Failure spreading across resources</td><td class="px-4 py-2">Resource isolation</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Fallback</td><td class="px-4 py-2">Dependency unavailable</td><td class="px-4 py-2">Alternative response</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Aggregator</td><td class="px-4 py-2">Multiple service responses</td><td class="px-4 py-2">Combine data</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Event-Driven Architecture</td><td class="px-4 py-2">Tight synchronous coupling</td><td class="px-4 py-2">Asynchronous events</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Caching</td><td class="px-4 py-2">Repeated database access</td><td class="px-4 py-2">Store frequently accessed data</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Load Balancing</td><td class="px-4 py-2">Uneven traffic</td><td class="px-4 py-2">Distribute requests</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Rate Limiting</td><td class="px-4 py-2">Excessive requests</td><td class="px-4 py-2">Control request rate (429)</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Strangler Fig</td><td class="px-4 py-2">Legacy monolith migration</td><td class="px-4 py-2">Gradual replacement</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Sidecar</td><td class="px-4 py-2">Repeated infra functionality</td><td class="px-4 py-2">Helper container in Pod</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Blue-Green</td><td class="px-4 py-2">Risky deployments</td><td class="px-4 py-2">Switch between two environments</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Canary</td><td class="px-4 py-2">Risky new releases</td><td class="px-4 py-2">Gradual traffic rollout</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Centralized Logging</td><td class="px-4 py-2">Distributed logs</td><td class="px-4 py-2">One logging platform</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Distributed Tracing</td><td class="px-4 py-2">Difficult request debugging</td><td class="px-4 py-2">Trace ID and spans</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Health Check</td><td class="px-4 py-2">Unhealthy service instances</td><td class="px-4 py-2">Liveness and readiness</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 13: REAL PROJECT COMBINATION -->
+      <section id="sec-13" class="space-y-5">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">13.</span> Real Project E-Commerce Architecture</h2>
+        <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+          <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+            <span>Overall Spring Boot E-Commerce Microservices Architecture</span>
+            <div class="flex gap-1.5">
+              <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+              <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+            </div>
+          </div>
+          <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Client] --> G[API Gateway]
+    G --> O[Order Service]
+    G --> P[Product Service]
+    G --> PAY[Payment Service]
+    G --> I[Inventory Service]
+    G --> N[Notification Service]
+    O --> ODB[(Order DB)]
+    P --> PDB[(Product DB)]
+    PAY --> PAYDB[(Payment DB)]
+    I --> IDB[(Inventory DB)]
+    O -.->|Order Events| K[(Kafka)]
+    PAY -.->|Payment Events| K
+    I -.->|Inventory Events| K
+    K -.-> N
+    O -.-> R[(Redis Cache)]
+    P -.-> R
+    O -.-> T[Tracing / Monitoring]
+    PAY -.-> T
+    I -.-> T
+          </script>
+          <div class="diagram-render p-5 min-h-[220px] flex items-center justify-center"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 14: PRIORITY ROADMAP -->
+      <section id="sec-14" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">14.</span> Interview Preparation Priorities</h2>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border-t-4 border-t-amber-500 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="font-bold text-amber-600 dark:text-amber-400 mb-3">Priority 1 — Must Know</h3>
+            <ol class="list-decimal list-inside text-sm space-y-1 text-slate-600 dark:text-slate-300">
+              <li>API Gateway</li>
+              <li>Service Discovery</li>
+              <li>Database per Service</li>
+              <li>Saga Pattern</li>
+              <li>CQRS</li>
+              <li>Event Sourcing</li>
+              <li>Circuit Breaker</li>
+              <li>Retry and Timeout</li>
+              <li>Transactional Outbox</li>
+              <li>Event-Driven Architecture</li>
+            </ol>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border-t-4 border-t-indigo-500 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="font-bold text-indigo-600 dark:text-indigo-400 mb-3">Priority 2 — Important</h3>
+            <ol start="11" class="list-decimal list-inside text-sm space-y-1 text-slate-600 dark:text-slate-300">
+              <li>Bulkhead</li>
+              <li>Idempotency</li>
+              <li>Aggregator / API Composition</li>
+              <li>Caching</li>
+              <li>Load Balancing</li>
+              <li>Rate Limiting</li>
+              <li>Choreography vs Orchestration</li>
+            </ol>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border-t-4 border-t-slate-400 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-700 dark:text-slate-300 mb-3">Priority 3 — Additional</h3>
+            <ol start="18" class="list-decimal list-inside text-sm space-y-1 text-slate-600 dark:text-slate-300">
+              <li>BFF</li>
+              <li>Strangler Fig</li>
+              <li>Sidecar</li>
+              <li>Blue-Green Deployment</li>
+              <li>Canary Deployment</li>
+              <li>Centralized Logging</li>
+              <li>Distributed Tracing</li>
+              <li>Health Checks</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 15: INTERACTIVE SCENARIO QUIZ -->
+      <section id="sec-15" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">15.</span> Scenario-Based Interview Questions</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Toggle Quiz Mode to blur answers and click individual rows to test yourself.</p>
+          </div>
+          <button onclick="toggleQuizMode()" id="quizToggleBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+            🧠 Enable Quiz Mode
+          </button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-5 py-3">Interview Scenario Question</th><th class="px-5 py-3">Pattern to Identify</th></tr>
+              </thead>
+              <tbody id="quizBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">Payment service is down. How do you prevent repeated requests?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Circuit Breaker</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you avoid duplicate payment processing?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Idempotency</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">Order saved in DB, but Kafka publishing failed. What do you do?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Transactional Outbox</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you handle transactions across multiple services?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Saga</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you roll back a successful payment if inventory reservation fails?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Saga + Compensation</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you split a monolithic application?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Strangler Fig</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you handle different frontend API requirements?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">BFF</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you avoid hardcoding service IP addresses?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Service Discovery</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you improve read performance?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">CQRS + Caching</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you maintain historical changes to an account?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Event Sourcing</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you stop one slow service from affecting others?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Bulkhead</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you gradually release a new application version?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Canary Deployment</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you combine data from multiple microservices?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Aggregator / API Composition</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you debug a request passing through multiple services?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Distributed Tracing</td></tr>
+                <tr onclick="revealRow(this)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-5 py-3">How do you protect an API from excessive requests?</td><td class="px-5 py-3 font-semibold text-indigo-600 dark:text-indigo-400 quiz-answer">Rate Limiting</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 16: HANDS-ON SPRING BOOT SEQUENCE -->
+      <section id="sec-16" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">16.</span> Hands-on Spring Boot Learning Sequence</h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+          <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">Build one small e-commerce application and check off each module as you implement it:</p>
+          <div id="moduleChecklist" class="grid sm:grid-cols-2 gap-2.5 text-sm">
+            <!-- Populated by JS for persistence -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 17: FINAL STRATEGY -->
+      <section id="sec-17" class="space-y-5 pb-12">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">17.</span> Final Interview Preparation Strategy</h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300">Don't memorize all 25 patterns independently. Master how the top 10 work together in this end-to-end order workflow:</p>
+          <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+            <div class="diagram-header flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <span>End-to-End Core Interview Workflow</span>
+              <div class="flex gap-1.5">
+                <button onclick="copyMermaid(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Copy</button>
+                <button onclick="expandDiagram(this)" class="px-2 py-1 rounded bg-white dark:bg-slate-700">Expand</button>
+              </div>
+            </div>
+            <script type="text/plain" class="mermaid-source">
+flowchart TB
+    C[Customer Places Order] --> G[API Gateway]
+    G --> O[Order Service]
+    O -->|Save order| ODB[(Order DB)]
+    O -.->|Publish OrderCreated| K[Kafka]
+    K -.-> P[Payment Service]
+    K -.-> I[Inventory Service]
+    P --> PDB[(Payment DB)]
+    I --> IDB[(Inventory DB)]
+    P -.-> W[Order Workflow]
+    I -.-> W
+    W -.-> N[Notification]
+            </script>
+            <div class="diagram-render p-4 min-h-[180px] flex items-center justify-center"></div>
+          </div>
+
+          <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-xl p-4 text-sm text-emerald-900 dark:text-emerald-200">
+            <strong>💡 Interview Tip:</strong> For every pattern, prepare <strong>1 real-world problem</strong>, <strong>1 architecture diagram</strong>, <strong>1 working example</strong>, <strong>1 advantage</strong>, <strong>1 disadvantage</strong>, and <strong>1 Spring Boot implementation approach</strong>.
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Diagram Expand Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Copied to clipboard!
+  </div>
+
+  <script>
+    // --- State Management ---
+    let mastered = JSON.parse(localStorage.getItem('ms_mastered_v1') || '[]');
+    let completedModules = JSON.parse(localStorage.getItem('ms_modules_v1') || '[]');
+    let currentFilter = 'all';
+    let quizMode = false;
+
+    const springModules = [
+      "1. Order, Payment, Inventory microservices",
+      "2. Spring Cloud Gateway",
+      "3. Eureka Service Discovery",
+      "4. Database per Service using PostgreSQL",
+      "5. OpenFeign / REST communication",
+      "6. Kafka event communication",
+      "7. Saga orchestration",
+      "8. Transactional Outbox using Debezium",
+      "9. Resilience4j Circuit Breaker, Retry, Bulkhead",
+      "10. Redis caching",
+      "11. Distributed tracing using OpenTelemetry",
+      "12. Docker and Kubernetes deployment"
+    ];
+
+    // --- Theme Handling ---
+    function initTheme() {
+      const saved = localStorage.getItem('ms_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ms_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    // --- Mermaid Rendering ---
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#6366f1',
+          lineColor: '#94a3b8',
+          secondaryColor: '#0f172a',
+          tertiaryColor: '#1e293b'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#4f46e5',
+          lineColor: '#475569',
+          secondaryColor: '#f1f5f9',
+          tertiaryColor: '#e2e8f0'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        const code = srcEl.textContent.trim();
+        try {
+          const { svg } = await mermaid.render(`mmd-${seed}-${idx++}`, code);
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    // --- Diagram Actions ---
+    function copyMermaid(btn) {
+      const card = btn.closest('.diagram-card');
+      const code = card.querySelector('.mermaid-source').textContent.trim();
+      navigator.clipboard.writeText(code).then(() => showToast('Mermaid source copied!'));
+    }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      const title = card.querySelector('.diagram-header span').textContent;
+      const svg = card.querySelector('.diagram-render').innerHTML;
+      document.getElementById('modalTitle').textContent = title;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = svg;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) {
+        svgEl.style.width = '100%';
+        svgEl.style.maxWidth = '900px';
+        svgEl.style.height = 'auto';
+      }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    // --- Mastery Tracking ---
+    function toggleMastered(id) {
+      if (mastered.includes(id)) {
+        mastered = mastered.filter(x => x !== id);
+      } else {
+        mastered.push(id);
+      }
+      localStorage.setItem('ms_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+      applyFilters();
+    }
+
+    function updateMasteredUI() {
+      const allCards = document.querySelectorAll('.pattern-card[data-pattern]');
+      allCards.forEach(card => {
+        const id = card.dataset.pattern;
+        const btn = card.querySelector('.master-btn');
+        if (!btn) return;
+        const isDone = mastered.includes(id);
+        if (isDone) {
+          btn.textContent = '✓ Mastered';
+          btn.className = 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition';
+        } else {
+          btn.textContent = '☐ Mark Mastered';
+          btn.className = 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        }
+      });
+      const total = allCards.length;
+      const done = mastered.length;
+      document.getElementById('progressText').textContent = `${done} / ${total}`;
+      document.getElementById('progressBar').style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    // --- Search & Filtering ---
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${filter}`);
+      active.classList.add('bg-indigo-600', 'text-white');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      document.querySelectorAll('.pattern-card[data-pattern]').forEach(card => {
+        const id = card.dataset.pattern;
+        const isMustKnow = card.dataset.mustKnow === 'true';
+        const isMastered = mastered.includes(id);
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+
+        let filterMatch = true;
+        if (currentFilter === 'must-know') filterMatch = isMustKnow;
+        if (currentFilter === 'unmastered') filterMatch = !isMastered;
+
+        card.style.display = (textMatch && filterMatch) ? '' : 'none';
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    // --- Quiz Mode ---
+    function toggleQuizMode() {
+      quizMode = !quizMode;
+      const btn = document.getElementById('quizToggleBtn');
+      const answers = document.querySelectorAll('.quiz-answer');
+      if (quizMode) {
+        btn.textContent = '👁 Reveal All Answers';
+        btn.classList.replace('bg-indigo-600', 'bg-amber-600');
+        answers.forEach(a => a.classList.add('quiz-hidden'));
+      } else {
+        btn.textContent = '🧠 Enable Quiz Mode';
+        btn.classList.replace('bg-amber-600', 'bg-indigo-600');
+        answers.forEach(a => a.classList.remove('quiz-hidden'));
+      }
+    }
+
+    function revealRow(tr) {
+      const ans = tr.querySelector('.quiz-answer');
+      if (ans) ans.classList.toggle('quiz-hidden');
+    }
+
+    // --- Hands-on Spring Boot Modules ---
+    function renderModules() {
+      const container = document.getElementById('moduleChecklist');
+      container.innerHTML = springModules.map((label, i) => {
+        const checked = completedModules.includes(i);
+        return `
+          <label class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${checked ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 line-through text-slate-500' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 hover:border-indigo-400'}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleModule(${i})" class="w-4 h-4 accent-indigo-600 rounded" />
+            <span>${label}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleModule(i) {
+      if (completedModules.includes(i)) {
+        completedModules = completedModules.filter(x => x !== i);
+      } else {
+        completedModules.push(i);
+      }
+      localStorage.setItem('ms_modules_v1', JSON.stringify(completedModules));
+      renderModules();
+    }
+
+    // --- Mobile Sidebar ---
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      sb.classList.toggle('-translate-x-full');
+      bd.classList.toggle('hidden');
+    }
+
+    // Close mobile sidebar on nav click
+    document.querySelectorAll('#tocNav a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileSidebar();
+      });
+    });
+
+    // Keyboard Escape closes modal
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Initialize
+    updateMasteredUI();
+    renderModules();
+    initTheme();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3407 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angular 18 Interview Preparation (5 YOE) — Q1 to Q150</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    /* Mermaid SVG sizing */
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* Scroll offsets for sticky header */
+    .q-card, section { scroll-margin-top: 5rem; }
+
+    /* VS Code Dark+ Theme for TypeScript & Angular Templates */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_ { color: #dcdcaa; }
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+    .vscode-editor .hljs-tag,
+    .vscode-editor .hljs-name { color: #569cd6; }
+    .vscode-editor .hljs-operator,
+    .vscode-editor .hljs-punctuation { color: #d4d4d4; }
+
+    /* Inline code styling */
+    .prose-inline code {
+      background: rgba(99, 102, 241, 0.12);
+      color: #4f46e5;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-weight: 500;
+    }
+    .dark .prose-inline code {
+      background: rgba(129, 140, 248, 0.18);
+      color: #a5b4fc;
+    }
+
+    /* Refined card & sidebar polish */
+    .q-card {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .q-card:hover {
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+    details.toc-group > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    details.toc-group > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.toc-group[open] .toc-chevron {
+      transform: rotate(90deg);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand Header -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-600 to-fuchsia-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
+            A18
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Angular 18 Prep</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">5 YOE Target • Q1 – Q150</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Questions Mastered</span>
+          <span id="progressText" class="font-semibold text-rose-600 dark:text-rose-400">0 / 150</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-rose-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search Box -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search Q1–Q150, NgRx, CVA, JWT..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-rose-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Quick Filters -->
+      <div class="mt-2.5 flex gap-1.5">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn flex-1 text-[11px] font-medium py-1 px-2 rounded-md bg-rose-600 text-white transition">All (150)</button>
+        <button onclick="setFilter('unmastered')" id="filter-unmastered" class="filter-btn flex-1 text-[11px] font-medium py-1 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">To Study</button>
+        <button onclick="setFilter('a18')" id="filter-a18" class="filter-btn flex-1 text-[11px] font-medium py-1 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Angular 18</button>
+      </div>
+
+      <!-- Batch Range Filter -->
+      <div class="mt-2 grid grid-cols-4 gap-1">
+        <button onclick="setBatch('all')" id="batch-all" class="batch-btn text-[10px] font-semibold py-1 rounded bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 transition">All</button>
+        <button onclick="setBatch('1')" id="batch-1" class="batch-btn text-[10px] font-semibold py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">1–50</button>
+        <button onclick="setBatch('2')" id="batch-2" class="batch-btn text-[10px] font-semibold py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">51–100</button>
+        <button onclick="setBatch('3')" id="batch-3" class="batch-btn text-[10px] font-semibold py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">101–150</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tree -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-0.5 text-xs"></nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 font-semibold">5 YOE Target</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 font-semibold">Angular 18</span>
+          <span id="visibleCountBadge" class="text-slate-500 dark:text-slate-400 font-medium">Showing 150 / 150 questions</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleAllAnswers()" id="collapseBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          👁 Flashcard Mode
+        </button>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-700 via-fuchsia-900 to-slate-950 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-4">
+            <span>🅰️ Angular 18</span>
+            <span>•</span>
+            <span>5 Years Experience Level</span>
+            <span>•</span>
+            <span>Complete: Q1 – Q150</span>
+            <span>•</span>
+            <span>VS Code Dark+ Snippets</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Angular 18 Interview Preparation</h1>
+          <p class="mt-2 text-rose-100 text-sm sm:text-base max-w-2xl">
+            End-to-end enterprise Angular preparation from fundamentals to Signals, RxJS, NgRx, Smart/Dumb Architecture, ControlValueAccessor, JWT &amp; CSRF Security, Virtual Scrolling, Testing, and Real-World Scenarios.
+          </p>
+          <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">150</div>
+              <div class="text-[11px] text-rose-100/80">Interview Questions</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">28</div>
+              <div class="text-[11px] text-rose-100/80">Structured Modules</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">7</div>
+              <div class="text-[11px] text-rose-100/80">Live Mermaid Diagrams</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">5 YOE</div>
+              <div class="text-[11px] text-rose-100/80">Enterprise Depth</div>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-fuchsia-400/20 blur-3xl"></div>
+      </div>
+
+      <!-- 5 YOE EXPECTATIONS -->
+      <section id="sec-expectations" class="space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-3">
+          <h2 class="text-lg font-bold flex items-center gap-2">🎯 What Interviewers Expect at 5 Years of Experience</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300">At 5 YOE, interviewers expect more than textbook definitions. For every topic, aim to explain:</p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs font-medium">
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">1. What the concept is</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">2. Why Angular provides it</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">3. How it works internally</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">4. Real project usage</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">5. Differences vs similar concepts</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">6. Performance & best practices</div>
+            <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800 sm:col-span-2">7. Practical implementation with clean Angular 18 code</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROADMAP SECTION -->
+      <section id="sec-roadmap" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-rose-500">1.</span> Complete 20-Module Roadmap</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Full Q1–Q150 coverage across all 20 roadmap domains—from Angular fundamentals to Enterprise NgRx, CVA, Security, Performance, Testing, and Production Scenarios.</p>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-3">Module</th><th class="px-4 py-3">Topics Covered</th></tr>
+              </thead>
+              <tbody id="roadmapBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALL 18 MODULES (Q1 - Q100) -->
+      <div id="modulesContainer" class="space-y-12"></div>
+
+      <!-- ANGULAR 18 STATUS TABLE -->
+      <section id="sec-a18-status" class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-rose-500">2.</span> Important Angular 18 Concepts & Feature Status</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Knowing the exact maturity status of Angular 18 APIs separates experienced Angular 18 engineers from older Angular developers.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-5 py-3">Feature</th><th class="px-5 py-3">Angular 18 Status</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-5 py-2.5 font-semibold">Standalone Components</td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Production-ready</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-semibold">Signals (<code>signal</code>, <code>computed</code>, <code>effect</code>)</td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Production-ready</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-semibold">Built-in Control Flow (<code>@if</code>, <code>@for</code>, <code>@switch</code>)</td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Stable</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-semibold">Deferrable Views (<code>@defer</code>)</td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Stable</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-semibold">Hydration</td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Production-ready</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-semibold">Signal Inputs & Signal Queries</td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Developer preview</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-semibold">Zoneless Change Detection</td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300">Experimental</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK REVISION Q51 - Q100 -->
+      <section id="sec-quick-rev-51-100" class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-rose-500">3.</span> Quick Revision — Questions 51–100 Priority Matrix</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Focus areas for 4–6 YOE intermediate-to-advanced Angular interviews.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-5 py-3">Questions</th><th class="px-5 py-3">Module</th><th class="px-5 py-3">Interview Priority</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">51–58</td><td class="px-5 py-2.5"><a href="#mod-10" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Advanced Components</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">59–63</td><td class="px-5 py-2.5"><a href="#mod-11" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Dependency Injection</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">64–72</td><td class="px-5 py-2.5"><a href="#mod-12" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">RxJS Advanced</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">73–78</td><td class="px-5 py-2.5"><a href="#mod-13" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Advanced Routing</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">79–84</td><td class="px-5 py-2.5"><a href="#mod-14" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Reactive Forms</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">85–90</td><td class="px-5 py-2.5"><a href="#mod-15" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">HTTP & API</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">91–95</td><td class="px-5 py-2.5"><a href="#mod-16" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Performance & Zone.js</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">96–98</td><td class="px-5 py-2.5"><a href="#mod-17" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Memory & Security</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">99–100</td><td class="px-5 py-2.5"><a href="#mod-18" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Testing & Compilation</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">High</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK REVISION Q101 - Q150 -->
+      <section id="sec-quick-rev-101-150" class="space-y-4 pb-12">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-rose-500">4.</span> Quick Revision — Questions 101–150 Checklist</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Enterprise architecture, NgRx, CVA, security, optimization, and real-world debugging priorities.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-5 py-3">Question Range</th><th class="px-5 py-3">Topics</th><th class="px-5 py-3">Interview Priority</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">101–107</td><td class="px-5 py-2.5"><a href="#mod-19" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Signals Advanced (input, output, model)</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">108–113</td><td class="px-5 py-2.5"><a href="#mod-20" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Advanced RxJS (Operators, Cancellation, Multicasting)</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">114–120</td><td class="px-5 py-2.5"><a href="#mod-21" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">NgRx State Management (Store, Actions, Reducers, Effects)</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">121–125</td><td class="px-5 py-2.5"><a href="#mod-22" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Component Architecture (Smart/Dumb, Scalable Structure)</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">126–130</td><td class="px-5 py-2.5"><a href="#mod-23" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Advanced Forms (CVA, Async Validators, Dynamic Forms)</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">131–134</td><td class="px-5 py-2.5"><a href="#mod-24" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Routing Architecture (Nested, Reuse Strategy, Preloading)</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">135–139</td><td class="px-5 py-2.5"><a href="#mod-25" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Security (JWT, Token Storage, CSRF, DomSanitizer)</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">140–144</td><td class="px-5 py-2.5"><a href="#mod-26" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Performance (Virtual Scroll, Tree Shaking, Bundles, Workers)</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">145–147</td><td class="px-5 py-2.5"><a href="#mod-27" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Testing (HttpTestingController, Mocks/Spies, Integration)</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">High</span></td></tr>
+                <tr><td class="px-5 py-2.5 font-mono font-semibold">148–150</td><td class="px-5 py-2.5"><a href="#mod-28" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Real-World Enterprise Scenarios</a></td><td class="px-5 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Very High</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Back to Top Floating Button -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">
+    ↑
+  </button>
+
+  <!-- Diagram Expand Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Copied!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 20-MODULE ROADMAP DATA
+    // =========================================================================
+    const ROADMAP = [
+      ["1. Angular Fundamentals", "Architecture, SPA, CLI, project structure, compilation"],
+      ["2. Components", "Lifecycle, metadata, selectors, templates, encapsulation"],
+      ["3. Data Binding", "Interpolation, property, event, two-way binding"],
+      ["4. Directives", "Structural, attribute, custom directives"],
+      ["5. Pipes", "Built-in, custom, pure, impure, async"],
+      ["6. Dependency Injection", "Providers, injectors, services, hierarchical DI"],
+      ["7. Modules & Standalone", "NgModule, standalone components, bootstrap"],
+      ["8. Change Detection", "Default, OnPush, Zone.js, ChangeDetectorRef"],
+      ["9. Angular Signals", "signal, computed, effect, reactivity"],
+      ["10. RxJS", "Observable, Subject, BehaviorSubject, operators"],
+      ["11. Routing", "Router, guards, resolvers, lazy loading"],
+      ["12. Forms", "Template-driven, reactive forms, validation"],
+      ["13. HTTP Client", "HTTP methods, interceptors, error handling"],
+      ["14. Advanced Components", "Content projection, ViewChild, ViewContainerRef"],
+      ["15. Performance", "Lazy loading, @defer, trackBy, OnPush"],
+      ["16. State Management", "Services, RxJS, NgRx, ComponentStore"],
+      ["17. Security", "XSS, sanitization, authentication, authorization"],
+      ["18. Testing", "Jasmine, Karma, TestBed, component testing"],
+      ["19. Angular 18 Features", "New control flow, Signals, hydration, zoneless"],
+      ["20. Scenario-Based Questions", "Real-world architecture, debugging, optimization"]
+    ];
+
+    // =========================================================================
+    // MODULES 1–9 (ALL 50 QUESTIONS VERIFIED)
+    // =========================================================================
+    const MODULES = [
+      {
+        id: "mod-1", title: "Module 1: Angular Fundamentals", color: "rose",
+        questions: [
+          {
+            num: 1, title: "What is Angular? Why do we use it?",
+            summary: "Angular is an open-source, TypeScript-based frontend framework developed by Google for building scalable Single Page Applications (SPAs).",
+            bullets: [
+              "Built-in features: Component architecture, Dependency Injection, Routing, Forms, HTTP Client, Data Binding, Directives & Pipes, RxJS integration, and Change Detection.",
+              "<strong>E-commerce example:</strong> Split UI into reusable components like <code>LoginComponent</code>, <code>ProductListComponent</code>, <code>ProductDetailsComponent</code>, <code>CartComponent</code>, and <code>CheckoutComponent</code>."
+            ],
+            tip: "Angular is a complete, opinionated framework, whereas React is primarily a UI library."
+          },
+          {
+            num: 2, title: "What is a Single Page Application (SPA)?",
+            summary: "A web application that loads a single HTML page initially and dynamically updates views via client-side routing without full browser reloads.",
+            bullets: [
+              "Navigation flow (e.g., <code>/products</code> → <code>/cart</code>): Angular intercepts navigation → Router matches route → activates component → renders view with no full page reload.",
+              "<strong>Advantages:</strong> Smoother UX, faster subsequent navigation, reusable components, fewer full-page requests.",
+              "<strong>Disadvantages:</strong> Larger initial JS bundle, SEO needs SSR/hydration, client-side security must be handled carefully."
+            ]
+          },
+          {
+            num: 3, title: "What are the main building blocks of Angular?",
+            table: {
+              headers: ["Building Block", "Purpose"],
+              rows: [
+                ["Components", "Manage UI and application behavior"],
+                ["Templates", "Define HTML structure"],
+                ["Directives", "Modify DOM behavior or appearance"],
+                ["Pipes", "Transform data for display"],
+                ["Services", "Share business logic and data"],
+                ["Dependency Injection", "Provide dependencies cleanly"],
+                ["Modules", "Organize related functionality in NgModule-based apps"],
+                ["Routing", "Navigate between application views"]
+              ]
+            },
+            summary: "Example: In an Employee app, <code>EmployeeComponent</code> renders UI, <code>EmployeeService</code> fetches data, <code>DatePipe</code> formats dates, and custom directives control UI behavior."
+          },
+          {
+            num: 4, title: "Explain Angular architecture.",
+            summary: "Angular follows a component-based architecture connecting Templates, Components, Services, Dependency Injection, and HttpClient.",
+            diagram: {
+              title: "Angular Application Request & Render Flow",
+              code: `flowchart LR
+    B[Browser] --> APP[Angular Application]
+    APP --> ROOT[App Component]
+    ROOT --> FEAT[Feature Components]
+    FEAT <--> TPL[Templates]
+    FEAT --> SVC[Services]
+    SVC --> HTTP[HTTP Client]
+    HTTP <--> API[(Backend REST API)]
+    TPL -.-> UI[Updated UI]`
+            },
+            bullets: [
+              "1. Browser loads the Angular app and initializes the Root component.",
+              "2. Feature components render their templates and delegate business logic/API calls to Services.",
+              "3. Services communicate with Backend REST APIs via <code>HttpClient</code>.",
+              "4. Angular updates the DOM automatically when relevant state changes."
+            ]
+          },
+          {
+            num: 5, title: "What is Angular CLI?",
+            summary: "Angular CLI is a command-line tool used to scaffold, serve, test, build, and upgrade Angular applications.",
+            table: {
+              headers: ["Command", "Purpose"],
+              rows: [
+                ["<code>ng new project-name</code>", "Create a new Angular application"],
+                ["<code>ng serve</code>", "Run local development server"],
+                ["<code>ng generate component name</code>", "Generate a component"],
+                ["<code>ng generate service name</code>", "Generate a service"],
+                ["<code>ng generate directive name</code>", "Generate a directive"],
+                ["<code>ng build</code>", "Build production/dev bundle"],
+                ["<code>ng test</code>", "Run unit tests"],
+                ["<code>ng update</code>", "Update Angular dependencies"],
+                ["<code>ng version</code>", "Display installed Angular CLI & package versions"]
+              ]
+            },
+            tip: "Angular CLI compiles TypeScript and Angular templates, optimizes bundles (esbuild/Vite in modern Angular), and prepares production artifacts."
+          },
+          {
+            num: 6, title: "Explain the Angular application startup process.", a18: true,
+            summary: "In modern standalone Angular 18 apps: Browser loads <code>index.html</code> → JS bundle loads → <code>main.ts</code> executes <code>bootstrapApplication(AppComponent)</code> → Angular creates environment injector & root component → renders root and child views.",
+            codes: [{
+              lang: "typescript", label: "main.ts (Standalone Bootstrap)",
+              code: `import { bootstrapApplication } from '@angular/platform-browser';
+import { AppComponent } from './app/app.component';
+
+bootstrapApplication(AppComponent)
+  .catch(err => console.error(err));`
+            }],
+            tip: "Older NgModule-based applications use <code>platformBrowserDynamic().bootstrapModule(AppModule)</code>."
+          },
+          {
+            num: 7, title: "What is the difference between Angular and AngularJS?",
+            table: {
+              headers: ["AngularJS (1.x)", "Angular (2+ / 18)"],
+              rows: [
+                ["JavaScript-based", "TypeScript-based"],
+                ["Controller-based architecture", "Component-based architecture"],
+                ["Uses <code>$scope</code>", "Uses TypeScript component classes"],
+                ["Digest cycle", "Modern Angular Change Detection & Signals"],
+                ["Two-way binding is dominant", "Supports multiple explicit binding strategies"],
+                ["Less suited for large modern apps", "Designed for enterprise scalability"]
+              ]
+            },
+            tip: "Angular is a complete rewrite of AngularJS, not a minor version upgrade."
+          },
+          {
+            num: 8, title: "What is TypeScript, and why does Angular use it?",
+            summary: "TypeScript is a strongly typed superset of JavaScript supporting static typing, interfaces, classes, access modifiers, generics, and decorators.",
+            codes: [{
+              lang: "typescript", label: "employee.model.ts",
+              code: `interface Employee {
+  id: number;
+  name: string;
+  salary: number;
+}
+
+const employee: Employee = {
+  id: 101,
+  name: 'John',
+  salary: 50000
+};`
+            }],
+            tip: "TypeScript gives compile-time error detection, superior IDE refactoring, and long-term maintainability for enterprise teams."
+          }
+        ]
+      },
+      {
+        id: "mod-2", title: "Module 2: Components and Lifecycle Hooks", color: "orange",
+        questions: [
+          {
+            num: 9, title: "What is a Component in Angular?",
+            summary: "A component controls a portion of the UI and consists of: (1) TypeScript class, (2) HTML template, (3) CSS/SCSS styles, and (4) <code>@Component</code> metadata.",
+            codes: [{
+              lang: "typescript", label: "employee.component.ts",
+              code: `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-employee',
+  standalone: true,
+  template: \`
+    <h2>{{ employeeName }}</h2>
+  \`
+})
+export class EmployeeComponent {
+  employeeName = 'John';
+}`
+            }]
+          },
+          {
+            num: 10, title: "What is the purpose of the @Component decorator?",
+            summary: "Provides metadata telling Angular how to instantiate, style, and process a component.",
+            table: {
+              headers: ["Property", "Purpose"],
+              rows: [
+                ["<code>selector</code>", "HTML tag selector to render the component"],
+                ["<code>template</code> / <code>templateUrl</code>", "Inline or external HTML template"],
+                ["<code>styles</code> / <code>styleUrl(s)</code>", "Inline or external stylesheets"],
+                ["<code>standalone</code>", "Declares component independent of NgModule"],
+                ["<code>imports</code>", "Dependencies used by a standalone component"],
+                ["<code>providers</code>", "Component-level DI providers"],
+                ["<code>changeDetection</code>", "Default or OnPush strategy"],
+                ["<code>encapsulation</code>", "CSS scoping strategy (Emulated, ShadowDom, None)"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "user.component.ts",
+              code: `@Component({
+  selector: 'app-user',
+  standalone: true,
+  templateUrl: './user.component.html',
+  styleUrl: './user.component.css'
+})
+export class UserComponent {}`
+            }]
+          },
+          {
+            num: 11, title: "What are Angular lifecycle hooks?",
+            summary: "Methods invoked by Angular at specific stages of a component's creation, change detection, and destruction.",
+            diagram: {
+              title: "Component Lifecycle Execution Sequence",
+              code: `flowchart TD
+    A[constructor] --> B[ngOnChanges]
+    B --> C[ngOnInit]
+    C --> D[ngDoCheck]
+    D --> E[ngAfterContentInit]
+    E --> F[ngAfterContentChecked]
+    F --> G[ngAfterViewInit]
+    G --> H[ngAfterViewChecked]
+    H --> I[ngOnDestroy]`
+            },
+            table: {
+              headers: ["Hook", "Purpose"],
+              rows: [
+                ["<code>ngOnChanges()</code>", "Called whenever data-bound <code>@Input()</code> values change"],
+                ["<code>ngOnInit()</code>", "Called once after initial input values are set"],
+                ["<code>ngDoCheck()</code>", "Custom change detection hook"],
+                ["<code>ngAfterContentInit()</code>", "After projected content (<code>ng-content</code>) initializes"],
+                ["<code>ngAfterContentChecked()</code>", "After projected content is checked"],
+                ["<code>ngAfterViewInit()</code>", "After component view & child views initialize"],
+                ["<code>ngAfterViewChecked()</code>", "After component view & child views are checked"],
+                ["<code>ngOnDestroy()</code>", "Cleanup (unsubscribe, clear timers) before destruction"]
+              ]
+            }
+          },
+          {
+            num: 12, title: "What is the difference between constructor() and ngOnInit()?",
+            table: {
+              headers: ["constructor()", "ngOnInit()"],
+              rows: [
+                ["TypeScript/JS class feature", "Angular lifecycle hook"],
+                ["Called when class instance is created", "Called after Angular initializes input properties"],
+                ["Used for DI & basic setup", "Used for API calls & component initialization logic"],
+                ["<code>@Input()</code> values not guaranteed yet", "Initial <code>@Input()</code> values are available"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "employee.component.ts",
+              code: `export class EmployeeComponent implements OnInit {
+  employeeId!: number;
+
+  constructor(private employeeService: EmployeeService) {
+    // Dependency injection only
+  }
+
+  ngOnInit(): void {
+    this.loadEmployee();
+  }
+
+  loadEmployee(): void {
+    // API call
+  }
+}`
+            }],
+            tip: "Avoid placing HTTP calls or complex initialization logic inside the constructor."
+          },
+          {
+            num: 13, title: "What is the difference between ngOnChanges() and ngOnInit()?",
+            summary: "<code>ngOnInit()</code> executes once after initial inputs are set; <code>ngOnChanges()</code> executes every time Angular detects changes to data-bound input properties (including before <code>ngOnInit()</code> if inputs are bound).",
+            codes: [{
+              lang: "typescript", label: "user.component.ts",
+              code: `import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+
+@Component({
+  selector: 'app-user',
+  standalone: true,
+  template: \`<h2>{{ userId }}</h2>\`
+})
+export class UserComponent implements OnChanges, OnInit {
+  @Input() userId!: number;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    console.log('Input changed:', changes);
+  }
+
+  ngOnInit(): void {
+    console.log('Component initialized once');
+  }
+}`
+            }]
+          },
+          {
+            num: 14, title: "What is ViewEncapsulation in Angular?",
+            summary: "Controls how CSS styles defined in a component are scoped to the DOM.",
+            table: {
+              headers: ["Mode", "Description"],
+              rows: [
+                ["<code>Emulated</code> (Default)", "Scopes styles using generated attributes (e.g., <code>_ngcontent-xxx</code>)"],
+                ["<code>ShadowDom</code>", "Uses native browser Shadow DOM encapsulation"],
+                ["<code>None</code>", "No scoping—styles apply globally"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "user.component.ts",
+              code: `import { Component, ViewEncapsulation } from '@angular/core';
+
+@Component({
+  selector: 'app-user',
+  standalone: true,
+  template: \`<h2>User</h2>\`,
+  styles: [\`h2 { color: red; }\`],
+  encapsulation: ViewEncapsulation.Emulated
+})
+export class UserComponent {}`
+            }],
+            tip: "Emulated prevents accidental style leakage across components, but it is not true browser-level Shadow DOM isolation."
+          },
+          {
+            num: 15, title: "What is the difference between parent-child and sibling component communication?",
+            table: {
+              headers: ["Direction / Pattern", "Angular Mechanism"],
+              rows: [
+                ["Parent → Child", "<code>@Input()</code> / Signal <code>input()</code>"],
+                ["Child → Parent", "<code>@Output()</code> & <code>EventEmitter</code>"],
+                ["Sibling → Sibling", "Shared Service with <code>Subject</code> / <code>BehaviorSubject</code>"],
+                ["Shared Reactive State", "Angular Signals in a shared service"],
+                ["Parent accessing Child", "<code>@ViewChild()</code>"]
+              ]
+            },
+            codes: [
+              {
+                lang: "typescript", label: "Child Component",
+                code: `@Input() employeeName!: string;
+@Output() employeeSelected = new EventEmitter<number>();
+
+selectEmployee(): void {
+  this.employeeSelected.emit(101);
+}`
+              },
+              {
+                lang: "html", label: "Parent Template",
+                code: `<app-child
+  [employeeName]="'John'"
+  (employeeSelected)="handleEmployee($event)">
+</app-child>`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "mod-3", title: "Module 3: Data Binding", color: "amber",
+        questions: [
+          {
+            num: 16, title: "What is Data Binding in Angular?",
+            summary: "Connects component TypeScript state with the HTML template across four core binding forms.",
+            table: {
+              headers: ["Type", "Syntax", "Direction"],
+              rows: [
+                ["Interpolation", "<code>{{ value }}</code>", "Component → View"],
+                ["Property binding", "<code>[property]=\"value\"</code>", "Component → View"],
+                ["Event binding", "<code>(event)=\"method()\"</code>", "View → Component"],
+                ["Two-way binding", "<code>[(ngModel)]=\"value\"</code>", "Both directions"]
+              ]
+            },
+            codes: [{
+              lang: "html", label: "binding-examples.html",
+              code: `<h2>{{ employeeName }}</h2>
+<input [value]="employeeName" />
+<button (click)="updateEmployee()">Update</button>
+<input [(ngModel)]="employeeName" />`
+            }]
+          },
+          {
+            num: 17, title: "What is the difference between Interpolation and Property Binding?",
+            table: {
+              headers: ["Interpolation ({{ }})", "Property Binding ([ ])"],
+              rows: [
+                ["Primarily renders text content", "Binds DOM element properties or component inputs"],
+                ["Converts expression result to a string", "Preserves actual expression type (boolean, object, number)"],
+                ["Example: <code>&lt;h2&gt;{{ name }}&lt;/h2&gt;</code>", "Example: <code>&lt;button [disabled]=\"isDisabled\"&gt;</code>"]
+              ]
+            }
+          },
+          {
+            num: 18, title: "What is Event Binding?",
+            summary: "Allows DOM events (<code>click</code>, <code>input</code>, <code>change</code>, <code>submit</code>, <code>keyup</code>) in the template to invoke component methods.",
+            codes: [{
+              lang: "typescript", label: "counter.component.ts",
+              code: `export class CounterComponent {
+  count = 0;
+
+  increment(): void {
+    this.count++;
+  }
+}`
+            }, {
+              lang: "html", label: "counter.component.html",
+              code: `<button (click)="increment()">Increment</button>
+<h2>{{ count }}</h2>`
+            }]
+          },
+          {
+            num: 19, title: "What is Two-Way Data Binding?",
+            summary: "Synchronizes state in both directions between component and view using banana-in-a-box syntax <code>[(ngModel)]</code>.",
+            codes: [{
+              lang: "html", label: "user.component.html",
+              code: `<input [(ngModel)]="username" />
+<h2>{{ username }}</h2>`
+            }],
+            tip: "<code>ngModel</code> requires importing <code>FormsModule</code> in the standalone component's <code>imports</code> array (or NgModule)."
+          },
+          {
+            num: 20, title: "What is the difference between [hidden] and *ngIf?",
+            table: {
+              headers: ["[hidden]", "*ngIf / @if"],
+              rows: [
+                ["Hides element via CSS display", "Adds or removes element from DOM completely"],
+                ["Element & component instance stay alive in DOM", "Component instance is destroyed when false"],
+                ["Good for frequent visibility toggles", "Better when element shouldn't exist or consume resources"]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: "mod-4", title: "Module 4: Directives and Pipes", color: "emerald",
+        questions: [
+          {
+            num: 21, title: "What are Directives in Angular?",
+            summary: "Classes that add behavior to elements or manipulate the DOM. Three categories: <strong>Component</strong> (<code>@Component</code>), <strong>Structural</strong> (<code>*ngIf</code>, <code>*ngFor</code>), and <strong>Attribute</strong> (<code>ngClass</code>, <code>ngStyle</code>).",
+            tip: "A Component is technically a Directive with an associated HTML template."
+          },
+          {
+            num: 22, title: "What is the difference between Structural and Attribute Directives?",
+            table: {
+              headers: ["Structural Directive", "Attribute Directive"],
+              rows: [
+                ["Changes DOM layout by adding/removing elements", "Changes appearance or behavior of an existing element"],
+                ["Uses <code>*</code> microsyntax (<code>*ngIf</code>, <code>*ngFor</code>)", "Uses attribute syntax (<code>[ngClass]</code>, <code>[ngStyle]</code>)"]
+              ]
+            }
+          },
+          {
+            num: 23, title: "What is the difference between *ngIf and @if in Angular 18?", a18: true,
+            table: {
+              headers: ["*ngIf", "@if (Angular 18 Stable)"],
+              rows: [
+                ["Structural directive", "Built-in compiler control flow"],
+                ["Requires importing <code>CommonModule</code> or <code>NgIf</code>", "No import required"],
+                ["Uses microsyntax & <code>ng-template</code> for else", "Clean block syntax with <code>@else</code> / <code>@else if</code>"]
+              ]
+            },
+            codes: [{
+              lang: "html", label: "Angular 18 @if Control Flow",
+              code: `@if (isLoggedIn) {
+  <div>Welcome User</div>
+} @else {
+  <div>Please Login</div>
+}`
+            }],
+            tip: "Built-in control flow (<code>@if</code>, <code>@for</code>, <code>@switch</code>) became <strong>stable</strong> in Angular 18."
+          },
+          {
+            num: 24, title: "What is the difference between *ngFor and @for?", a18: true,
+            summary: "<code>@for</code> is built into the Angular template compiler, requires a <code>track</code> expression for optimal DOM diffing, exposes contextual variables (<code>$index</code>, <code>$first</code>, <code>$last</code>, <code>$even</code>, <code>$odd</code>), and natively supports <code>@empty</code>.",
+            codes: [{
+              lang: "html", label: "Angular 18 @for with @empty",
+              code: `@for (employee of employees; track employee.id) {
+  <div>{{ $index + 1 }} - {{ employee.name }}</div>
+} @empty {
+  <div>No employees found</div>
+}`
+            }]
+          },
+          {
+            num: 25, title: "What are Pipes in Angular?",
+            summary: "Pipes transform display values directly in templates (e.g., <code>DatePipe</code>, <code>UpperCasePipe</code>, <code>LowerCasePipe</code>, <code>CurrencyPipe</code>, <code>DecimalPipe</code>, <code>PercentPipe</code>, <code>JsonPipe</code>, <code>AsyncPipe</code>).",
+            codes: [{
+              lang: "html", label: "pipes-example.html",
+              code: `<h2>{{ employeeName | uppercase }}</h2>
+<h2>{{ salary | currency:'INR' }}</h2>
+<h2>{{ joiningDate | date:'dd-MM-yyyy' }}</h2>`
+            }]
+          },
+          {
+            num: 26, title: "What is the difference between Pure and Impure Pipes?",
+            table: {
+              headers: ["Pure Pipe (Default)", "Impure Pipe (pure: false)"],
+              rows: [
+                ["Runs only when primitive input or object reference changes", "Runs on every single change detection cycle"],
+                ["High performance; recommended default", "Can hurt performance if computation is heavy"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "employee-filter.pipe.ts",
+              code: `@Pipe({
+  name: 'employeeFilter',
+  standalone: true,
+  pure: false
+})
+export class EmployeeFilterPipe implements PipeTransform {
+  transform(employees: Employee[]): Employee[] {
+    return employees.filter(e => e.active);
+  }
+}`
+            }],
+            tip: "Mutating an existing array (<code>arr.push()</code>) without creating a new reference will NOT trigger a pure pipe."
+          }
+        ]
+      },
+      {
+        id: "mod-5", title: "Module 5: Dependency Injection and Services", color: "teal",
+        questions: [
+          {
+            num: 27, title: "What is Dependency Injection in Angular?", a18: true,
+            summary: "A design pattern where classes receive their dependencies from Angular's built-in DI injector rather than instantiating them manually—delivering loose coupling, reusability, and easy unit testing.",
+            codes: [{
+              lang: "typescript", label: "Service + Modern inject() Function",
+              code: `@Injectable({ providedIn: 'root' })
+export class EmployeeService {
+  getEmployees() {
+    return ['John', 'David', 'Peter'];
+  }
+}
+
+@Component({
+  selector: 'app-employee',
+  standalone: true,
+  template: \`{{ employees }}\`
+})
+export class EmployeeComponent {
+  private employeeService = inject(EmployeeService);
+  employees = this.employeeService.getEmployees();
+}`
+            }]
+          },
+          {
+            num: 28, title: "What is the difference between a Service and a Component?",
+            table: {
+              headers: ["Component", "Service"],
+              rows: [
+                ["Manages UI view & user events", "Manages reusable business logic, state & API calls"],
+                ["Has an HTML template (<code>@Component</code>)", "No template (<code>@Injectable</code>)"],
+                ["Scoped to a visual region", "Easily shared across multiple components"]
+              ]
+            }
+          },
+          {
+            num: 29, title: "What is the purpose of @Injectable?",
+            summary: "Marks a class as available to Angular's DI system and generates metadata for its own injected dependencies. Using <code>providedIn: 'root'</code> registers a shared singleton in the root injector and enables tree-shaking."
+          },
+          {
+            num: 30, title: "What is the difference between providedIn: 'root' and component-level providers?",
+            table: {
+              headers: ["providedIn: 'root'", "Component providers: [Service]"],
+              rows: [
+                ["Application-level singleton instance", "New instance per component instance"],
+                ["Tree-shakable if unused", "Scoped to component lifecycle (destroyed with component)"],
+                ["Best for shared data/API services", "Best for isolated component-local state"]
+              ]
+            },
+            tip: "If two components independently list <code>providers: [EmployeeService]</code>, they receive two completely separate instances."
+          },
+          {
+            num: 31, title: "What is Hierarchical Dependency Injection?",
+            summary: "Angular resolves dependencies by walking up a hierarchy of injectors (Element/Component Injector → Route/Environment Injector → Root Application Injector).",
+            diagram: {
+              title: "Angular Hierarchical Injector Tree",
+              code: `flowchart TD
+    A[Root Application Injector] --> B[Parent Component Injector]
+    B --> C[Child Component Injector]
+    C --> D[Grandchild Component Injector]`
+            },
+            tip: "A child-level provider overrides a provider registered higher up in the injector tree."
+          }
+        ]
+      },
+      {
+        id: "mod-6", title: "Module 6: Angular Modules and Standalone Components", color: "sky",
+        questions: [
+          {
+            num: 32, title: "What is NgModule in Angular?",
+            summary: "A class decorated with <code>@NgModule</code> that groups related <code>declarations</code>, <code>imports</code>, <code>exports</code>, <code>providers</code>, and <code>bootstrap</code> components in traditional Angular apps.",
+            codes: [{
+              lang: "typescript", label: "employee.module.ts",
+              code: `@NgModule({
+  declarations: [EmployeeComponent],
+  imports: [CommonModule],
+  exports: [EmployeeComponent]
+})
+export class EmployeeModule {}`
+            }]
+          },
+          {
+            num: 33, title: "What is a Standalone Component?", a18: true,
+            summary: "A self-contained component (<code>standalone: true</code>) that does not need to be declared in an NgModule, importing its dependencies directly. Recommended modern approach in Angular 18.",
+            codes: [{
+              lang: "typescript", label: "employee.component.ts",
+              code: `@Component({
+  selector: 'app-employee',
+  standalone: true,
+  imports: [CommonModule],
+  template: \`<h2>Employee Management</h2>\`
+})
+export class EmployeeComponent {}`
+            }]
+          },
+          {
+            num: 34, title: "What is the difference between Standalone Components and NgModule-based Components?", a18: true,
+            table: {
+              headers: ["Standalone", "NgModule-based"],
+              rows: [
+                ["No NgModule declaration needed", "Must be declared in an NgModule"],
+                ["Direct <code>imports</code> in component metadata", "Dependencies imported via NgModule"],
+                ["Bootstrapped via <code>bootstrapApplication()</code>", "Bootstrapped via <code>bootstrapModule()</code>"],
+                ["Less boilerplate; easier lazy loading", "Still supported in legacy enterprise apps"]
+              ]
+            },
+            tip: "At 5 YOE, know both—enterprise codebases frequently mix legacy NgModules with new Standalone components."
+          }
+        ]
+      },
+      {
+        id: "mod-7", title: "Module 7: Change Detection", color: "indigo",
+        questions: [
+          {
+            num: 35, title: "What is Change Detection in Angular?",
+            summary: "Angular's mechanism for checking whether application state has changed and updating affected DOM bindings. In traditional apps, <code>Zone.js</code> monkey-patches async APIs (events, timers, XHR) to notify Angular when to synchronize views."
+          },
+          {
+            num: 36, title: "What are the different Change Detection strategies?", a18: true,
+            summary: "Angular 18 supports <strong>Default</strong> (checks component on every run) and <strong>OnPush</strong> (skips unchanged subtrees until notified).",
+            bullets: [
+              "<strong>OnPush triggers:</strong> (1) New <code>@Input()</code> reference, (2) DOM event inside the component subtree, (3) Signal read in template changes, (4) <code>AsyncPipe</code> emits, or (5) explicit <code>cdr.markForCheck()</code>."
+            ],
+            codes: [{
+              lang: "typescript", label: "OnPush Component",
+              code: `@Component({
+  selector: 'app-employee',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: \`{{ employeeName }}\`
+})
+export class EmployeeComponent {
+  employeeName = 'John';
+}`
+            }]
+          },
+          {
+            num: 37, title: "What is the difference between Default and OnPush Change Detection?",
+            table: {
+              headers: ["Default", "OnPush"],
+              rows: [
+                ["Checks component during normal CD runs", "Skips unchanged component subtrees"],
+                ["Works with mutable objects", "Best paired with immutable updates & Signals"],
+                ["Can cause unnecessary checks in large trees", "Major performance optimization for large apps"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Immutability for OnPush",
+              code: `// ❌ Mutating in-place keeps same reference (OnPush won't notice)
+this.employee.name = 'David';
+
+// ✅ Creating a new object reference triggers OnPush child check
+this.employee = { ...this.employee, name: 'David' };`
+            }]
+          },
+          {
+            num: 38, title: "What is ChangeDetectorRef?",
+            summary: "An injectable Angular service giving manual control over a component view's change detection.",
+            table: {
+              headers: ["Method", "Purpose"],
+              rows: [
+                ["<code>markForCheck()</code>", "Marks OnPush view & ancestors for checking on the next CD cycle"],
+                ["<code>detectChanges()</code>", "Immediately runs change detection on this view and its children"],
+                ["<code>detach()</code>", "Detaches view from automatic change detection"],
+                ["<code>reattach()</code>", "Reattaches a previously detached view"],
+                ["<code>checkNoChanges()</code>", "Dev/test check ensuring no bindings changed unexpectedly"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Using ChangeDetectorRef",
+              code: `constructor(private cdr: ChangeDetectorRef) {}
+
+updateEmployee(): void {
+  this.employeeName = 'David';
+  this.cdr.markForCheck();
+}`
+            }]
+          }
+        ]
+      },
+      {
+        id: "mod-8", title: "Module 8: Angular Signals and RxJS", color: "violet",
+        questions: [
+          {
+            num: 39, title: "What are Signals in Angular 18?", a18: true,
+            summary: "Fine-grained reactive primitives for tracking application state so Angular knows exactly which consumers depend on a value.",
+            codes: [{
+              lang: "typescript", label: "counter.component.ts (Signals)",
+              code: `import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-counter',
+  standalone: true,
+  template: \`
+    <h2>{{ count() }}</h2>
+    <button (click)="increment()">Increment</button>
+  \`
+})
+export class CounterComponent {
+  count = signal(0);
+
+  increment(): void {
+    this.count.update(value => value + 1);
+  }
+}`
+            }],
+            tip: "Core Signals (<code>signal</code>, <code>computed</code>, <code>effect</code>) are production-ready in Angular 18; signal inputs and queries were in developer preview."
+          },
+          {
+            num: 40, title: "What is the difference between signal(), computed(), and effect()?", a18: true,
+            table: {
+              headers: ["API", "Purpose"],
+              rows: [
+                ["<code>signal()</code>", "Stores writable reactive state (<code>set()</code>, <code>update()</code>)"],
+                ["<code>computed()</code>", "Creates lazy, memoized, read-only derived state"],
+                ["<code>effect()</code>", "Runs side effects (logging, localStorage, analytics) when tracked signals change"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "signal, computed & effect",
+              code: `count = signal(10);
+doubleCount = computed(() => this.count() * 2);
+
+constructor() {
+  effect(() => {
+    console.log('Count changed:', this.count());
+  });
+}`
+            }],
+            tip: "Always prefer <code>computed()</code> for derived state instead of using <code>effect()</code> to manually sync signals."
+          },
+          {
+            num: 41, title: "What is RxJS in Angular?",
+            summary: "Reactive Extensions for JavaScript—used across Angular for HTTP requests, reactive forms, router events, and asynchronous event streams.",
+            codes: [{
+              lang: "typescript", label: "Observable Subscription",
+              code: `this.http.get<Employee[]>('/api/employees')
+  .subscribe({
+    next: employees => console.log(employees),
+    error: error => console.error(error)
+  });`
+            }]
+          },
+          {
+            num: 42, title: "What is the difference between Observable and Promise?",
+            table: {
+              headers: ["Observable", "Promise"],
+              rows: [
+                ["Can emit 0, 1, or many values over time", "Resolves or rejects exactly once"],
+                ["Lazy (executes only upon <code>subscribe()</code>)", "Eager (executes immediately when created)"],
+                ["Cancellable via <code>unsubscribe()</code>", "No native cancellation"],
+                ["Rich RxJS operator pipeline (<code>pipe()</code>)", "Uses <code>.then()</code> / <code>.catch()</code> / <code>async-await</code>"]
+              ]
+            }
+          },
+          {
+            num: 43, title: "What is the difference between Subject and BehaviorSubject?",
+            table: {
+              headers: ["Subject", "BehaviorSubject"],
+              rows: [
+                ["No initial value required", "Requires an initial value"],
+                ["New subscribers only get future emissions", "New subscribers immediately get the latest emitted value"],
+                ["Ideal for event buses", "Ideal for holding current state"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Subject vs BehaviorSubject",
+              code: `const subject = new Subject<number>();
+subject.next(10);
+subject.subscribe(v => console.log('Subject:', v)); // Receives nothing yet
+
+const behavior = new BehaviorSubject<number>(0);
+behavior.next(10);
+behavior.subscribe(v => console.log('BehaviorSubject:', v)); // Immediately logs 10`
+            }]
+          },
+          {
+            num: 44, title: "What is the difference between switchMap, mergeMap, concatMap, and exhaustMap?",
+            table: {
+              headers: ["Operator", "Behavior", "Real-World Use Case"],
+              rows: [
+                ["<code>switchMap</code>", "Unsubscribes from previous inner Observable on new emission", "Search autocomplete"],
+                ["<code>mergeMap</code>", "Runs inner Observables concurrently in parallel", "Independent parallel API calls"],
+                ["<code>concatMap</code>", "Queues and runs inner Observables strictly sequentially", "Ordered step-by-step saves"],
+                ["<code>exhaustMap</code>", "Ignores new emissions while current inner Observable is active", "Preventing double login / form submit"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Search Autocomplete with switchMap",
+              code: `searchControl.valueChanges.pipe(
+  debounceTime(300),
+  distinctUntilChanged(),
+  switchMap(value => this.searchService.search(value))
+);`
+            }],
+            tip: "<code>switchMap</code> unsubscribes from the previous inner subscription (which aborts pending XHR in HttpClient), though it doesn't guarantee every external side-effect is undone."
+          }
+        ]
+      },
+      {
+        id: "mod-9", title: "Module 9: Routing, Forms and HTTP", color: "fuchsia",
+        questions: [
+          {
+            num: 45, title: "What is Angular Routing?",
+            summary: "Enables client-side SPA navigation between views via <code>provideRouter(routes)</code>, <code>routerLink</code>, <code>&lt;router-outlet&gt;</code>, route/query params, child routes, lazy loading, guards, and resolvers.",
+            codes: [{
+              lang: "typescript", label: "app.routes.ts",
+              code: `export const routes: Routes = [
+  { path: 'employees', component: EmployeeComponent },
+  { path: 'departments', component: DepartmentComponent },
+  { path: '', redirectTo: 'employees', pathMatch: 'full' }
+];`
+            }]
+          },
+          {
+            num: 46, title: "What is Lazy Loading in Angular?", a18: true,
+            summary: "Loads feature code bundles on demand only when the user navigates to that route—shrinking the initial bundle and improving First Contentful Paint.",
+            codes: [{
+              lang: "typescript", label: "Lazy Loading a Standalone Component",
+              code: `export const routes: Routes = [
+  {
+    path: 'employees',
+    loadComponent: () =>
+      import('./employee/employee.component')
+        .then(m => m.EmployeeComponent)
+  }
+];`
+            }],
+            tip: "Use <code>loadComponent</code> for single standalone components and <code>loadChildren</code> for child route arrays or legacy NgModules."
+          },
+          {
+            num: 47, title: "What is the difference between Template-driven Forms and Reactive Forms?",
+            table: {
+              headers: ["Template-driven Forms", "Reactive Forms"],
+              rows: [
+                ["Logic defined in HTML template (<code>FormsModule</code>)", "Logic defined in TypeScript (<code>ReactiveFormsModule</code>)"],
+                ["Uses <code>ngModel</code>", "Uses <code>FormControl</code>, <code>FormGroup</code>, <code>FormArray</code>"],
+                ["Good for simple forms", "Preferred for complex, dynamic, testable enterprise forms"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Reactive Form Example",
+              code: `employeeForm = new FormGroup({
+  name: new FormControl('', Validators.required),
+  email: new FormControl('', Validators.email)
+});`
+            }]
+          },
+          {
+            num: 48, title: "What is HttpClient in Angular?", a18: true,
+            summary: "Angular's typed, Observable-based HTTP service supporting GET/POST/PUT/PATCH/DELETE, headers, params, interceptors, and error handling. Provided in standalone apps via <code>provideHttpClient()</code>.",
+            codes: [{
+              lang: "typescript", label: "employee.service.ts",
+              code: `@Injectable({ providedIn: 'root' })
+export class EmployeeService {
+  private apiUrl = '/api/employees';
+
+  constructor(private http: HttpClient) {}
+
+  getEmployees(): Observable<Employee[]> {
+    return this.http.get<Employee[]>(this.apiUrl);
+  }
+
+  saveEmployee(employee: Employee): Observable<Employee> {
+    return this.http.post<Employee>(this.apiUrl, employee);
+  }
+}`
+            }]
+          },
+          {
+            num: 49, title: "What are HTTP Interceptors in Angular?", a18: true,
+            summary: "Middleware functions that intercept outgoing HTTP requests and incoming responses (auth tokens, common headers, centralized error handling, logging, loading spinners).",
+            codes: [{
+              lang: "typescript", label: "Functional Auth Interceptor (Angular 18)",
+              code: `export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = inject(AuthService).getToken();
+
+  const authReq = req.clone({
+    setHeaders: {
+      Authorization: \`Bearer \${token}\`
+    }
+  });
+
+  return next(authReq);
+};
+
+// Registration in main.ts:
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideHttpClient(withInterceptors([authInterceptor]))
+  ]
+});`
+            }],
+            tip: "HTTP requests are <strong>immutable</strong>—always call <code>req.clone()</code> to modify headers or parameters."
+          },
+          {
+            num: 50, title: "What is the difference between CanActivate, CanActivateChild, CanDeactivate and Resolve?", a18: true,
+            table: {
+              headers: ["Guard / Resolver", "Purpose", "Example"],
+              rows: [
+                ["<code>CanActivate</code>", "Controls access to a route", "Check login status"],
+                ["<code>CanActivateChild</code>", "Controls access to child routes", "Protect admin section"],
+                ["<code>CanDeactivate</code>", "Controls leaving a route", "Warn about unsaved form changes"],
+                ["<code>Resolve</code>", "Pre-fetches data before activating route", "Load employee details"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Functional CanActivateFn Guard",
+              code: `export const authGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  return authService.isLoggedIn()
+    ? true
+    : router.createUrlTree(['/login']);
+};`
+            }],
+            tip: "<strong>Security rule:</strong> Route guards only control client-side navigation. Real authorization must ALWAYS be enforced on the backend API."
+          }
+        ]
+      },
+      {
+        id: "mod-10", title: "Module 10: Advanced Component Concepts", color: "rose",
+        questions: [
+          {
+            num: 51, title: "What is the difference between ViewChild and ContentChild?",
+            summary: "Both are Angular template queries used to access DOM elements, directives, or child components.",
+            table: {
+              headers: ["ViewChild", "ContentChild"],
+              rows: [
+                ["Accesses elements inside the component's own template", "Accesses elements projected through <code>ng-content</code>"],
+                ["Queries the component view", "Queries projected content supplied by the parent"],
+                ["Uses <code>@ViewChild()</code>", "Uses <code>@ContentChild()</code>"],
+                ["Available in <code>ngAfterViewInit()</code>", "Available in <code>ngAfterContentInit()</code>"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "parent.component.ts",
+              code: `@Component({
+  selector: 'app-parent',
+  standalone: true,
+  template: \`<app-child></app-child>\`
+})
+export class ParentComponent implements AfterViewInit {
+  @ViewChild(ChildComponent)
+  child!: ChildComponent;
+
+  ngAfterViewInit(): void {
+    console.log(this.child);
+  }
+}`
+            }],
+            tip: "<code>ViewChild</code> is for your own template; <code>ContentChild</code> is for content supplied by the parent."
+          },
+          {
+            num: 52, title: "What is the difference between ViewChildren and ViewChild?",
+            summary: "<code>ViewChild</code> returns the first matching element/component, while <code>ViewChildren</code> returns all matching instances as a reactive <code>QueryList&lt;T&gt;</code>.",
+            table: {
+              headers: ["ViewChild", "ViewChildren"],
+              rows: [
+                ["Returns one matching result (first match)", "Returns multiple results (all matches)"],
+                ["Single component / ElementRef", "<code>QueryList&lt;T&gt;</code> (iterable + <code>changes</code> Observable)"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Iterating ViewChildren",
+              code: `@ViewChildren(ChildComponent)
+children!: QueryList<ChildComponent>;
+
+ngAfterViewInit(): void {
+  this.children.forEach(child => console.log(child));
+}`
+            }]
+          },
+          {
+            num: 53, title: "What is Content Projection in Angular?",
+            summary: "Content projection lets a parent component pass arbitrary HTML/components into a child component's layout using <code>&lt;ng-content&gt;</code>—ideal for reusable cards, modals, dialogs, and UI libraries.",
+            codes: [
+              {
+                lang: "html", label: "Child Component (app-card)",
+                code: `<div class="card">
+  <ng-content></ng-content>
+</div>`
+              },
+              {
+                lang: "html", label: "Parent Component Usage",
+                code: `<app-card>
+  <h2>Employee Details</h2>
+  <p>Employee Name: John</p>
+</app-card>`
+              }
+            ]
+          },
+          {
+            num: 54, title: "What are the different types of Content Projection?",
+            summary: "Angular supports <strong>Single-slot</strong> (<code>&lt;ng-content&gt;</code>), <strong>Multi-slot</strong> (using <code>select</code> attributes/classes/tags), and <strong>Conditional content projection</strong> (combining <code>ng-template</code> / <code>ngTemplateOutlet</code> when content should only instantiate conditionally).",
+            codes: [
+              {
+                lang: "html", label: "Multi-Slot Child Template",
+                code: `<div class="header">
+  <ng-content select="[card-header]"></ng-content>
+</div>
+<div class="body">
+  <ng-content select="[card-body]"></ng-content>
+</div>`
+              },
+              {
+                lang: "html", label: "Parent Supplying Named Slots",
+                code: `<app-card>
+  <h2 card-header>Employee</h2>
+  <p card-body>Employee Details</p>
+</app-card>`
+              }
+            ],
+            tip: "<code>ng-content</code> is not a runtime conditional rendering mechanism—projection slots are resolved at compile time."
+          },
+          {
+            num: 55, title: "What is the difference between ng-template, ng-container and ng-content?",
+            table: {
+              headers: ["Element", "Purpose"],
+              rows: [
+                ["<code>ng-template</code>", "Defines an embedded template that is not rendered by default until instantiated"],
+                ["<code>ng-container</code>", "Logical grouping wrapper that creates NO extra DOM node"],
+                ["<code>ng-content</code>", "Projects parent-provided content into a child component"]
+              ]
+            },
+            codes: [{
+              lang: "html", label: "Comparison Examples",
+              code: `<ng-template #employeeTemplate>
+  <h2>Employee Details</h2>
+</ng-template>
+
+<ng-container *ngIf="isVisible">
+  <h2>Employee List</h2>
+</ng-container>
+
+<ng-content></ng-content>`
+            }]
+          },
+          {
+            num: 56, title: "What is TemplateRef in Angular?",
+            summary: "<code>TemplateRef</code> represents an embedded <code>&lt;ng-template&gt;</code> that can be queried with <code>@ViewChild</code> and instantiated dynamically via <code>ViewContainerRef</code>.",
+            codes: [{
+              lang: "typescript", label: "Querying TemplateRef",
+              code: `@ViewChild('employeeTemplate')
+template!: TemplateRef<any>;`
+            }]
+          },
+          {
+            num: 57, title: "What is ViewContainerRef?",
+            summary: "Represents a host container where Angular can dynamically insert, move, or remove embedded views (<code>createEmbeddedView</code>) or component views (<code>createComponent</code>).",
+            codes: [
+              {
+                lang: "typescript", label: "Instantiating Embedded View",
+                code: `@ViewChild('container', { read: ViewContainerRef })
+container!: ViewContainerRef;
+
+@ViewChild('employeeTemplate')
+template!: TemplateRef<any>;
+
+ngAfterViewInit(): void {
+  this.container.createEmbeddedView(this.template);
+}`
+              },
+              {
+                lang: "html", label: "Template Anchor",
+                code: `<ng-container #container></ng-container>
+<ng-template #employeeTemplate>
+  <h2>Employee Details</h2>
+</ng-template>`
+              }
+            ]
+          },
+          {
+            num: 58, title: "What is Dynamic Component Loading?",
+            summary: "Creating and rendering components programmatically at runtime via <code>ViewContainerRef.createComponent()</code>—widely used for dynamic dashboards, plugin architectures, modals, and role-based widgets.",
+            codes: [{
+              lang: "typescript", label: "Dynamic Component Creation",
+              code: `@ViewChild('container', { read: ViewContainerRef })
+container!: ViewContainerRef;
+
+loadComponent(): void {
+  this.container.clear();
+  this.container.createComponent(EmployeeComponent);
+}`
+            }]
+          }
+        ]
+      },
+      {
+        id: "mod-11", title: "Module 11: Advanced Dependency Injection", color: "orange",
+        questions: [
+          {
+            num: 59, title: "What is the difference between useClass, useValue, useFactory and useExisting?",
+            table: {
+              headers: ["Provider", "Purpose"],
+              rows: [
+                ["<code>useClass</code>", "Instantiates and provides a specified class"],
+                ["<code>useValue</code>", "Provides a static value or configuration object"],
+                ["<code>useFactory</code>", "Computes/creates a dependency using a factory function"],
+                ["<code>useExisting</code>", "Creates an alias pointing to an already-registered provider instance"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Provider Configurations",
+              code: `providers: [
+  { provide: LoggerService, useClass: LoggerService },
+  { provide: 'API_URL', useValue: 'https://api.example.com' },
+  { provide: LoggerService, useFactory: () => new LoggerService() },
+  LoggerService,
+  { provide: 'LOGGER', useExisting: LoggerService }
+]`
+            }],
+            tip: "<code>useExisting</code> reuses the existing instance as an alias, whereas <code>useClass</code> can create a separate instance."
+          },
+          {
+            num: 60, title: "What is InjectionToken in Angular?",
+            summary: "A strongly typed DI token used to inject non-class dependencies (config objects, API URLs, feature flags, environment settings) since TypeScript interfaces are erased at runtime.",
+            codes: [{
+              lang: "typescript", label: "Defining, Providing & Injecting InjectionToken",
+              code: `export const API_URL = new InjectionToken<string>('API_URL');
+
+// Register
+providers: [{ provide: API_URL, useValue: 'https://api.example.com' }]
+
+// Inject
+constructor(@Inject(API_URL) private apiUrl: string) {}`
+            }]
+          },
+          {
+            num: 61, title: "What is the inject() function in Angular?", a18: true,
+            summary: "Allows pulling dependencies from the active Angular injection context (constructors, field initializers, factory providers, functional guards, and functional interceptors) without constructor parameter boilerplate.",
+            codes: [{
+              lang: "typescript", label: "Modern inject() Usage",
+              code: `@Injectable({ providedIn: 'root' })
+export class EmployeeService {
+  private http = inject(HttpClient);
+}`
+            }]
+          },
+          {
+            num: 62, title: "What are Optional, Self, SkipSelf and Host decorators?",
+            summary: "Resolution modifiers that control how Angular searches the hierarchical injector tree—especially valuable when authoring reusable libraries.",
+            table: {
+              headers: ["Modifier", "Resolution Behavior"],
+              rows: [
+                ["<code>@Optional()</code>", "Returns <code>null</code> instead of throwing if provider isn't found"],
+                ["<code>@Self()</code>", "Searches only the current element/component injector"],
+                ["<code>@SkipSelf()</code>", "Skips the current injector and starts searching from the parent"],
+                ["<code>@Host()</code>", "Stops lookup at the host component boundary"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "@Optional() Example",
+              code: `constructor(@Optional() private logger: LoggerService | null) {}`
+            }]
+          },
+          {
+            num: 63, title: "What is providedIn: 'any' and providedIn: 'platform'?", a18: true,
+            table: {
+              headers: ["Scope", "Purpose"],
+              rows: [
+                ["<code>root</code>", "Application-wide singleton in the root injector"],
+                ["<code>platform</code>", "Shared across multiple Angular applications running on the same page"],
+                ["<code>any</code>", "Historically created separate instances per lazy-loaded module injector"]
+              ]
+            },
+            tip: "In Angular 18, <code>providedIn: 'any'</code> is <strong>deprecated</strong>. Prefer explicit route/environment providers instead."
+          }
+        ]
+      },
+      {
+        id: "mod-12", title: "Module 12: Advanced RxJS Concepts", color: "amber",
+        questions: [
+          {
+            num: 64, title: "What is the difference between Cold Observable and Hot Observable?",
+            table: {
+              headers: ["Cold Observable", "Hot Observable"],
+              rows: [
+                ["Creates an independent execution per subscriber", "Shares a single producer/execution across subscribers"],
+                ["Execution starts upon <code>subscribe()</code>", "Producer can emit independently of subscribers"],
+                ["Examples: <code>of()</code>, <code>HttpClient</code> requests", "Examples: <code>Subject</code>, DOM events, WebSockets"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Cold vs Hot Observable",
+              code: `// Cold: each subscriber gets a different random number
+const cold$ = new Observable(obs => obs.next(Math.random()));
+cold$.subscribe(v => console.log('A:', v));
+cold$.subscribe(v => console.log('B:', v));
+
+// Hot: both subscribers receive the same emitted 100
+const hot$ = new Subject<number>();
+hot$.subscribe(v => console.log('A:', v));
+hot$.subscribe(v => console.log('B:', v));
+hot$.next(100);`
+            }],
+            tip: "Angular <code>HttpClient</code> Observables are cold—subscribing twice triggers two separate HTTP requests unless shared."
+          },
+          {
+            num: 65, title: "What is the difference between subscribe() and pipe()?",
+            table: {
+              headers: ["pipe()", "subscribe()"],
+              rows: [
+                ["Composes RxJS operators to transform streams", "Triggers execution and consumes emitted values"],
+                ["Returns a new <code>Observable</code>", "Returns a <code>Subscription</code>"],
+                ["Pure composition stage", "Side-effect / terminal stage"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "pipe() + subscribe()",
+              code: `this.employeeService.getEmployees().pipe(
+  map(employees => employees.filter(e => e.active)),
+  catchError(err => {
+    console.error(err);
+    return of([]);
+  })
+).subscribe(employees => console.log(employees));`
+            }]
+          },
+          {
+            num: 66, title: "What is the difference between debounceTime, throttleTime and distinctUntilChanged?",
+            table: {
+              headers: ["Operator", "Behavior"],
+              rows: [
+                ["<code>debounceTime(ms)</code>", "Waits for a pause/silence of <code>ms</code> before emitting latest value"],
+                ["<code>throttleTime(ms)</code>", "Emits at most once per time window"],
+                ["<code>distinctUntilChanged()</code>", "Skips consecutive duplicate values"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Optimized Search Box",
+              code: `this.searchControl.valueChanges.pipe(
+  debounceTime(300),
+  distinctUntilChanged()
+).subscribe(value => this.searchEmployees(value));`
+            }],
+            tip: "Typing <code>J → Jo → Joh → John</code> triggers only one API call after 300ms of silence."
+          },
+          {
+            num: 67, title: "What is the difference between forkJoin, combineLatest and zip?",
+            table: {
+              headers: ["Operator", "Emission Behavior", "Typical Use"],
+              rows: [
+                ["<code>forkJoin</code>", "Emits once after ALL sources complete, with their final values", "Parallel independent API calls"],
+                ["<code>combineLatest</code>", "Emits whenever ANY source emits (after all emit once)", "Combining live UI filters & state"],
+                ["<code>zip</code>", "Pairs emissions strictly by index (1st with 1st, 2nd with 2nd)", "Synchronizing ordered streams"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Parallel Requests with forkJoin",
+              code: `forkJoin({
+  employees: this.http.get('/api/employees'),
+  departments: this.http.get('/api/departments'),
+  roles: this.http.get('/api/roles')
+}).subscribe(result => console.log(result));`
+            }],
+            tip: "If any single source errors in <code>forkJoin</code>, the entire <code>forkJoin</code> errors unless handled per source with <code>catchError</code>."
+          },
+          {
+            num: 68, title: "What is shareReplay in RxJS?",
+            summary: "Multicasts a single Observable execution to multiple subscribers and replays the last <code>bufferSize</code> values to late subscribers—avoiding duplicate HTTP requests.",
+            codes: [{
+              lang: "typescript", label: "Sharing HTTP Stream with shareReplay",
+              code: `@Injectable({ providedIn: 'root' })
+export class EmployeeService {
+  private employee$ = this.http.get<Employee[]>('/api/employees').pipe(
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
+
+  getEmployees(): Observable<Employee[]> {
+    return this.employee$;
+  }
+}`
+            }],
+            tip: "<code>shareReplay()</code> is not a full cache invalidation strategy—always plan for refresh triggers, errors, and <code>refCount</code> lifecycle."
+          },
+          {
+            num: 69, title: "How do you handle errors in RxJS?",
+            summary: "Combine <code>retry()</code> for transient failures with <code>catchError()</code> to log/recover with a fallback Observable (<code>of([])</code>) or rethrow via <code>throwError()</code>.",
+            codes: [{
+              lang: "typescript", label: "retry + catchError Pipeline",
+              code: `this.employeeService.getEmployees().pipe(
+  retry(2),
+  catchError(error => {
+    console.error('API Error:', error);
+    return of([]);
+  })
+).subscribe(employees => console.log(employees));`
+            }],
+            tip: "Never blindly retry client errors like HTTP 400 Bad Request—only retry transient network/5xx errors."
+          },
+          {
+            num: 70, title: "What is finalize() in RxJS?",
+            summary: "Runs a cleanup callback unconditionally when an Observable completes, errors, or is unsubscribed—ideal for turning off loading spinners and resetting flags.",
+            codes: [{
+              lang: "typescript", label: "Hiding Loader with finalize()",
+              code: `this.loading = true;
+
+this.employeeService.getEmployees().pipe(
+  finalize(() => this.loading = false)
+).subscribe({
+  next: data => this.employees = data,
+  error: err => console.error(err)
+});`
+            }]
+          },
+          {
+            num: 71, title: "What is AsyncPipe? Why is it preferred?", a18: true,
+            summary: "Automatically subscribes to an Observable/Promise in the template, unwraps values, marks OnPush views for checking on emission, and automatically unsubscribes on destroy.",
+            codes: [{
+              lang: "html", label: "AsyncPipe with Angular 18 @if & @for",
+              code: `@if (employees$ | async; as employees) {
+  @for (employee of employees; track employee.id) {
+    <p>{{ employee.name }}</p>
+  }
+}`
+            }]
+          },
+          {
+            num: 72, title: "What are ReplaySubject and AsyncSubject?",
+            table: {
+              headers: ["Subject Variant", "Behavior"],
+              rows: [
+                ["<code>Subject</code>", "Emits only future values to subscribers"],
+                ["<code>BehaviorSubject</code>", "Stores & emits the single latest value immediately"],
+                ["<code>ReplaySubject(n)</code>", "Buffers & replays the last <code>n</code> emissions to new subscribers"],
+                ["<code>AsyncSubject</code>", "Emits only the final value once the stream completes"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "ReplaySubject(2) Example",
+              code: `const replay$ = new ReplaySubject<number>(2);
+replay$.next(10);
+replay$.next(20);
+replay$.next(30);
+replay$.subscribe(v => console.log(v)); // Outputs: 20, 30`
+            }]
+          }
+        ]
+      },
+      {
+        id: "mod-13", title: "Module 13: Advanced Routing", color: "emerald",
+        questions: [
+          {
+            num: 73, title: "What is Route Parameter vs Query Parameter?",
+            table: {
+              headers: ["Route Parameter", "Query Parameter"],
+              rows: [
+                ["Identifies a specific resource (required path segment)", "Optional filtering, pagination, sorting metadata"],
+                ["Defined in route config: <code>employees/:id</code>", "Appended after <code>?</code>: <code>?page=2&amp;sort=asc</code>"],
+                ["Read via <code>route.paramMap</code>", "Read via <code>route.queryParamMap</code>"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Reading Route & Query Params",
+              code: `const id = this.route.snapshot.paramMap.get('id');
+
+this.route.queryParamMap.subscribe(params => {
+  const page = params.get('page');
+  const sort = params.get('sort');
+});`
+            }]
+          },
+          {
+            num: 74, title: "What is the difference between snapshot and observable route parameters?",
+            summary: "<code>snapshot</code> reads the param once at initialization. If navigating from <code>/employees/101</code> to <code>/employees/102</code> reuses the same component instance, <code>snapshot</code> won't update—use the <code>paramMap</code> Observable instead.",
+            codes: [{
+              lang: "typescript", label: "Reactive paramMap Subscription",
+              code: `this.route.paramMap.subscribe(params => {
+  const id = params.get('id');
+});`
+            }]
+          },
+          {
+            num: 75, title: "What is Lazy Loading using loadChildren and loadComponent?", a18: true,
+            table: {
+              headers: ["loadChildren", "loadComponent"],
+              rows: [
+                ["Lazy-loads a child route array or legacy NgModule", "Lazy-loads a single standalone component"],
+                ["Best for multi-route feature areas", "Best for individual standalone routes"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "loadChildren vs loadComponent",
+              code: `{
+  path: 'admin',
+  loadChildren: () => import('./admin/admin.routes').then(m => m.ADMIN_ROUTES)
+},
+{
+  path: 'employees',
+  loadComponent: () => import('./employee/employee.component').then(m => m.EmployeeComponent)
+}`
+            }]
+          },
+          {
+            num: 76, title: "What is Preloading Strategy in Angular?",
+            summary: "Loads lazy route chunks in the background after initial app bootstrap (<code>NoPreloading</code> vs <code>PreloadAllModules</code> or custom strategies) so subsequent navigations feel instant.",
+            codes: [{
+              lang: "typescript", label: "Configuring PreloadAllModules",
+              code: `provideRouter(routes, withPreloading(PreloadAllModules));`
+            }]
+          },
+          {
+            num: 77, title: "What is the difference between canMatch and canActivate?", a18: true,
+            table: {
+              headers: ["canMatch (CanMatchFn)", "canActivate (CanActivateFn)"],
+              rows: [
+                ["Runs during route matching stage", "Runs after a route is matched, before activation"],
+                ["If false, Router skips route and tries the next matching route", "If false, cancels navigation / redirects"],
+                ["Great for role-based alternative dashboards on same URL", "Great for auth checks & login redirects"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Functional CanMatchFn",
+              code: `export const adminGuard: CanMatchFn = () => inject(AuthService).isAdmin();`
+            }]
+          },
+          {
+            num: 78, title: "What is Route Resolver? Why do we use it?", a18: true,
+            summary: "Pre-fetches required route data before activating the target component so data is immediately available via <code>route.snapshot.data</code>.",
+            codes: [{
+              lang: "typescript", label: "Functional ResolveFn",
+              code: `export const employeeResolver: ResolveFn<Employee> = (route) => {
+  const service = inject(EmployeeService);
+  return service.getEmployee(route.paramMap.get('id')!);
+};
+
+// Route config
+{
+  path: 'employees/:id',
+  component: EmployeeDetailsComponent,
+  resolve: { employee: employeeResolver }
+}`
+            }]
+          }
+        ]
+      },
+      {
+        id: "mod-14", title: "Module 14: Advanced Reactive Forms", color: "teal",
+        questions: [
+          {
+            num: 79, title: "What is FormControl, FormGroup and FormArray?",
+            table: {
+              headers: ["Class", "Purpose", "Example"],
+              rows: [
+                ["<code>FormControl</code>", "Tracks value & validation of a single input", "Employee name"],
+                ["<code>FormGroup</code>", "Aggregates a fixed set of named controls", "Employee profile form"],
+                ["<code>FormArray</code>", "Manages a dynamic list of controls/groups", "Skills list or multiple addresses"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "FormGroup with FormArray",
+              code: `employeeForm = new FormGroup({
+  name: new FormControl(''),
+  email: new FormControl(''),
+  skills: new FormArray([
+    new FormControl('Java'),
+    new FormControl('Angular')
+  ])
+});`
+            }]
+          },
+          {
+            num: 80, title: "What is the difference between setValue() and patchValue()?",
+            table: {
+              headers: ["setValue()", "patchValue()"],
+              rows: [
+                ["Requires exact values for ALL controls in the group", "Supports partial updates"],
+                ["Throws an error if any control is missing/extra", "Safely ignores omitted controls"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "setValue vs patchValue",
+              code: `this.employeeForm.setValue({ name: 'John', email: 'john@example.com' });
+this.employeeForm.patchValue({ name: 'David' });`
+            }]
+          },
+          {
+            num: 81, title: "What are Validators in Angular Reactive Forms?",
+            summary: "Functions verifying control validity—built-ins include <code>required</code>, <code>minLength</code>, <code>maxLength</code>, <code>min</code>, <code>max</code>, <code>email</code>, and <code>pattern</code>.",
+            codes: [{
+              lang: "typescript", label: "Built-in Validators",
+              code: `employeeForm = new FormGroup({
+  name: new FormControl('', [Validators.required, Validators.minLength(3)]),
+  email: new FormControl('', [Validators.required, Validators.email]),
+  age: new FormControl(18, [Validators.min(18)])
+});`
+            }]
+          },
+          {
+            num: 82, title: "What is a Custom Validator?",
+            summary: "A developer-defined function taking an <code>AbstractControl</code> and returning either <code>null</code> (valid) or a <code>ValidationErrors</code> object (invalid).",
+            codes: [{
+              lang: "typescript", label: "noSpaceValidator",
+              code: `export function noSpaceValidator(control: AbstractControl): ValidationErrors | null {
+  const value = control.value;
+  if (value && value.includes(' ')) {
+    return { noSpace: true };
+  }
+  return null;
+}`
+            }]
+          },
+          {
+            num: 83, title: "What is Cross-field Validation?",
+            summary: "Validates multiple sibling controls together (e.g., password & confirmPassword match) by attaching the validator to their common parent <code>FormGroup</code>.",
+            codes: [{
+              lang: "typescript", label: "Password Match Cross-Field Validator",
+              code: `export const passwordMatchValidator: ValidatorFn = (control: AbstractControl) => {
+  const password = control.get('password')?.value;
+  const confirmPassword = control.get('confirmPassword')?.value;
+  return password === confirmPassword ? null : { passwordMismatch: true };
+};
+
+registerForm = new FormGroup({
+  password: new FormControl(''),
+  confirmPassword: new FormControl('')
+}, { validators: passwordMatchValidator });`
+            }]
+          },
+          {
+            num: 84, title: "What is the difference between valueChanges and statusChanges?",
+            table: {
+              headers: ["valueChanges", "statusChanges"],
+              rows: [
+                ["Emits every time the control/form value changes", "Emits whenever validation status changes"],
+                ["Provides current value", "Provides <code>VALID</code>, <code>INVALID</code>, <code>PENDING</code>, or <code>DISABLED</code>"]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: "mod-15", title: "Module 15: Advanced HTTP and API Communication", color: "sky",
+        questions: [
+          {
+            num: 85, title: "What is the difference between HTTP PUT and PATCH?",
+            summary: "<strong>PUT</strong> replaces the complete resource representation; <strong>PATCH</strong> applies a partial update to specific fields.",
+            codes: [{
+              lang: "typescript", label: "PUT vs PATCH in HttpClient",
+              code: `this.http.put('/api/employees/101', fullEmployee);
+this.http.patch('/api/employees/101', { department: 'Finance' });`
+            }]
+          },
+          {
+            num: 86, title: "What is the difference between HTTP Interceptor and HTTP Handler?",
+            summary: "Interceptors are middleware functions transforming outgoing requests and incoming responses; the HTTP Handler chain dispatches the final request to the backend.",
+            diagram: {
+              title: "Angular HTTP Interceptor & Handler Chain",
+              code: `flowchart LR
+    C[Component] --> HC[HttpClient]
+    HC --> I1[Interceptor 1]
+    I1 --> I2[Interceptor 2]
+    I2 --> BH[Backend Handler]
+    BH --> S[(Server)]
+    S -.-> BH
+    BH -.-> I2
+    I2 -.-> I1
+    I1 -.-> C`
+            },
+            tip: "Requests flow forward through interceptors (1 → 2 → Backend), while responses flow back in reverse order (Backend → 2 → 1)."
+          },
+          {
+            num: 87, title: "How do you handle global HTTP errors in Angular?", a18: true,
+            summary: "Register a functional <code>HttpInterceptorFn</code> that pipes <code>catchError</code> to centralize handling of 401/403/500 responses.",
+            codes: [{
+              lang: "typescript", label: "Functional Global Error Interceptor",
+              code: `export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  return next(req).pipe(
+    catchError(error => {
+      if (error.status === 401) console.log('Unauthorized');
+      if (error.status === 403) console.log('Forbidden');
+      if (error.status === 500) console.log('Server Error');
+      return throwError(() => error);
+    })
+  );
+};`
+            }]
+          },
+          {
+            num: 88, title: "What is the difference between HttpParams and HttpHeaders?",
+            table: {
+              headers: ["HttpParams", "HttpHeaders"],
+              rows: [
+                ["Appends URL query parameters (pagination, filters)", "Sets HTTP metadata headers (Authorization, Content-Type)"],
+                ["Immutable — <code>.set()</code> returns a new instance", "Immutable — <code>.set()</code> returns a new instance"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "HttpParams + HttpHeaders",
+              code: `const params = new HttpParams().set('page', '1').set('size', '10');
+const headers = new HttpHeaders().set('Authorization', 'Bearer token');
+this.http.get('/api/employees', { params, headers });`
+            }]
+          },
+          {
+            num: 89, title: "What is the difference between observe: 'body', 'response' and 'events'?",
+            table: {
+              headers: ["Observe Option", "Returned Value"],
+              rows: [
+                ["<code>'body'</code> (default)", "Parsed response body only"],
+                ["<code>'response'</code>", "Full <code>HttpResponse&lt;T&gt;</code> (body, status, headers)"],
+                ["<code>'events'</code>", "Full stream of HTTP lifecycle events (sent, upload/download progress, response)"]
+              ]
+            }
+          },
+          {
+            num: 90, title: "How do you implement file upload and download in Angular?",
+            summary: "Use <code>FormData</code> with <code>reportProgress: true</code> &amp; <code>observe: 'events'</code> for uploads, and <code>responseType: 'blob'</code> for binary downloads.",
+            codes: [{
+              lang: "typescript", label: "File Upload & Download Service Methods",
+              code: `uploadFile(file: File): Observable<HttpEvent<any>> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return this.http.post('/api/upload', formData, {
+    reportProgress: true,
+    observe: 'events'
+  });
+}
+
+downloadFile(): Observable<Blob> {
+  return this.http.get('/api/download', { responseType: 'blob' });
+}`
+            }],
+            tip: "Never manually set the <code>Content-Type: multipart/form-data</code> header—let the browser generate the multipart boundary automatically."
+          }
+        ]
+      },
+      {
+        id: "mod-16", title: "Module 16: Angular Performance Optimization", color: "indigo",
+        questions: [
+          {
+            num: 91, title: "What is trackBy in Angular? Why is it important?", a18: true,
+            summary: "Identifies items by a unique key so Angular reuses existing DOM nodes instead of destroying and recreating them when list references change. In Angular 18, <code>@for (...; track employee.id)</code> replaces <code>*ngFor trackBy</code>.",
+            codes: [{
+              lang: "html", label: "Angular 18 @for with Mandatory track",
+              code: `@for (employee of employees; track employee.id) {
+  <div>{{ employee.name }}</div>
+}`
+            }]
+          },
+          {
+            num: 92, title: "What is @defer in Angular 18?", a18: true,
+            summary: "Built-in template syntax that lazily loads heavy standalone UI chunks (charts, analytics dashboards, comments) on demand based on triggers—drastically shrinking initial bundle size.",
+            codes: [{
+              lang: "html", label: "Deferrable View with @placeholder, @loading, @error",
+              code: `@defer (on viewport) {
+  <app-employee-dashboard />
+} @placeholder {
+  <p>Dashboard will load here...</p>
+} @loading {
+  <p>Loading dashboard...</p>
+} @error {
+  <p>Unable to load dashboard.</p>
+}`
+            }],
+            table: {
+              headers: ["Trigger", "When It Loads"],
+              rows: [
+                ["<code>on idle</code>", "When the browser becomes idle"],
+                ["<code>on viewport</code>", "When the placeholder enters the viewport"],
+                ["<code>on interaction</code>", "After user click/keydown on placeholder"],
+                ["<code>on hover</code>", "When user hovers over placeholder"],
+                ["<code>on immediate</code>", "Immediately after non-deferred render"],
+                ["<code>on timer(2s)</code>", "After the specified delay"]
+              ]
+            },
+            tip: "Deferred dependencies must be <strong>standalone</strong> and not eagerly referenced outside the <code>@defer</code> block."
+          },
+          {
+            num: 93, title: "How do you improve Angular application performance?",
+            summary: "Combine Lazy Loading, <code>OnPush</code>, Signals, <code>@defer</code>, <code>track</code>, Pure Pipes, <code>AsyncPipe</code>, AOT, and Tree Shaking.",
+            bullets: [
+              "<strong>50,000-row table scenario:</strong> Server-side pagination + CDK Virtual Scrolling + <code>OnPush</code> + <code>track employee.id</code> + debounced search + lazy-loaded reports."
+            ]
+          },
+          {
+            num: 94, title: "What is Zone.js in Angular?",
+            summary: "A library that monkey-patches browser async APIs (<code>setTimeout</code>, Promises, DOM events, XHR) to notify Angular when async tasks finish so it can schedule change detection.",
+            tip: "Zone.js does NOT update the DOM itself—it only notifies Angular to run Change Detection."
+          },
+          {
+            num: 95, title: "What is Zoneless Change Detection in Angular 18?", a18: true,
+            summary: "Experimental Angular 18 mode that removes Zone.js completely, relying on explicit reactivity notifications (Signals, inputs, template events, <code>AsyncPipe</code>, <code>markForCheck()</code>).",
+            codes: [{
+              lang: "typescript", label: "Enabling Experimental Zoneless in Angular 18",
+              code: `bootstrapApplication(AppComponent, {
+  providers: [
+    provideExperimentalZonelessChangeDetection()
+  ]
+});`
+            }],
+            tip: "Zoneless was <strong>experimental</strong> in Angular 18—not the default mode."
+          }
+        ]
+      },
+      {
+        id: "mod-17", title: "Module 17: Memory Management and Security", color: "violet",
+        questions: [
+          {
+            num: 96, title: "What is a Memory Leak in Angular? How do you prevent it?", a18: true,
+            summary: "Occurs when destroyed components remain referenced by unsubscribed long-lived Observables, unremoved DOM listeners, or active timers. Prevent via <code>takeUntilDestroyed()</code>, <code>AsyncPipe</code>, or explicit cleanup.",
+            codes: [{
+              lang: "typescript", label: "Auto-Cleanup with takeUntilDestroyed()",
+              code: `private destroyRef = inject(DestroyRef);
+
+ngOnInit(): void {
+  this.service.getEmployeeUpdates().pipe(
+    takeUntilDestroyed(this.destroyRef)
+  ).subscribe(data => this.employee = data);
+}`
+            }],
+            tip: "Single <code>HttpClient</code> Observables complete automatically after responding; long-lived streams (WebSockets, Subjects, <code>interval</code>, <code>valueChanges</code>) require explicit teardown."
+          },
+          {
+            num: 97, title: "What is Server-Side Rendering (SSR) and Hydration in Angular?", a18: true,
+            summary: "<strong>SSR</strong> renders initial HTML on the server for faster First Contentful Paint and SEO. <strong>Hydration</strong> reuses that server-rendered DOM on the client and attaches event listeners without destroying/rebuilding the DOM.",
+            diagram: {
+              title: "SSR & Client-Side Hydration Flow",
+              code: `flowchart LR
+    A[Browser Request] --> B[Angular Server]
+    B --> C[Render HTML]
+    C --> D[HTML Sent to Browser]
+    D --> E[Display Initial Content]
+    E --> F[Load Angular JS]
+    F --> G[Hydration]
+    G --> H[Interactive App]`
+            },
+            tip: "Full hydration is production-ready in Angular 18, eliminating the old flicker caused by destructive DOM re-rendering."
+          },
+          {
+            num: 98, title: "What is XSS? How does Angular prevent XSS attacks?",
+            summary: "Cross-Site Scripting (XSS) injects malicious scripts into pages viewed by other users. Angular automatically treats interpolation (<code>{{ userInput }}</code>) as text and sanitizes security-sensitive contexts (HTML, Style, URL, Resource URL).",
+            tip: "Never pass untrusted user input to <code>DomSanitizer.bypassSecurityTrustHtml()</code>. Always enforce input validation and authorization on the backend too."
+          }
+        ]
+      },
+      {
+        id: "mod-18", title: "Module 18: Angular Testing & Compilation", color: "fuchsia",
+        questions: [
+          {
+            num: 99, title: "What is TestBed in Angular?",
+            summary: "Angular's primary unit testing utility for configuring dynamic testing modules to test components, services, directives, pipes, and DI.",
+            codes: [{
+              lang: "typescript", label: "Standalone Component Test with TestBed",
+              code: `describe('EmployeeComponent', () => {
+  let fixture: ComponentFixture<EmployeeComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [EmployeeComponent]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(EmployeeComponent);
+    fixture.detectChanges();
+  });
+
+  it('should create component', () => {
+    expect(fixture.componentInstance).toBeTruthy();
+  });
+});`
+            }],
+            table: {
+              headers: ["Testing Utility", "Purpose"],
+              rows: [
+                ["<code>TestBed</code>", "Configures testing module & DI environment"],
+                ["<code>ComponentFixture</code>", "Wraps component instance & test DOM view"],
+                ["<code>detectChanges()</code>", "Triggers change detection inside a test"],
+                ["<code>DebugElement</code>", "Platform-agnostic wrapper around DOM elements"],
+                ["<code>fakeAsync()</code> &amp; <code>tick()</code>", "Tests timers/async code synchronously with virtual clock"]
+              ]
+            }
+          },
+          {
+            num: 100, title: "What is the difference between AOT and JIT compilation in Angular?",
+            table: {
+              headers: ["JIT (Just-in-Time)", "AOT (Ahead-of-Time)"],
+              rows: [
+                ["Compiles templates in the browser at runtime", "Compiles templates during build time"],
+                ["Slower initial startup", "Faster startup & smaller production bundle"],
+                ["Template errors appear at runtime", "Catches template type errors at build time"],
+                ["Ships compiler to browser", "No need to ship template compiler in production"]
+              ]
+            },
+            codes: [{
+              lang: "bash", label: "Angular CLI Build Commands",
+              code: `# Development server
+ng serve
+
+# Production build (AOT enabled by default)
+ng build --configuration production`
+            }]
+          }
+        ]
+      },
+      {
+        id: "mod-19", title: "Module 19: Angular Signals – Advanced", color: "rose",
+        questions: [
+          {
+            num: 101, title: "What are Signal Inputs in Angular 18?", a18: true,
+            summary: "A reactive alternative to <code>@Input()</code> that delivers parent-bound values to child components as read-only signals—enabling seamless composition with <code>computed()</code> and <code>effect()</code>.",
+            codes: [
+              {
+                lang: "typescript", label: "employee.component.ts (Signal Input)",
+                code: `import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-employee',
+  standalone: true,
+  template: \`<h2>{{ employeeName() }}</h2>\`
+})
+export class EmployeeComponent {
+  employeeName = input<string>();
+}`
+              },
+              {
+                lang: "html", label: "Parent Template",
+                code: `<app-employee [employeeName]="'John'"></app-employee>`
+              }
+            ],
+            tip: "Signal Inputs (<code>input()</code> / <code>input.required()</code>) were in <strong>developer preview</strong> in Angular 18."
+          },
+          {
+            num: 102, title: "What is the difference between @Input() and input()?", a18: true,
+            table: {
+              headers: ["@Input()", "input() (Signal Input)"],
+              rows: [
+                ["Decorator-based property", "Signal-based function API"],
+                ["Read directly as <code>this.prop</code>", "Read as a signal via <code>this.prop()</code>"],
+                ["React to changes via <code>ngOnChanges()</code> or setters", "React declaratively via <code>computed()</code> / <code>effect()</code>"],
+                ["Traditional Angular approach", "Modern reactive approach (both supported in Angular 18)"]
+              ]
+            }
+          },
+          {
+            num: 103, title: "What is the difference between input() and input.required()?", a18: true,
+            summary: "<code>input()</code> creates an optional signal input (type <code>T | undefined</code> unless a default is passed), whereas <code>input.required()</code> enforces at compile time that the parent supplies the binding.",
+            codes: [{
+              lang: "typescript", label: "Optional vs Required Signal Inputs",
+              code: `export class EmployeeComponent {
+  employeeName = input<string>();          // Optional
+  employeeId = input.required<number>();   // Required (non-undefined)
+}`
+            }]
+          },
+          {
+            num: 104, title: "What are Signal Input Transforms?", a18: true,
+            summary: "Pure transform functions passed to <code>input()</code> that coerce or normalize parent-supplied values (e.g., boolean attributes, string-to-number conversion, trimming strings).",
+            codes: [{
+              lang: "typescript", label: "Boolean Attribute Coercion Transform",
+              code: `export class EmployeeComponent {
+  disabled = input(false, {
+    transform: (value: boolean | string) =>
+      typeof value === 'string' ? value === '' : value
+  });
+}`
+            }, {
+              lang: "html", label: "Usage",
+              code: `<app-employee disabled></app-employee>`
+            }],
+            tip: "Input transforms must be <strong>pure functions</strong> without side effects."
+          },
+          {
+            num: 105, title: "What is the output() API in Angular?", a18: true,
+            summary: "A modern function-based alternative to <code>@Output()</code> + <code>EventEmitter</code> for emitting custom child-to-parent events with cleaner typing and no RxJS coupling.",
+            codes: [{
+              lang: "typescript", label: "Child Component with output()",
+              code: `import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-child',
+  standalone: true,
+  template: \`<button (click)="selectEmployee()">Select Employee</button>\`
+})
+export class ChildComponent {
+  employeeSelected = output<number>();
+
+  selectEmployee(): void {
+    this.employeeSelected.emit(101);
+  }
+}`
+            }],
+            tip: "<code>output()</code> was in developer preview in Angular 18; traditional <code>@Output()</code> remains fully supported."
+          },
+          {
+            num: 106, title: "What is the difference between input(), output() and model()?", a18: true,
+            table: {
+              headers: ["API", "Direction & Purpose"],
+              rows: [
+                ["<code>input()</code>", "Parent → Child (read-only signal)"],
+                ["<code>output()</code>", "Child → Parent (event emitter)"],
+                ["<code>model()</code>", "Two-way writable signal binding (<code>[(count)]</code>)"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Two-Way Binding with model()",
+              code: `export class CounterComponent {
+  count = model(0);
+
+  increment(): void {
+    this.count.update(value => value + 1);
+  }
+}
+// Parent: <app-counter [(count)]="counterValue" />`
+            }]
+          },
+          {
+            num: 107, title: "What is the difference between effect() and computed() in Signals?", a18: true,
+            table: {
+              headers: ["computed()", "effect()"],
+              rows: [
+                ["Derives read-only state from other signals", "Executes side effects (logging, storage, external APIs)"],
+                ["Lazy & memoized (recalculates only when read & dirty)", "Runs initially and whenever tracked dependencies change"],
+                ["Returns <code>Signal&lt;T&gt;</code>", "Returns <code>EffectRef</code>"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "computed() vs effect()",
+              code: `price = signal(100);
+quantity = signal(2);
+total = computed(() => this.price() * this.quantity());
+
+constructor() {
+  effect(() => console.log('Total:', this.total()));
+}`
+            }],
+            tip: "Never use <code>effect()</code> to copy or synchronize one signal into another—use <code>computed()</code> for derived state."
+          }
+        ]
+      },
+      {
+        id: "mod-20", title: "Module 20: Advanced RxJS", color: "orange",
+        questions: [
+          {
+            num: 108, title: "What is the difference between mergeMap and concatMap in real-world applications?",
+            table: {
+              headers: ["mergeMap", "concatMap"],
+              rows: [
+                ["Executes inner Observables concurrently", "Executes inner Observables strictly sequentially (queued)"],
+                ["Results may arrive out of order", "Preserves exact source emission order"],
+                ["Use for fetching 100 independent records", "Use for ordered writes or step-by-step updates"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "mergeMap vs concatMap",
+              code: `// Concurrent reads
+from([1, 2, 3]).pipe(mergeMap(id => this.http.get(\`/api/employees/\${id}\`)));
+
+// Ordered sequential writes
+from([1, 2, 3]).pipe(concatMap(id => this.http.post('/api/process', { id })));`
+            }]
+          },
+          {
+            num: 109, title: "What is exhaustMap? When should you use it?",
+            summary: "Ignores new source emissions while an active inner Observable is still running—ideal for preventing duplicate form submissions, double login clicks, or repeated payment button clicks.",
+            codes: [{
+              lang: "typescript", label: "Duplicate Submit Protection with exhaustMap",
+              code: `this.submitClick$.pipe(
+  exhaustMap(() => this.http.post('/api/submit', this.form.value))
+);`
+            }],
+            tip: "<code>exhaustMap</code> provides client-side duplicate suppression; always pair it with backend idempotency for payments."
+          },
+          {
+            num: 110, title: "What is takeUntil() in RxJS?",
+            summary: "Completes a subscription automatically when a notifier Observable (like <code>destroy$</code>) emits—preventing memory leaks in long-running streams.",
+            codes: [{
+              lang: "typescript", label: "takeUntil Cleanup Pattern",
+              code: `private destroy$ = new Subject<void>();
+
+ngOnInit(): void {
+  this.employeeService.getUpdates()
+    .pipe(takeUntil(this.destroy$))
+    .subscribe(data => this.employees = data);
+}
+
+ngOnDestroy(): void {
+  this.destroy$.next();
+  this.destroy$.complete();
+}`
+            }],
+            tip: "In Angular 16–18+, <code>takeUntilDestroyed()</code> simplifies this pattern without needing a manual <code>Subject</code> or <code>ngOnDestroy()</code>."
+          },
+          {
+            num: 111, title: "What is the difference between take(), first() and takeWhile()?",
+            table: {
+              headers: ["Operator", "Behavior"],
+              rows: [
+                ["<code>take(n)</code>", "Emits first <code>n</code> values then completes (no error if source is empty)"],
+                ["<code>first()</code>", "Emits first (or first matching) value then completes; throws <code>EmptyError</code> if empty without default"],
+                ["<code>takeWhile(pred)</code>", "Emits values while predicate is true, then completes immediately once false"]
+              ]
+            }
+          },
+          {
+            num: 112, title: "What is Multicasting in RxJS?",
+            summary: "Sharing a single Observable execution among multiple subscribers using <code>Subject</code>, <code>share()</code>, or <code>shareReplay()</code> so cold sources aren't executed repeatedly.",
+            codes: [{
+              lang: "typescript", label: "Sharing Active Execution with share()",
+              code: `const employee$ = this.http.get('/api/employees').pipe(share());`
+            }],
+            tip: "<code>share()</code> shares active subscriptions without replaying past values; <code>shareReplay()</code> buffers and replays previous emissions to late subscribers."
+          },
+          {
+            num: 113, title: "What is the difference between retry() and repeat()?",
+            table: {
+              headers: ["retry()", "repeat()"],
+              rows: [
+                ["Resubscribes when source emits an <strong>error</strong>", "Resubscribes when source <strong>completes</strong> normally"],
+                ["Used for transient failure recovery", "Used for repeating completed tasks/polling"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "retry vs repeat",
+              code: `this.http.get('/api/employees').pipe(retry(3));
+interval(1000).pipe(take(3), repeat(2));`
+            }]
+          }
+        ]
+      },
+      {
+        id: "mod-21", title: "Module 21: State Management – NgRx", color: "amber",
+        questions: [
+          {
+            num: 114, title: "What is State Management in Angular?",
+            summary: "Maintaining a consistent single source of truth for shared application data (logged-in user, cart, permissions, preferences) across components using component state, shared services, RxJS Subjects, Angular Signals, or NgRx Store."
+          },
+          {
+            num: 115, title: "What is NgRx?",
+            summary: "A Redux-inspired reactive state management library for Angular built on RxJS—organizing complex shared state around a unidirectional data flow.",
+            diagram: {
+              title: "NgRx Unidirectional Data Flow Architecture",
+              code: `flowchart LR
+    C[Component] -->|Dispatch Action| ST[(NgRx Store)]
+    ST --> RED[Reducer]
+    RED -->|Updated State| ST
+    ST --> SEL[Selector]
+    SEL -.-> C
+    ST -.-> EFF[Effects]
+    EFF --> API[API Service]
+    API -.->|Success / Failure Action| ST`
+            },
+            table: {
+              headers: ["Building Block", "Responsibility"],
+              rows: [
+                ["<code>Store</code>", "Central immutable state container"],
+                ["<code>Actions</code>", "Events describing what happened"],
+                ["<code>Reducers</code>", "Pure functions computing new state"],
+                ["<code>Selectors</code>", "Memoized pure functions reading/deriving state"],
+                ["<code>Effects</code>", "Handle async side effects (HTTP, navigation, logging)"],
+                ["<code>Entity</code>", "Adapters for normalized collection CRUD"]
+              ]
+            },
+            tip: "Not every Angular app needs NgRx—adopt it when shared state complexity, team size, and auditability justify the boilerplate."
+          },
+          {
+            num: 116, title: "What are Actions in NgRx?",
+            summary: "Plain objects describing unique events that occurred (<code>[Source] Event</code>), carrying optional payloads via <code>props&lt;T&gt;()</code>.",
+            codes: [{
+              lang: "typescript", label: "employee.actions.ts",
+              code: `import { createAction, props } from '@ngrx/store';
+
+export const loadEmployees = createAction('[Employee] Load Employees');
+export const loadEmployeesSuccess = createAction(
+  '[Employee] Load Employees Success',
+  props<{ employees: Employee[] }>()
+);
+export const loadEmployeesFailure = createAction(
+  '[Employee] Load Employees Failure',
+  props<{ error: string }>()
+);`
+            }]
+          },
+          {
+            num: 117, title: "What are Reducers in NgRx?",
+            summary: "Pure, synchronous functions taking <code>(currentState, action)</code> and returning a brand-new immutable state object—never mutating state or calling APIs.",
+            codes: [{
+              lang: "typescript", label: "employee.reducer.ts",
+              code: `export interface EmployeeState {
+  employees: Employee[];
+  loading: boolean;
+}
+
+export const initialState: EmployeeState = { employees: [], loading: false };
+
+export const employeeReducer = createReducer(
+  initialState,
+  on(loadEmployees, state => ({ ...state, loading: true })),
+  on(loadEmployeesSuccess, (state, { employees }) => ({
+    ...state,
+    employees,
+    loading: false
+  }))
+);`
+            }]
+          },
+          {
+            num: 118, title: "What are Selectors in NgRx?",
+            summary: "Composable, memoized pure functions for reading and deriving slices of Store state without recomputing when input references haven't changed.",
+            codes: [{
+              lang: "typescript", label: "employee.selectors.ts",
+              code: `export const selectEmployeeState =
+  createFeatureSelector<EmployeeState>('employees');
+
+export const selectAllEmployees = createSelector(
+  selectEmployeeState,
+  state => state.employees
+);
+
+// In Component:
+employees$ = this.store.select(selectAllEmployees);`
+            }]
+          },
+          {
+            num: 119, title: "What are Effects in NgRx?",
+            summary: "RxJS streams listening to dispatched actions to isolate side effects (HTTP requests, routing, analytics) and dispatch resulting Success/Failure actions back to the Store.",
+            codes: [{
+              lang: "typescript", label: "employee.effects.ts",
+              code: `loadEmployees$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(loadEmployees),
+    switchMap(() =>
+      this.employeeService.getEmployees().pipe(
+        map(employees => loadEmployeesSuccess({ employees })),
+        catchError(error => of(loadEmployeesFailure({ error: error.message })))
+      )
+    )
+  )
+);`
+            }],
+            tip: "Always place <code>catchError</code> inside the <strong>inner</strong> Observable pipe—if the outer effect stream errors, the effect permanently stops listening!"
+          },
+          {
+            num: 120, title: "What is the difference between NgRx Store and BehaviorSubject?",
+            table: {
+              headers: ["NgRx Store", "BehaviorSubject / Signal Service"],
+              rows: [
+                ["Structured Redux architecture (Actions, Reducers, Effects, DevTools)", "Lightweight RxJS/Signal primitive inside a service"],
+                ["Built-in memoized selectors & strict immutability", "Manual updates & derived selection"],
+                ["Higher boilerplate; shines in large multi-team enterprise apps", "Minimal boilerplate; ideal for small-to-medium apps"]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: "mod-22", title: "Module 22: Component Architecture and Design", color: "emerald",
+        questions: [
+          {
+            num: 121, title: "What are Smart Components and Dumb Components?",
+            summary: "<strong>Smart (Container)</strong> components talk to services/stores and manage state; <strong>Dumb (Presentational)</strong> components receive data via inputs, emit events via outputs, and focus purely on UI rendering.",
+            codes: [{
+              lang: "typescript", label: "Smart Container + Dumb Presentational Component",
+              code: `// Smart Container
+@Component({
+  selector: 'app-employee-container',
+  standalone: true,
+  imports: [EmployeeListComponent],
+  template: \`
+    <app-employee-list
+      [employees]="employees"
+      (selected)="selectEmployee($event)" />
+  \`
+})
+export class EmployeeContainerComponent {
+  private service = inject(EmployeeService);
+  employees: Employee[] = [];
+  selectEmployee(id: number): void { console.log(id); }
+}
+
+// Dumb Presentational
+@Component({
+  selector: 'app-employee-list',
+  standalone: true,
+  template: \`
+    @for (employee of employees; track employee.id) {
+      <button (click)="selected.emit(employee.id)">{{ employee.name }}</button>
+    }
+  \`
+})
+export class EmployeeListComponent {
+  @Input() employees: Employee[] = [];
+  @Output() selected = new EventEmitter<number>();
+}`
+            }]
+          },
+          {
+            num: 122, title: "What is Component Reusability in Angular?",
+            summary: "Designing decoupled, configurable UI primitives (buttons, modals, tables, dropdowns, date pickers) driven by inputs, outputs, and content projection so they can be reused across features.",
+            codes: [{
+              lang: "typescript", label: "Reusable ButtonComponent",
+              code: `@Component({
+  selector: 'app-button',
+  standalone: true,
+  template: \`<button [disabled]="disabled" (click)="clicked.emit()">{{ label }}</button>\`
+})
+export class ButtonComponent {
+  @Input() label = 'Submit';
+  @Input() disabled = false;
+  @Output() clicked = new EventEmitter<void>();
+}`
+            }]
+          },
+          {
+            num: 123, title: "What is a Shared Module in Angular?",
+            summary: "A traditional NgModule convention grouping reusable UI components, directives, and pipes exported for feature modules. Avoid providing app-wide singleton services in SharedModule. In standalone Angular 18 apps, import shared standalone components directly."
+          },
+          {
+            num: 124, title: "What is the difference between Core Module and Shared Module?",
+            table: {
+              headers: ["Core Module (Convention)", "Shared Module (Convention)"],
+              rows: [
+                ["App-wide singletons & infrastructure (AuthService, Logging, ErrorHandler)", "Reusable UI building blocks (Buttons, Pipes, Directives)"],
+                ["Historically imported once in root AppModule", "Imported across multiple feature modules"]
+              ]
+            },
+            tip: "These are architectural conventions—not mandatory Angular constructs. In standalone apps, organize them cleanly under <code>core/</code> and <code>shared/</code> folders."
+          },
+          {
+            num: 125, title: "How do you design a scalable Angular application?",
+            summary: "Use feature-based folder organization, lazy-loaded routes, standalone components, centralized API/error handling, strict TypeScript, and clear separation between <code>core/</code>, <code>shared/</code>, and <code>features/</code>.",
+            codes: [{
+              lang: "bash", label: "Scalable Feature-Based Folder Structure",
+              code: `src/app/
+ ├── core/          # auth/, interceptors/, guards/, singleton services/
+ ├── shared/        # reusable components/, directives/, pipes/
+ ├── features/
+ │    ├── employees/  # components/, services/, models/, employee.routes.ts
+ │    ├── departments/
+ │    └── dashboard/
+ ├── app.component.ts
+ └── app.routes.ts`
+            }]
+          }
+        ]
+      },
+      {
+        id: "mod-23", title: "Module 23: Advanced Reactive Forms", color: "teal",
+        questions: [
+          {
+            num: 126, title: "What is ControlValueAccessor (CVA) in Angular?",
+            summary: "An interface bridging Angular Forms (<code>formControlName</code> / <code>ngModel</code>) with custom UI form components (custom dropdowns, date pickers, rich text editors).",
+            table: {
+              headers: ["CVA Method", "Purpose"],
+              rows: [
+                ["<code>writeValue(val)</code>", "Writes model value from Angular Form into the custom component"],
+                ["<code>registerOnChange(fn)</code>", "Registers callback to notify Angular when UI value changes"],
+                ["<code>registerOnTouched(fn)</code>", "Registers callback to mark control as touched on blur"],
+                ["<code>setDisabledState(isDisabled)</code>", "Syncs disabled state from FormControl to the UI"]
+              ]
+            },
+            codes: [{
+              lang: "typescript", label: "Custom ControlValueAccessor Component",
+              code: `@Component({
+  selector: 'app-custom-input',
+  standalone: true,
+  template: \`
+    <input [value]="value" [disabled]="disabled"
+           (input)="onInput($event)" (blur)="onTouched()" />
+  \`,
+  providers: [{
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => CustomInputComponent),
+    multi: true
+  }]
+})
+export class CustomInputComponent implements ControlValueAccessor {
+  value = '';
+  disabled = false;
+  onChange = (value: string) => {};
+  onTouched = () => {};
+
+  writeValue(value: string): void { this.value = value ?? ''; }
+  registerOnChange(fn: any): void { this.onChange = fn; }
+  registerOnTouched(fn: any): void { this.onTouched = fn; }
+  setDisabledState(disabled: boolean): void { this.disabled = disabled; }
+
+  onInput(event: Event): void {
+    this.value = (event.target as HTMLInputElement).value;
+    this.onChange(this.value);
+  }
+}`
+            }]
+          },
+          {
+            num: 127, title: "What are Async Validators in Angular?",
+            summary: "Validators returning an Observable or Promise for server-side checks (e.g., checking email availability). While running, control status becomes <code>PENDING</code>.",
+            codes: [{
+              lang: "typescript", label: "Async Email Availability Validator",
+              code: `export function emailExistsValidator(service: EmployeeService): AsyncValidatorFn {
+  return control => service.checkEmail(control.value).pipe(
+    map(exists => exists ? { emailExists: true } : null),
+    catchError(() => of(null))
+  );
+}
+
+email = new FormControl('', {
+  validators: [Validators.required, Validators.email],
+  asyncValidators: [emailExistsValidator(this.employeeService)],
+  updateOn: 'blur'
+});`
+            }],
+            tip: "The returned Observable MUST complete after emitting. Use <code>updateOn: 'blur'</code> to prevent firing API calls on every keystroke."
+          },
+          {
+            num: 128, title: "What is Dynamic Form Creation in Angular?",
+            summary: "Adding or removing controls dynamically at runtime using <code>FormArray</code> (skills lists, multiple addresses, configurable forms).",
+            codes: [{
+              lang: "typescript", label: "Dynamic FormArray Controls",
+              code: `form = new FormGroup({
+  name: new FormControl(''),
+  skills: new FormArray([new FormControl('Java')])
+});
+
+get skills(): FormArray { return this.form.get('skills') as FormArray; }
+addSkill(): void { this.skills.push(new FormControl('')); }
+removeSkill(index: number): void { this.skills.removeAt(index); }`
+            }]
+          },
+          {
+            num: 129, title: "What is updateOn in Angular Forms?",
+            summary: "Configures when a control updates its value and runs validation: <code>'change'</code> (default, every input), <code>'blur'</code> (on focus loss—great for async validators), or <code>'submit'</code> (only when form submits)."
+          },
+          {
+            num: 130, title: "What is the difference between dirty, touched, pristine and untouched?",
+            table: {
+              headers: ["State Pair", "Meaning"],
+              rows: [
+                ["<code>pristine</code> vs <code>dirty</code>", "Whether the user has modified the control's value"],
+                ["<code>untouched</code> vs <code>touched</code>", "Whether the user has focused and blurred the control"]
+              ]
+            },
+            tip: "A control can be <code>dirty</code> while still <code>untouched</code> (user typed into it but hasn't blurred yet)."
+          }
+        ]
+      },
+      {
+        id: "mod-24", title: "Module 24: Advanced Routing Architecture", color: "sky",
+        questions: [
+          {
+            num: 131, title: "What is Nested Routing in Angular?",
+            summary: "Allows parent routes to declare <code>children</code> routes rendered inside a child <code>&lt;router-outlet&gt;</code>—ideal for shared dashboard shells and hierarchical pages (<code>/admin/users</code>, <code>/admin/roles</code>).",
+            codes: [{
+              lang: "typescript", label: "Nested Child Routes",
+              code: `export const routes: Routes = [{
+  path: 'admin',
+  component: AdminComponent,
+  children: [
+    { path: 'users', component: UsersComponent },
+    { path: 'roles', component: RolesComponent }
+  ]
+}];`
+            }]
+          },
+          {
+            num: 132, title: "What is Route Reuse Strategy?",
+            summary: "An Angular Router hook (<code>shouldDetach</code>, <code>store</code>, <code>shouldAttach</code>, <code>retrieve</code>, <code>shouldReuseRoute</code>) that caches detached component trees instead of destroying them—preserving search filters, scroll position, or tab state.",
+            tip: "Use custom <code>RouteReuseStrategy</code> carefully—cached component trees retain memory and active subscriptions."
+          },
+          {
+            num: 133, title: "What is Relative Navigation in Angular?",
+            summary: "Navigates relative to the current <code>ActivatedRoute</code> using <code>{ relativeTo: this.route }</code> (e.g., <code>['../departments']</code>) instead of hardcoding root-absolute paths."
+          },
+          {
+            num: 134, title: "What is Preloading vs Lazy Loading?",
+            table: {
+              headers: ["Lazy Loading", "Preloading"],
+              rows: [
+                ["Fetches feature chunk only when user navigates to it", "Fetches lazy chunks in background right after app bootstrap"],
+                ["Minimizes initial load & unused bandwidth", "Eliminates wait time on subsequent navigations"]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: "mod-25", title: "Module 25: Angular Security", color: "indigo",
+        questions: [
+          {
+            num: 135, title: "How do you implement JWT Authentication in Angular?", a18: true,
+            summary: "Authenticate via login API, store/manage the token securely, attach <code>Authorization: Bearer &lt;token&gt;</code> via a functional <code>HttpInterceptorFn</code>, and always enforce real validation/authorization on the backend.",
+            diagram: {
+              title: "JWT Authentication Flow",
+              code: `sequenceDiagram
+    participant U as User
+    participant A as Angular App
+    participant B as Backend API
+    U->>A: Enter username / password
+    A->>B: POST /api/auth/login
+    B-->>A: Access Token (JWT)
+    A->>B: API Request + Bearer Token (via Interceptor)
+    B->>B: Validate JWT & Permissions
+    B-->>A: Protected JSON Response
+    A-->>U: Render Data`
+            },
+            codes: [{
+              lang: "typescript", label: "Functional JWT Auth Interceptor",
+              code: `export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = inject(AuthService).getAccessToken();
+  if (!token) return next(req);
+
+  const authReq = req.clone({
+    setHeaders: { Authorization: \`Bearer \${token}\` }
+  });
+  return next(authReq);
+};`
+            }]
+          },
+          {
+            num: 136, title: "Where should JWT tokens be stored in Angular?",
+            table: {
+              headers: ["Storage Option", "Pros", "Security Trade-offs"],
+              rows: [
+                ["<code>LocalStorage</code>", "Persists across tabs & reloads", "Readable by JS — vulnerable to XSS token theft"],
+                ["<code>SessionStorage</code>", "Cleared when tab closes", "Also readable by JS (XSS risk)"],
+                ["<code>In-Memory</code>", "Not persisted in browser storage", "Lost on page reload (needs silent refresh)"],
+                ["<code>HttpOnly Cookie</code>", "Inaccessible to JavaScript (XSS-safe)", "Requires CSRF protection (SameSite + CSRF token)"]
+              ]
+            },
+            tip: "Best practice: short-lived access token in memory + refresh token in an <code>HttpOnly, Secure, SameSite</code> cookie with rotation."
+          },
+          {
+            num: 137, title: "What is the difference between Authentication and Authorization?",
+            table: {
+              headers: ["Authentication", "Authorization"],
+              rows: [
+                ["Verifies identity (<em>Who are you?</em>)", "Checks permissions (<em>What can you do?</em>)"],
+                ["Login credentials / JWT verification", "Role/policy checks (Admin vs Manager vs Employee)"]
+              ]
+            }
+          },
+          {
+            num: 138, title: "What is CSRF? How can Angular applications prevent it?", a18: true,
+            summary: "Cross-Site Request Forgery tricks an authenticated browser into sending unintended cookie-authenticated requests. Prevent with <code>SameSite</code> cookies, Origin checks, and Angular's built-in XSRF token support.",
+            codes: [{
+              lang: "typescript", label: "Configuring XSRF Protection in Angular 18",
+              code: `bootstrapApplication(AppComponent, {
+  providers: [
+    provideHttpClient(
+      withXsrfConfiguration({
+        cookieName: 'XSRF-TOKEN',
+        headerName: 'X-XSRF-TOKEN'
+      })
+    )
+  ]
+});`
+            }]
+          },
+          {
+            num: 139, title: "What is DomSanitizer in Angular?",
+            summary: "Angular's built-in security service for sanitizing values bound into dangerous DOM sinks (<code>innerHTML</code>, <code>iframe [src]</code>, URLs, styles).",
+            tip: "Never pass untrusted user input to <code>bypassSecurityTrustHtml()</code> or <code>bypassSecurityTrustResourceUrl()</code>."
+          }
+        ]
+      },
+      {
+        id: "mod-26", title: "Module 26: Advanced Performance Optimization", color: "violet",
+        questions: [
+          {
+            num: 140, title: "What is Virtual Scrolling in Angular?",
+            summary: "Renders only the visible viewport slice (plus a small buffer) of massive lists using <code>@angular/cdk/scrolling</code>—keeping DOM node count small even for 100,000 items.",
+            codes: [{
+              lang: "html", label: "Angular CDK Virtual Scroll Viewport",
+              code: `<cdk-virtual-scroll-viewport itemSize="50" class="viewport">
+  <div *cdkVirtualFor="let employee of employees">
+    {{ employee.name }}
+  </div>
+</cdk-virtual-scroll-viewport>`
+            }],
+            tip: "Virtual scrolling optimizes frontend DOM rendering—it complements, rather than replaces, server-side pagination."
+          },
+          {
+            num: 141, title: "What is Tree Shaking in Angular?",
+            summary: "Dead-code elimination during production builds that strips unused exports, services (<code>providedIn: 'root'</code>), and library code from final bundles."
+          },
+          {
+            num: 142, title: "What is AOT Compilation and how does it improve performance?",
+            summary: "Ahead-of-Time compilation compiles Angular templates into optimized JS at build time—catching template errors early, accelerating browser startup, and eliminating the need to ship the template compiler."
+          },
+          {
+            num: 143, title: "What is Angular Bundle Analysis?",
+            summary: "Inspecting production bundle stats (<code>ng build --configuration production --stats-json</code>) to spot bloated dependencies, duplicate packages, and eager imports—then optimizing with lazy loading, <code>@defer</code>, and bundle budgets."
+          },
+          {
+            num: 144, title: "What is Web Worker in Angular?",
+            summary: "Offloads heavy CPU-bound computations (large dataset parsing, complex math, image processing) to a background thread so the main UI thread never freezes. Generate via <code>ng generate web-worker app</code>.",
+            codes: [{
+              lang: "typescript", label: "Communicating with a Web Worker",
+              code: `const worker = new Worker(new URL('./app.worker', import.meta.url));
+worker.postMessage({ data: [10, 20, 30] });
+worker.onmessage = ({ data }) => console.log('Worker result:', data);`
+            }],
+            tip: "Web Workers cannot access the DOM directly—they communicate with the main thread via <code>postMessage()</code>."
+          }
+        ]
+      },
+      {
+        id: "mod-27", title: "Module 27: Angular Testing", color: "fuchsia",
+        questions: [
+          {
+            num: 145, title: "How do you test HTTP requests in Angular?", a18: true,
+            summary: "Use <code>provideHttpClientTesting()</code> and <code>HttpTestingController</code> (<code>expectOne</code>, <code>flush</code>, <code>verify</code>) to intercept and assert HTTP calls without hitting a real server.",
+            codes: [{
+              lang: "typescript", label: "Testing EmployeeService with HttpTestingController",
+              code: `TestBed.configureTestingModule({
+  providers: [
+    EmployeeService,
+    provideHttpClient(),
+    provideHttpClientTesting()
+  ]
+});
+
+const service = TestBed.inject(EmployeeService);
+const httpMock = TestBed.inject(HttpTestingController);
+
+service.getEmployees().subscribe(data => expect(data).toEqual(mockEmployees));
+
+const req = httpMock.expectOne('/api/employees');
+expect(req.request.method).toBe('GET');
+req.flush(mockEmployees);
+httpMock.verify();`
+            }]
+          },
+          {
+            num: 146, title: "What is the difference between Mock, Stub and Spy?",
+            table: {
+              headers: ["Test Double", "Purpose"],
+              rows: [
+                ["<code>Mock</code>", "Verifies expected interactions/calls with pre-programmed behavior"],
+                ["<code>Stub</code>", "Returns canned/hardcoded responses to isolate the unit under test"],
+                ["<code>Spy</code>", "Tracks call arguments/counts and can wrap or override real methods (e.g., <code>jasmine.createSpyObj</code>)"]
+              ]
+            }
+          },
+          {
+            num: 147, title: "What is the difference between Unit Testing and Integration Testing in Angular?",
+            table: {
+              headers: ["Unit Testing", "Integration Testing"],
+              rows: [
+                ["Tests an isolated class/method/pipe/validator", "Tests multiple units collaborating (Component + Service + Router + Forms)"],
+                ["Heavy use of mocks & stubs; very fast", "Uses real integrated collaborators; verifies end-to-end flows"]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: "mod-28", title: "Module 28: Real-World Angular Scenario-Based Questions", color: "rose",
+        questions: [
+          {
+            num: 148, title: "Your Angular application is loading very slowly. How would you investigate and optimize it?",
+            summary: "Always <strong>measure first</strong> before optimizing, then target the real bottleneck systematically:",
+            bullets: [
+              "<strong>1. Profile:</strong> Chrome DevTools Network & Performance tabs, Lighthouse, and <code>--stats-json</code> bundle analysis.",
+              "<strong>2. Optimize Loading:</strong> Route-level lazy loading, <code>@defer</code> for heavy below-the-fold widgets, image optimization, removing unused libraries.",
+              "<strong>3. Optimize Rendering:</strong> <code>OnPush</code>, Signals, <code>@for (...; track id)</code>, CDK Virtual Scrolling, avoiding expensive methods in templates.",
+              "<strong>4. Optimize APIs:</strong> Debounce search, server-side pagination, deduplicate calls with <code>shareReplay</code>, slim payloads."
+            ]
+          },
+          {
+            num: 149, title: "Two components need the same API data. How would you avoid duplicate API calls?",
+            summary: "Expose a shared stream from a root-provided service using <code>shareReplay({ bufferSize: 1, refCount: true })</code> (or store the result in a Signal / NgRx Store).",
+            codes: [{
+              lang: "typescript", label: "Deduplicating API Requests in a Shared Service",
+              code: `@Injectable({ providedIn: 'root' })
+export class EmployeeService {
+  private http = inject(HttpClient);
+  private employees$ = this.http.get<Employee[]>('/api/employees').pipe(
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
+
+  getEmployees(): Observable<Employee[]> {
+    return this.employees$;
+  }
+}`
+            }],
+            tip: "Mention cache invalidation, manual refresh triggers, error recovery, and user-specific logout resets at 5 YOE."
+          },
+          {
+            num: 150, title: "How would you design an Angular application for a large enterprise project?",
+            summary: "Adopt a modular <strong>feature-based architecture</strong> with standalone components, lazy-loaded feature routes, strict TypeScript, ESLint, and right-sized state management.",
+            table: {
+              headers: ["Architectural Area", "Enterprise Standard"],
+              rows: [
+                ["Structure", "<code>core/</code> (auth, interceptors, guards), <code>shared/</code> (UI kit), <code>features/</code> (domain slices)"],
+                ["Components & Routing", "Standalone components, Smart/Dumb split, lazy-loaded routes"],
+                ["State & API", "Signals / RxJS services by default; NgRx where complex shared state justifies it"],
+                ["Performance & Quality", "<code>OnPush</code>, <code>@defer</code>, AOT, Unit + Integration tests, CI/CD budgets"]
+              ]
+            },
+            tip: "Avoid over-engineering: choose tools (like NgRx) based on actual team size, domain complexity, and business requirements."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE & UTILITIES
+    // =========================================================================
+    const TOTAL_QUESTIONS = MODULES.reduce((sum, m) => sum + m.questions.length, 0);
+    let mastered = JSON.parse(localStorage.getItem('ang18_mastered_v1') || '[]');
+    let currentFilter = 'all';
+    let currentBatch = 'all';
+    let flashcardMode = false;
+
+    const escapeHtml = (str) => str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderRoadmap() {
+      document.getElementById('roadmapBody').innerHTML = ROADMAP.map(([mod, topics]) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-2 font-semibold text-rose-600 dark:text-rose-400">${mod}</td>
+          <td class="px-4 py-2">${topics}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderModules() {
+      const container = document.getElementById('modulesContainer');
+      const toc = document.getElementById('tocNav');
+      let tocHtml = `
+        <a href="#sec-expectations" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">🎯 5 YOE Expectations</a>
+        <a href="#sec-roadmap" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">🗺️ 20-Module Roadmap</a>
+        <div class="my-2 border-t border-slate-200 dark:border-slate-800"></div>
+      `;
+
+      MODULES.forEach((mod, modIdx) => {
+        const firstQ = mod.questions[0].num;
+        const lastQ = mod.questions[mod.questions.length - 1].num;
+        const rangeLabel = `Q${firstQ}–Q${lastQ}`;
+        const openByDefault = modIdx === 0 || modIdx === 18 ? 'open' : '';
+
+        tocHtml += `
+          <details class="toc-group mb-1" ${openByDefault}>
+            <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 select-none">
+              <span class="truncate pr-2">${mod.title.replace(/^Module /, 'M')}</span>
+              <span class="flex items-center gap-1 shrink-0 text-[10px] font-mono text-slate-400">
+                ${rangeLabel}
+                <span class="toc-chevron inline-block transition-transform duration-150">▸</span>
+              </span>
+            </summary>
+            <div class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+              ${mod.questions.map(q => `<a href="#q-${q.num}" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">Q${q.num}. ${q.title}</a>`).join('')}
+            </div>
+          </details>
+        `;
+
+        const cardsHtml = mod.questions.map(q => {
+          const summaryHtml = q.summary ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-inline">${q.summary}</p>` : '';
+
+          const bulletsHtml = q.bullets ? `
+            <ul class="list-disc list-inside space-y-1.5 text-sm text-slate-600 dark:text-slate-300 prose-inline">
+              ${q.bullets.map(b => `<li>${b}</li>`).join('')}
+            </ul>
+          ` : '';
+
+          const tableHtml = q.table ? `
+            <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr>${q.table.headers.map(h => `<th class="px-4 py-2.5">${h}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 prose-inline">
+                  ${q.table.rows.map(r => `<tr>${r.map((cell, ci) => `<td class="px-4 py-2 ${ci === 0 ? 'font-medium' : ''}">${cell}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '';
+
+          const diagramHtml = q.diagram ? `
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>${q.diagram.title}</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">${q.diagram.code}<\/script>
+              <div class="diagram-render p-4 min-h-[120px] flex items-center justify-center"></div>
+            </div>
+          ` : '';
+
+          const codesHtml = q.codes ? q.codes.map(c => `
+            <div class="code-container rounded-xl overflow-hidden border border-[#333333]">
+              <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                <span class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full ${c.lang === 'html' ? 'bg-orange-400' : c.lang === 'bash' ? 'bg-emerald-400' : 'bg-sky-400'}"></span>
+                  ${c.label}
+                </span>
+                <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans font-medium transition">Copy</button>
+              </div>
+              <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-${c.lang === 'html' ? 'xml' : c.lang === 'bash' ? 'bash' : 'typescript'}">${escapeHtml(c.code)}</code></pre>
+            </div>
+          `).join('') : '';
+
+          const tipHtml = q.tip ? `
+            <div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-500 p-3.5 rounded-r-lg text-xs sm:text-sm text-slate-700 dark:text-slate-300 prose-inline">
+              <strong class="text-indigo-800 dark:text-indigo-300">Interview Point:</strong> ${q.tip}
+            </div>
+          ` : '';
+
+          return `
+            <article id="q-${q.num}" data-q="${q.num}" data-a18="${q.a18 ? 'true' : 'false'}" class="q-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                <div class="flex flex-wrap items-center gap-2.5 cursor-pointer" onclick="toggleSingleAnswer(${q.num})">
+                  <span class="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 font-mono text-xs font-bold">Q${q.num}</span>
+                  <h3 class="text-base sm:text-lg font-bold">${q.title}</h3>
+                  ${q.a18 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/40 dark:text-fuchsia-300">Angular 18</span>' : ''}
+                </div>
+                <button onclick="toggleMastered(${q.num})" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+              </div>
+              <div class="q-answer space-y-4" id="ans-${q.num}">
+                ${summaryHtml}
+                ${bulletsHtml}
+                ${diagramHtml}
+                ${tableHtml}
+                ${codesHtml}
+                ${tipHtml}
+              </div>
+              <button onclick="toggleSingleAnswer(${q.num})" class="reveal-btn hidden w-full py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                👁 Click to Reveal Answer
+              </button>
+            </article>
+          `;
+        }).join('');
+
+        container.insertAdjacentHTML('beforeend', `
+          <section id="${mod.id}" class="module-section space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight border-l-4 border-rose-500 pl-3">${mod.title}</h2>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${rangeLabel}</span>
+            </div>
+            <div class="space-y-5">${cardsHtml}</div>
+          </section>
+        `);
+      });
+
+      tocHtml += `
+        <div class="pt-3 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Reference & Revision</div>
+        <a href="#sec-a18-status" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Angular 18 Feature Status</a>
+        <a href="#sec-quick-rev-51-100" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Quick Revision (Q51–Q100)</a>
+        <a href="#sec-quick-rev-101-150" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Quick Revision (Q101–Q150)</a>
+      `;
+      toc.innerHTML = tocHtml;
+      toc.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          if (window.innerWidth < 1024) toggleMobileSidebar();
+        });
+      });
+    }
+
+    // =========================================================================
+    // INTERACTIONS & CLIPBOARD
+    // =========================================================================
+    function copyTextToClipboard(text, message) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyCodeBlock(btn) {
+      const code = btn.closest('.code-container').querySelector('pre code').textContent;
+      copyTextToClipboard(code, 'Snippet copied!');
+    }
+
+    function copyMermaid(btn) {
+      const code = btn.closest('.diagram-card').querySelector('.mermaid-source').textContent.trim();
+      copyTextToClipboard(code, 'Mermaid diagram copied!');
+    }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      document.getElementById('modalTitle').textContent = card.querySelector('.diagram-header span').textContent;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = card.querySelector('.diagram-render').innerHTML;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) {
+        svgEl.style.width = '100%';
+        svgEl.style.maxWidth = '900px';
+        svgEl.style.height = 'auto';
+      }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    // Flashcard Mode (Hide/Reveal Answers)
+    function toggleAllAnswers() {
+      flashcardMode = !flashcardMode;
+      const btn = document.getElementById('collapseBtn');
+      btn.textContent = flashcardMode ? '📖 Study Mode (Show All)' : '👁 Flashcard Mode';
+      document.querySelectorAll('.q-card').forEach(card => {
+        card.querySelector('.q-answer').classList.toggle('hidden', flashcardMode);
+        card.querySelector('.reveal-btn').classList.toggle('hidden', !flashcardMode);
+      });
+    }
+
+    function toggleSingleAnswer(num) {
+      const card = document.getElementById(`q-${num}`);
+      const ans = card.querySelector('.q-answer');
+      const rev = card.querySelector('.reveal-btn');
+      const isHidden = ans.classList.toggle('hidden');
+      rev.classList.toggle('hidden', !isHidden);
+    }
+
+    // Mastery Tracking
+    function toggleMastered(num) {
+      mastered = mastered.includes(num) ? mastered.filter(x => x !== num) : [...mastered, num];
+      localStorage.setItem('ang18_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+      applyFilters();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.q-card').forEach(card => {
+        const num = Number(card.dataset.q);
+        const btn = card.querySelector('.master-btn');
+        const isDone = mastered.includes(num);
+        if (isDone) {
+          btn.textContent = '✓ Mastered';
+          btn.className = 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition';
+        } else {
+          btn.textContent = '☐ Master';
+          btn.className = 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        }
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${TOTAL_QUESTIONS}`;
+      document.getElementById('progressBar').style.width = `${Math.round((mastered.length / TOTAL_QUESTIONS) * 100)}%`;
+    }
+
+    // Filters & Search
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-rose-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${filter}`);
+      active.classList.add('bg-rose-600', 'text-white');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      applyFilters();
+    }
+
+    function setBatch(batch) {
+      currentBatch = batch;
+      document.querySelectorAll('.batch-btn').forEach(b => {
+        b.classList.remove('bg-slate-800', 'text-white', 'dark:bg-slate-200', 'dark:text-slate-900');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`batch-${batch}`);
+      active.classList.add('bg-slate-800', 'text-white', 'dark:bg-slate-200', 'dark:text-slate-900');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let visibleCount = 0;
+
+      document.querySelectorAll('.q-card').forEach(card => {
+        const num = Number(card.dataset.q);
+        const isA18 = card.dataset.a18 === 'true';
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        let filterMatch = true;
+        if (currentFilter === 'unmastered') filterMatch = !mastered.includes(num);
+        if (currentFilter === 'a18') filterMatch = isA18;
+
+        let batchMatch = true;
+        if (currentBatch === '1') batchMatch = num >= 1 && num <= 50;
+        if (currentBatch === '2') batchMatch = num >= 51 && num <= 100;
+        if (currentBatch === '3') batchMatch = num >= 101 && num <= 150;
+
+        const show = textMatch && filterMatch && batchMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visibleCount++;
+      });
+
+      // Hide empty module headings when filtering
+      document.querySelectorAll('.module-section').forEach(sec => {
+        const anyVisible = Array.from(sec.querySelectorAll('.q-card')).some(c => c.style.display !== 'none');
+        sec.style.display = anyVisible ? '' : 'none';
+      });
+
+      document.getElementById('visibleCountBadge').textContent = `Showing ${visibleCount} / ${TOTAL_QUESTIONS} questions`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('backToTopBtn');
+      const show = window.scrollY > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+    });
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // THEME & MERMAID RENDERING
+    // =========================================================================
+    function initTheme() {
+      const saved = localStorage.getItem('ang18_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ang18_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#f43f5e',
+          lineColor: '#94a3b8'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#e11d48',
+          lineColor: '#475569'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        try {
+          const { svg } = await mermaid.render(`ang-mmd-${seed}-${idx++}`, srcEl.textContent.trim());
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // Bootstrap
+    renderRoadmap();
+    renderModules();
+    updateMasteredUI();
+    initTheme();
+
+    // Apply VS Code Dark+ highlighting to all TypeScript & HTML blocks
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code').forEach(el => {
+        hljs.highlightElement(el);
+      });
+    }
+  </script>
+</body>
+</html>
