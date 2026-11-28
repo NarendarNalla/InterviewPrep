@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Regex — Complete Interview Cheat Sheet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    section, article { scroll-margin-top: 5rem; }
+
+    /* VS Code Dark+ Theme for Java Snippets */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_ { color: #dcdcaa; }
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+    .vscode-editor .hljs-operator,
+    .vscode-editor .hljs-punctuation { color: #d4d4d4; }
+
+    /* Inline code */
+    .prose-inline code {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      padding: 0.1rem 0.36rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .dark .prose-inline code {
+      background: rgba(52, 211, 153, 0.18);
+      color: #6ee7b7;
+    }
+
+    /* Collapsible sidebar groups */
+    details.toc-group > summary { list-style: none; cursor: pointer; }
+    details.toc-group > summary::-webkit-details-marker { display: none; }
+    details.toc-group[open] .toc-chevron { transform: rotate(90deg); }
+
+    /* Regex match highlight pill */
+    mark.rgx-hit {
+      background-color: rgba(16, 185, 129, 0.25);
+      color: #065f46;
+      border-bottom: 2px solid #10b981;
+      border-radius: 3px;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+    .dark mark.rgx-hit {
+      background-color: rgba(16, 185, 129, 0.32);
+      color: #a7f3d0;
+      border-bottom-color: #34d399;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-600 to-cyan-500 flex items-center justify-center text-white font-extrabold text-xs shadow-sm font-mono">
+            RGX
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Java Regex Guide</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">8 Sections • Interview Sheet</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Mastery Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Topics Mastered</span>
+          <span id="progressText" class="font-semibold text-emerald-600 dark:text-emerald-400">0 / 41</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search split, \\d+, Matcher..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="mt-2.5 grid grid-cols-3 gap-1">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-emerald-600 text-white transition">All</button>
+        <button onclick="setFilter('basics')" id="filter-basics" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Basics/API</button>
+        <button onclick="setFilter('interview')" id="filter-interview" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Interview</button>
+        <button onclick="setFilter('dsa')" id="filter-dsa" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">DSA</button>
+        <button onclick="setFilter('revision')" id="filter-revision" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Revision</button>
+        <button onclick="setFilter('unmastered')" id="filter-unmastered" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">To Study</button>
+      </div>
+    </div>
+
+    <!-- Dynamic TOC -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"></nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 relative">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">Java Regex</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300 font-semibold">Pattern &amp; Matcher</span>
+          <span id="visibleCountBadge" class="text-slate-500 dark:text-slate-400 font-medium">Showing 41 / 41 topics</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Live Scroll Progress Percentage Pill -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300" title="Page reading progress">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="scrollPercentText">0%</span>
+        </div>
+        <button onclick="toggleFlashcardMode()" id="flashcardBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          👁 Flashcard Mode
+        </button>
+        <a href="#sec-lab" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">⚡ Regex Lab</a>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+
+      <!-- Thin Reading Progress Bar along Header Bottom -->
+      <div class="absolute bottom-0 left-0 w-full h-[3px] bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+        <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 transition-[width] duration-75" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-slate-900 to-cyan-950 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10 space-y-3">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium">
+            <span>☕ Java Regular Expressions</span>
+            <span>•</span>
+            <span>String API + Pattern &amp; Matcher</span>
+            <span>•</span>
+            <span>DSA &amp; Interview Patterns</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">JAVA REGEX — INTERVIEW CHEAT SHEET</h1>
+          <p class="text-emerald-100 text-sm sm:text-base max-w-3xl">
+            Complete reference covering basic regex symbols, Java String regex methods, Pattern &amp; Matcher, 15 must-know interview patterns, 10 DSA string tricks, Java escaping rules, and quick revision tables.
+          </p>
+          <div class="pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">8</div>
+              <div class="text-[11px] text-emerald-100/80">Structured Sections</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">25</div>
+              <div class="text-[11px] text-emerald-100/80">Interview &amp; DSA Patterns</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">Live</div>
+              <div class="text-[11px] text-emerald-100/80">Java Regex Sandbox</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">6</div>
+              <div class="text-[11px] text-emerald-100/80">Output Predictor Qs</div>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-cyan-400/20 blur-3xl"></div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- INTERACTIVE JAVA REGEX SANDBOX & OUTPUT PREDICTOR LAB                 -->
+      <!-- ===================================================================== -->
+      <section id="sec-lab" class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">⚡</span> Interactive Java Regex Playground &amp; Predictor</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Test any regex live to compare <code>matches()</code>, <code>find()</code>, <code>lookingAt()</code>, <code>replaceAll()</code>, and see the exact Java escaped string literal.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <!-- Lab Tabs -->
+          <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-emerald-50 via-cyan-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-3 pt-3 gap-1.5">
+            <button onclick="switchLabTab('tester')" id="labtab-tester" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 border-t-2 border-x border-t-emerald-500 border-slate-200 dark:border-slate-800 -mb-px">
+              1. Live Java Regex Tester
+            </button>
+            <button onclick="switchLabTab('predictor')" id="labtab-predictor" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+              2. Java Regex Output Predictor Quiz (6 Qs)
+            </button>
+          </div>
+
+          <!-- TAB 1: LIVE JAVA REGEX TESTER -->
+          <div id="labpanel-tester" class="p-5 sm:p-6 space-y-4">
+            <!-- Presets -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">Presets:</span>
+              <button onclick="applyRegexPreset('digits')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">Extract Digits</button>
+              <button onclick="applyRegexPreset('special')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">Remove Special</button>
+              <button onclick="applyRegexPreset('dupWords')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">Duplicate Words</button>
+              <button onclick="applyRegexPreset('dupChars')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">Repeated Chars</button>
+              <button onclick="applyRegexPreset('email')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">Email Format</button>
+              <button onclick="applyRegexPreset('lookingAt')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">matches vs lookingAt</button>
+            </div>
+
+            <!-- Inputs -->
+            <div class="grid md:grid-cols-3 gap-3">
+              <div>
+                <label for="rgxPattern" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Regex Pattern (raw)</label>
+                <input id="rgxPattern" type="text" value="\d+" oninput="runRegexTester()" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono font-bold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label for="rgxInput" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Test String</label>
+                <input id="rgxInput" type="text" value="Java123Spring456Boot789" oninput="runRegexTester()" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label for="rgxReplace" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">replaceAll() Replacement</label>
+                <input id="rgxReplace" type="text" value="" placeholder="e.g. $1 or *" oninput="runRegexTester()" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+
+            <!-- Status Badges -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] uppercase text-slate-400 font-sans font-bold">matches()</div>
+                <div id="resMatches" class="mt-0.5 font-extrabold text-sm">false</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] uppercase text-slate-400 font-sans font-bold">find()</div>
+                <div id="resFind" class="mt-0.5 font-extrabold text-sm">true</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] uppercase text-slate-400 font-sans font-bold">lookingAt()</div>
+                <div id="resLookingAt" class="mt-0.5 font-extrabold text-sm">false</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] uppercase text-slate-400 font-sans font-bold">Java String Literal</div>
+                <div id="resJavaLiteral" class="mt-0.5 font-bold text-xs text-amber-600 dark:text-amber-400 truncate">"\\d+"</div>
+              </div>
+            </div>
+
+            <!-- Highlighted Output + Groups + replaceAll -->
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Highlighted Matches (find)</div>
+                <div id="resHighlighted" class="font-mono text-sm break-all leading-relaxed p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 pt-1">Matched Groups</div>
+                <div id="resGroups" class="flex flex-wrap gap-1.5 text-xs font-mono"></div>
+              </div>
+              <div class="rounded-xl bg-[#1e1e1e] border border-[#333333] p-4 font-mono text-xs text-slate-200 space-y-2.5">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold mb-1">replaceAll() Output</div>
+                  <div id="resReplaceOut" class="text-slate-100 break-all bg-[#252526] px-3 py-2 rounded-lg border border-[#333333]"></div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold mb-1">split() Tokens</div>
+                  <div id="resSplitOut" class="text-slate-300 break-all bg-[#252526] px-3 py-2 rounded-lg border border-[#333333]"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: OUTPUT PREDICTOR QUIZ -->
+          <div id="labpanel-predictor" class="hidden p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Test your Java Regex intuition on common interview traps.</p>
+              <span id="predictorScore" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">0 / 6 Correct</span>
+            </div>
+            <div id="predictorGrid" class="grid md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTIONS 1 TO 8: ALL CONTENT PARSED VERBATIM                          -->
+      <!-- ===================================================================== -->
+      <div id="sectionsContainer" class="space-y-12 pb-12"></div>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <!-- ========================================================================= -->
+  <!-- VERBATIM SOURCE CONTENT (SECTIONS 1–8 — EXACT WORDING & SENTENCE FRAMING) -->
+  <!-- ========================================================================= -->
+  <script id="verbatimSource" type="text/plain">
+## 1. BASIC REGEX SYMBOLS
+
+### 1.1 Character Classes
+
+| Regex | Meaning | Example |
+|---|---|---|
+| `\d` | Digit (0–9) | `123` |
+| `\D` | Non-digit | `abc` |
+| `\w` | Word character `[a-zA-Z0-9_]` | `abc_123` |
+| `\W` | Non-word character | `@#$` |
+| `\s` | Whitespace (space, tab, newline) | `" "` |
+| `\S` | Non-whitespace | `abc` |
+| `.` | Any character except line terminators by default | `a`, `1`, `@` |
+
+### 1.2 Quantifiers
+
+| Regex | Meaning | Example |
+|---|---|---|
+| `+` | One or more | `a+` → `a`, `aa`, `aaa` |
+| `*` | Zero or more | `a*` → `""`, `a`, `aaa` |
+| `?` | Zero or one | `a?` → `""`, `a` |
+| `{n}` | Exactly n times | `\d{4}` |
+| `{n,}` | At least n times | `\d{2,}` |
+| `{n,m}` | Between n and m times | `\d{2,5}` |
+
+### 1.3 Anchors
+
+| Regex | Meaning | Example |
+|---|---|---|
+| `^` | Start of string/line | `^Hello` |
+| `$` | End of string/line | `World$` |
+| `\b` | Word boundary | `\bJava\b` |
+| `\B` | Not a word boundary | `\Bcat` |
+
+### 1.4 Character Sets
+
+| Regex | Meaning | Example |
+|---|---|---|
+| `[abc]` | a OR b OR c | `[abc]` |
+| `[^abc]` | Anything except a, b, c | `[^abc]` |
+| `[a-z]` | Lowercase letters | `a` to `z` |
+| `[A-Z]` | Uppercase letters | `A` to `Z` |
+| `[0-9]` | Digits | `0` to `9` |
+| `[a-zA-Z]` | Any English letter | `Java` |
+| `[a-zA-Z0-9]` | Alphanumeric | `Java123` |
+| `[a-z]+` | One or more lowercase letters | `hello` |
+| `[0-9]*` | Zero or more digits | `123` |
+
+### 1.5 Grouping and Alternation
+
+| Regex | Meaning | Example |
+|---|---|---|
+| `(abc)` | Capture group | `(ab)+` |
+| `(a\|b)` | a OR b | `(cat\|dog)` |
+| `(ab)+` | Repeat group | `ab`, `abab` |
+| `(?:abc)` | Non-capturing group | `(?:ab)+` |
+
+---
+
+## 2. JAVA STRING REGEX METHODS
+
+### 2.1 matches()
+
+Checks whether the entire string matches the regex.
+
+```java
+String s = "12345";
+
+System.out.println(s.matches("\\d+"));       // true
+System.out.println(s.matches("\\d{5}"));     // true
+System.out.println(s.matches("[a-z]+"));     // false
+```
+
+**Interview trick:** `matches()` checks the complete string, not just a substring.
+
+### 2.2 split()
+
+Splits a string using a regex delimiter.
+
+```java
+String s = "Java,Python,Spring";
+
+String[] arr = s.split(",");
+
+// [Java, Python, Spring]
+```
+
+More examples:
+
+```java
+String s1 = "Java Python Spring";
+
+String[] a1 = s1.split("\\s+");
+// [Java, Python, Spring]
+
+
+String s2 = "apple123banana456orange";
+
+String[] a2 = s2.split("\\d+");
+// [apple, banana, orange]
+
+
+String s3 = "Java@Python#Spring";
+
+String[] a3 = s3.split("[@#]");
+// [Java, Python, Spring]
+
+
+String s4 = "a,b,c,";
+
+String[] a4 = s4.split(",", -1);
+// [a, b, c, ""]
+```
+
+**Important:** `split()` removes trailing empty strings by default. Use `split(regex, -1)` to preserve them.
+
+### 2.3 replace()
+
+Replaces literal text.
+
+```java
+String s = "Java Java";
+
+System.out.println(s.replace("Java", "Python"));
+// Python Python
+```
+
+### 2.4 replaceAll()
+
+Replaces all regex matches.
+
+```java
+String s = "Java123Spring456";
+
+System.out.println(s.replaceAll("\\d+", ""));
+// JavaSpring
+```
+
+More examples:
+
+```java
+String s1 = "Java@123#Spring!";
+
+System.out.println(s1.replaceAll("[^a-zA-Z0-9]", ""));
+// Java123Spring
+
+
+String s2 = "Java    Spring   Boot";
+
+System.out.println(s2.replaceAll("\\s+", " "));
+// Java Spring Boot
+
+
+String s3 = "hello123world456";
+
+System.out.println(s3.replaceAll("\\d", "*"));
+// hello***world***
+```
+
+### 2.5 replaceFirst()
+
+Replaces only the first regex match.
+
+```java
+String s = "Java123Spring456";
+
+System.out.println(s.replaceFirst("\\d+", ""));
+// JavaSpring456
+```
+
+---
+
+## 3. PATTERN AND MATCHER
+
+Use `Pattern` and `Matcher` when you need more control over regex matching.
+
+### 3.1 Basic Syntax
+
+```java
+Pattern pattern = Pattern.compile("\\d+");
+
+Matcher matcher = pattern.matcher("Java123Spring456");
+
+while (matcher.find()) {
+
+    System.out.println(matcher.group());
+}
+
+// Output:
+// 123
+// 456
+```
+
+### 3.2 Important Matcher Methods
+
+| Method | Purpose |
+|---|---|
+| `matches()` | Entire input matches |
+| `find()` | Finds next matching substring |
+| `lookingAt()` | Checks match at beginning |
+| `group()` | Returns matched text |
+| `start()` | Starting index |
+| `end()` | Ending index (exclusive) |
+
+Example:
+
+```java
+Pattern pattern = Pattern.compile("\\d+");
+
+Matcher matcher = pattern.matcher("Java123Spring456");
+
+System.out.println(matcher.find());      // true
+System.out.println(matcher.group());     // 123
+
+System.out.println(matcher.start());     // 4
+System.out.println(matcher.end());       // 7
+
+System.out.println(matcher.find());      // true
+System.out.println(matcher.group());     // 456
+```
+
+### 3.3 matches() vs find() vs lookingAt()
+
+```java
+Pattern p = Pattern.compile("\\d+");
+
+Matcher m1 = p.matcher("123abc");
+
+System.out.println(m1.matches());       // false
+System.out.println(m1.find());          // true
+
+
+Matcher m2 = p.matcher("123abc");
+
+System.out.println(m2.lookingAt());     // true
+
+
+Matcher m3 = p.matcher("abc123");
+
+System.out.println(m3.lookingAt());     // false
+System.out.println(m3.find());          // true
+```
+
+**Remember:**
+
+- `matches()` → Whole string.
+- `find()` → Anywhere.
+- `lookingAt()` → Starting position.
+
+---
+
+# 4. MOST IMPORTANT REGEX PATTERNS FOR INTERVIEWS
+
+These are the patterns worth practicing repeatedly.
+
+## 4.1 Extract All Digits
+
+**Question:** Extract all numbers from a string.
+
+```java
+String s = "Java123Spring456Boot789";
+
+Pattern p = Pattern.compile("\\d+");
+Matcher m = p.matcher(s);
+
+while (m.find()) {
+    System.out.println(m.group());
+}
+
+// 123
+// 456
+// 789
+```
+
+Regex: `\\d+`
+
+## 4.2 Extract All Words
+
+**Question:** Extract words from a sentence.
+
+```java
+String s = "Java is powerful 123";
+
+Pattern p = Pattern.compile("[a-zA-Z]+");
+Matcher m = p.matcher(s);
+
+while (m.find()) {
+    System.out.println(m.group());
+}
+
+// Java
+// is
+// powerful
+```
+
+Regex: `[a-zA-Z]+`
+
+## 4.3 Remove Special Characters
+
+**Question:** Keep only letters and digits.
+
+```java
+String s = "Java@123#Spring!";
+
+String result = s.replaceAll("[^a-zA-Z0-9]", "");
+
+System.out.println(result);
+
+// Java123Spring
+```
+
+Regex: `[^a-zA-Z0-9]`
+
+## 4.4 Remove All Whitespaces
+
+```java
+String s = "Java   Spring \t Boot";
+
+String result = s.replaceAll("\\s+", "");
+
+System.out.println(result);
+
+// JavaSpringBoot
+```
+
+Regex: `\\s+`
+
+## 4.5 Replace Multiple Spaces with One Space
+
+```java
+String s = "Java     Spring    Boot";
+
+String result = s.replaceAll("\\s+", " ");
+
+System.out.println(result);
+
+// Java Spring Boot
+```
+
+Regex: `\\s+`
+
+## 4.6 Check Only Digits
+
+```java
+String s = "123456";
+
+System.out.println(s.matches("\\d+"));
+// true
+```
+
+Regex: `\\d+`
+
+## 4.7 Check Only Alphabets
+
+```java
+String s = "Java";
+
+System.out.println(s.matches("[a-zA-Z]+"));
+// true
+```
+
+Regex: `[a-zA-Z]+`
+
+## 4.8 Check Alphanumeric String
+
+```java
+String s = "Java123";
+
+System.out.println(s.matches("[a-zA-Z0-9]+"));
+// true
+```
+
+Regex: `[a-zA-Z0-9]+`
+
+## 4.9 Check Exactly 10 Digits
+
+```java
+String mobile = "9876543210";
+
+System.out.println(mobile.matches("\\d{10}"));
+// true
+```
+
+Regex: `\\d{10}`
+
+## 4.10 Extract Words Starting with Capital Letters
+
+```java
+String s = "Java Spring Boot Python";
+
+Pattern p = Pattern.compile("\\b[A-Z][a-zA-Z]*\\b");
+
+Matcher m = p.matcher(s);
+
+while (m.find()) {
+    System.out.println(m.group());
+}
+
+// Java
+// Spring
+// Boot
+// Python
+```
+
+Regex: `\\b[A-Z][a-zA-Z]*\\b`
+
+## 4.11 Find Duplicate Consecutive Words
+
+```java
+String s = "Java Java Spring Spring Boot";
+
+String result = s.replaceAll("\\b(\\w+)\\s+\\1\\b", "$1");
+
+System.out.println(result);
+
+// Java Spring Boot
+```
+
+Regex: `\\b(\\w+)\\s+\\1\\b`
+
+**Concept:** Backreference `\\1` refers to the first captured group.
+
+## 4.12 Extract Words Between Spaces
+
+```java
+String s = "Java Spring Boot";
+
+String[] words = s.split("\\s+");
+
+// [Java, Spring, Boot]
+```
+
+## 4.13 Validate Basic Email Format
+
+```java
+String email = "user123@gmail.com";
+
+String regex = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
+
+System.out.println(email.matches(regex));
+// true
+```
+
+This is a practical basic validation pattern, not a complete implementation of all valid email-address rules.
+
+## 4.14 Validate Date Format (DD-MM-YYYY)
+
+```java
+String date = "11-11-2026";
+
+String regex = "^\\d{2}-\\d{2}-\\d{4}$";
+
+System.out.println(date.matches(regex));
+// true
+```
+
+Note: This checks the format only, not whether the date actually exists.
+
+## 4.15 Extract Words Containing Only Lowercase Letters
+
+```java
+String s = "java Spring boot PYTHON";
+
+Pattern p = Pattern.compile("\\b[a-z]+\\b");
+
+Matcher m = p.matcher(s);
+
+while (m.find()) {
+    System.out.println(m.group());
+}
+
+// java
+// boot
+```
+
+---
+
+# 5. REGEX PATTERNS USEFUL IN DSA AND CODING PROBLEMS
+
+## 5.1 Count Digits in a String
+
+```java
+String s = "Java123Spring456";
+
+int count = s.length() - s.replaceAll("\\d", "").length();
+
+System.out.println(count);
+
+// 6
+```
+
+## 5.2 Count Alphabets
+
+```java
+String s = "Java123Spring";
+
+int count = s.replaceAll("[^a-zA-Z]", "").length();
+
+System.out.println(count);
+
+// 11
+```
+
+## 5.3 Count Special Characters
+
+```java
+String s = "Java@123#Spring!";
+
+int count = s.replaceAll("[a-zA-Z0-9]", "").length();
+
+System.out.println(count);
+
+// 3
+```
+
+## 5.4 Keep Only Numbers
+
+```java
+String s = "A1B2C3D4";
+
+String result = s.replaceAll("\\D", "");
+
+System.out.println(result);
+
+// 1234
+```
+
+## 5.5 Keep Only Alphabets
+
+```java
+String s = "Java123@Spring";
+
+String result = s.replaceAll("[^a-zA-Z]", "");
+
+System.out.println(result);
+
+// JavaSpring
+```
+
+## 5.6 Split String into Individual Characters
+
+```java
+String s = "JAVA";
+
+String[] arr = s.split("");
+
+// [J, A, V, A]
+```
+
+For reliable character iteration, especially with Unicode, prefer `toCharArray()` or code-point iteration.
+
+## 5.7 Check Whether String Contains Only Lowercase Letters
+
+```java
+String s = "java";
+
+System.out.println(s.matches("[a-z]+"));
+// true
+```
+
+## 5.8 Remove Consecutive Duplicate Characters
+
+```java
+String s = "aaabbcccdd";
+
+String result = s.replaceAll("(.)\\1+", "$1");
+
+System.out.println(result);
+
+// abcd
+```
+
+**Concept:** `(.)` captures a character and `\\1+` matches repetitions of that same character.
+
+## 5.9 Find Consecutive Repeated Characters
+
+```java
+String s = "programming";
+
+Pattern p = Pattern.compile("(.)\\1+");
+
+Matcher m = p.matcher(s);
+
+while (m.find()) {
+    System.out.println(m.group());
+}
+
+// mm
+```
+
+## 5.10 Check Whether a String Contains a Digit
+
+```java
+String s = "Java123";
+
+System.out.println(s.matches(".*\\d.*"));
+// true
+```
+
+**Important:** `matches()` checks the whole string, so `.*` is used around the digit pattern.
+
+---
+
+# 6. IMPORTANT ESCAPING RULE IN JAVA
+
+Regex uses backslashes, but Java strings also use backslashes.
+
+Therefore, escape backslashes twice.
+
+| Regex meaning | Java string |
+|---|---|
+| `\d` | `"\\d"` |
+| `\D` | `"\\D"` |
+| `\w` | `"\\w"` |
+| `\W` | `"\\W"` |
+| `\s` | `"\\s"` |
+| `\S` | `"\\S"` |
+| `\b` | `"\\b"` |
+| `\.` | `"\\."` |
+
+Example:
+
+```java
+String s = "Java123";
+
+System.out.println(s.replaceAll("\\d", ""));
+// Java
+```
+
+**Common mistake:** Writing `"\d+"` in Java is invalid. Write `"\\d+"`.
+
+Also remember that `"\b"` in Java is a backspace character, not the regex word-boundary expression. Use `"\\b"`.
+
+---
+
+# 7. FINAL REGEX QUICK REVISION TABLE
+
+| Requirement | Regex |
+|---|---|
+| Only digits | `\\d+` |
+| Only alphabets | `[a-zA-Z]+` |
+| Only lowercase | `[a-z]+` |
+| Only uppercase | `[A-Z]+` |
+| Alphanumeric | `[a-zA-Z0-9]+` |
+| Exactly 10 digits | `\\d{10}` |
+| At least 4 digits | `\\d{4,}` |
+| Remove digits | `\\d+` |
+| Remove non-digits | `\\D+` |
+| Remove special characters | `[^a-zA-Z0-9]` |
+| Remove whitespaces | `\\s+` |
+| Replace multiple spaces with one | `\\s+` |
+| Extract numbers | `\\d+` |
+| Extract words | `[a-zA-Z]+` |
+| Word boundary | `\\b` |
+| Starts with Java | `^Java` |
+| Ends with Java | `Java$` |
+| Contains digits | `.*\\d.*` |
+| Contains only lowercase | `[a-z]+` |
+| Repeated characters | `(.)\\1+` |
+| Duplicate consecutive words | `\\b(\\w+)\\s+\\1\\b` |
+| Email basic validation | `^[\\w.%+-]+@[\\w.-]+\\.[A-Za-z]{2,}$` |
+| Split by comma or space | `[,\\s]+` |
+| Split by multiple delimiters | `[,;:@]+` |
+
+---
+
+# 8. INTERVIEW TIPS — WHAT TO REMEMBER
+
+1. `matches()` → Entire string.
+2. `find()` → Search anywhere.
+3. `lookingAt()` → Beginning only.
+4. `split()` → Break string using regex.
+5. `replace()` → Literal replacement.
+6. `replaceAll()` → Regex replacement.
+7. `replaceFirst()` → First regex match only.
+8. `\\d+` → One or more digits.
+9. `\\D+` → One or more non-digits.
+10. `[^a-zA-Z0-9]` → Anything except alphanumeric.
+11. `\\s+` → One or more whitespace characters.
+12. `^` and `$` → Start and end anchors.
+13. `\\b` → Word boundary.
+14. `(.)\\1+` → Consecutive repeated characters.
+15. `Pattern` + `Matcher` → Advanced matching and extraction.
+
+**Final advice:** For Java interviews, prioritize character classes, quantifiers, anchors, `split()`, `replaceAll()`, `matches()`, `find()`, groups and backreferences. These cover most practical Regex questions and common String-processing tasks.
+  </script>
+
+  <script>
+    // =========================================================================
+    // SECTION METADATA, ACCENTS, PRESETS & OUTPUT PREDICTOR QUIZ
+    // =========================================================================
+    const SECTION_META = {
+      1: { group: 'basics',    accent: 'emerald' },
+      2: { group: 'basics',    accent: 'cyan' },
+      3: { group: 'basics',    accent: 'indigo' },
+      4: { group: 'interview', accent: 'amber' },
+      5: { group: 'dsa',       accent: 'violet' },
+      6: { group: 'revision',  accent: 'rose' },
+      7: { group: 'revision',  accent: 'sky' },
+      8: { group: 'revision',  accent: 'emerald' }
+    };
+
+    const ACCENTS = {
+      emerald: { dot: 'bg-emerald-500', bar: 'border-t-emerald-500', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300', left: 'border-emerald-500', head: 'text-emerald-700 dark:text-emerald-300' },
+      cyan:    { dot: 'bg-cyan-500',    bar: 'border-t-cyan-500',    badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300',          left: 'border-cyan-500',    head: 'text-cyan-700 dark:text-cyan-300' },
+      indigo:  { dot: 'bg-indigo-500',  bar: 'border-t-indigo-500',  badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',  left: 'border-indigo-500',  head: 'text-indigo-700 dark:text-indigo-300' },
+      amber:   { dot: 'bg-amber-500',   bar: 'border-t-amber-500',   badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',      left: 'border-amber-500',   head: 'text-amber-700 dark:text-amber-300' },
+      violet:  { dot: 'bg-violet-500',  bar: 'border-t-violet-500',  badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-300',  left: 'border-violet-500',  head: 'text-violet-700 dark:text-violet-300' },
+      rose:    { dot: 'bg-rose-500',    bar: 'border-t-rose-500',    badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300',          left: 'border-rose-500',    head: 'text-rose-700 dark:text-rose-300' },
+      sky:     { dot: 'bg-sky-500',     bar: 'border-t-sky-500',     badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300',              left: 'border-sky-500',     head: 'text-sky-700 dark:text-sky-300' }
+    };
+
+    const REGEX_PRESETS = {
+      digits:    { pattern: '\\d+', input: 'Java123Spring456Boot789', replace: '' },
+      special:   { pattern: '[^a-zA-Z0-9]', input: 'Java@123#Spring!', replace: '' },
+      dupWords:  { pattern: '\\b(\\w+)\\s+\\1\\b', input: 'Java Java Spring Spring Boot', replace: '$1' },
+      dupChars:  { pattern: '(.)\\1+', input: 'aaabbcccdd', replace: '$1' },
+      email:     { pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$', input: 'user123@gmail.com', replace: '[EMAIL]' },
+      lookingAt: { pattern: '\\d+', input: '123abc', replace: '#' }
+    };
+
+    const PREDICTOR_QS = [
+      {
+        id: 'r1',
+        label: '1. matches() vs find() on "123abc"',
+        code: `Pattern p = Pattern.compile("\\\\d+");\nMatcher m = p.matcher("123abc");\nSystem.out.println(m.matches() + ", " + m.lookingAt());`,
+        options: ['true, true', 'false, true', 'true, false', 'false, false'],
+        correct: 1,
+        why: 'matches() requires the ENTIRE string to match ("123abc" fails), while lookingAt() only checks the beginning ("123" succeeds).'
+      },
+      {
+        id: 'r2',
+        label: '2. split() Trailing Empty Strings',
+        code: `String s = "a,b,c,";\nSystem.out.println(s.split(",").length + " vs " + s.split(",", -1).length);`,
+        options: ['3 vs 3', '4 vs 4', '3 vs 4', '4 vs 3'],
+        correct: 2,
+        why: 'split(",") discards trailing empty strings by default (length 3). Passing limit -1 preserves them (length 4).'
+      },
+      {
+        id: 'r3',
+        label: '3. Backreference Duplicate Removal',
+        code: `String s = "aaabbcccdd";\nSystem.out.println(s.replaceAll("(.)\\\\1+", "$1"));`,
+        options: ['aabbccdd', 'abcd', 'aaabbcccdd', 'abc'],
+        correct: 1,
+        why: '(.) captures a character and \\1+ matches repetitions; replacing with "$1" collapses consecutive duplicates into "abcd".'
+      },
+      {
+        id: 'r4',
+        label: '4. replace() vs replaceAll()',
+        code: `String s = "a.b.c";\nSystem.out.println(s.replace(".", "-") + " | " + s.replaceAll(".", "-"));`,
+        options: ['a-b-c | a-b-c', 'a-b-c | -----', '----- | a-b-c', '----- | -----'],
+        correct: 1,
+        why: 'replace() does literal replacement, whereas replaceAll() treats "." as a regex matching ANY character!'
+      },
+      {
+        id: 'r5',
+        label: '5. Checking If String Contains a Digit',
+        code: `String s = "Java123";\nSystem.out.println(s.matches("\\\\d+") + ", " + s.matches(".*\\\\d.*"));`,
+        options: ['true, true', 'false, true', 'true, false', 'false, false'],
+        correct: 1,
+        why: 'matches() checks the entire string, so "\\d+" is false for "Java123", while ".*\\d.*" is true.'
+      },
+      {
+        id: 'r6',
+        label: '6. Java Escaping Rule for Word Boundary',
+        code: `// Which Java string represents the regex word boundary \\b?`,
+        options: ['"\\b"', '"\\\\b"', '"/b"', '"[b]"'],
+        correct: 1,
+        why: 'In Java strings, "\\b" is a backspace character. You must escape the backslash twice: "\\\\b".'
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let TOTAL_CARDS = 0;
+    let mastered = JSON.parse(localStorage.getItem('java_rgx_mastered_v1') || '[]');
+    let currentFilter = 'all';
+    let flashcardMode = false;
+    let predictorAnswers = {};
+
+    const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function formatInline(text) {
+      return escapeHtml(text)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    // Safely split markdown table row while respecting escaped pipes (\|)
+    function splitTableRow(line) {
+      const sentinel = '___ESCAPED_PIPE___';
+      const safe = line.trim().replace(/\\\|/g, sentinel);
+      return safe.split('|').slice(1, -1).map(c => c.trim().replace(new RegExp(sentinel, 'g'), '|'));
+    }
+
+    // =========================================================================
+    // VERBATIM MARKDOWN PARSER (ZERO WORDING CHANGES)
+    // =========================================================================
+    function parseSourceIntoSections() {
+      const raw = document.getElementById('verbatimSource').textContent.trim();
+      const rawSections = raw.split(/\n(?=#{1,2} \d+\. )/);
+
+      return rawSections.map(block => {
+        const firstNl = block.indexOf('\n');
+        const headingLine = (firstNl === -1 ? block : block.slice(0, firstNl)).replace(/^#{1,2}\s+/, '').trim();
+        let rest = firstNl === -1 ? '' : block.slice(firstNl + 1).trim();
+        rest = rest.replace(/\n---\s*$/, '').trim();
+
+        const secNumMatch = headingLine.match(/^(\d+)\.\s+(.*)$/);
+        const secNum = secNumMatch ? Number(secNumMatch[1]) : 1;
+        const meta = SECTION_META[secNum] || { group: 'basics', accent: 'emerald' };
+
+        // Split subsections like ### 1.1 or ## 4.1
+        const subParts = rest.split(/\n(?=#{2,3} \d+\.\d+ )/);
+        let intro = '';
+        const cards = [];
+
+        if (subParts.length === 1 && !/^#{2,3} \d+\.\d+ /.test(subParts[0].trim())) {
+          // Single-card section (Sections 6, 7, 8)
+          cards.push({
+            id: `card-${secNum}`,
+            tag: `${secNum}`,
+            title: secNumMatch ? secNumMatch[2] : headingLine,
+            body: rest
+          });
+        } else {
+          subParts.forEach(part => {
+            const t = part.trim();
+            if (/^#{2,3} \d+\.\d+ /.test(t)) {
+              const nl = t.indexOf('\n');
+              const head = (nl === -1 ? t : t.slice(0, nl)).replace(/^#{2,3}\s+/, '').trim();
+              const body = (nl === -1 ? '' : t.slice(nl + 1)).replace(/\n---\s*$/, '').trim();
+              const m = head.match(/^(\d+\.\d+)\s+(.*)$/);
+              cards.push({
+                id: `card-${m ? m[1].replace('.', '-') : cards.length}`,
+                tag: m ? m[1] : `${secNum}`,
+                title: m ? m[2] : head,
+                body
+              });
+            } else if (t) {
+              intro = t;
+            }
+          });
+        }
+
+        return {
+          id: `sec-${secNum}`,
+          num: secNum,
+          title: headingLine,
+          intro,
+          group: meta.group,
+          accent: meta.accent,
+          cards
+        };
+      });
+    }
+
+    function renderVerbatimBody(md) {
+      if (!md) return '';
+      const lines = md.split('\n');
+      let html = '';
+      let i = 0;
+
+      while (i < lines.length) {
+        const trimmed = lines[i].trim();
+        if (!trimmed || trimmed === '---') { i++; continue; }
+
+        // Fenced Code Block
+        if (trimmed.startsWith('```')) {
+          const lang = trimmed.slice(3).trim() || 'text';
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++; // skip closing ```
+          const rawCode = codeLines.join('\n');
+
+          if (lang === 'java') {
+            html += `
+              <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+                <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Java</span>
+                  <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+                </div>
+                <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${escapeHtml(rawCode)}</code></pre>
+              </div>
+            `;
+          } else {
+            html += `<pre class="bg-slate-900 dark:bg-slate-950 text-emerald-300 border border-slate-700/80 rounded-xl px-4 py-3 text-xs font-mono overflow-x-auto leading-relaxed">${escapeHtml(rawCode)}</pre>`;
+          }
+          continue;
+        }
+
+        // Markdown Table
+        if (trimmed.startsWith('|') && i + 1 < lines.length && lines[i + 1].trim().startsWith('|---')) {
+          const headers = splitTableRow(trimmed);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            rows.push(splitTableRow(lines[i]));
+            i++;
+          }
+          html += `
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr>${headers.map(h => `<th class="px-4 py-2.5">${formatInline(h)}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 prose-inline">
+                  ${rows.map(r => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">${r.map((cell, ci) => `<td class="px-4 py-2 ${ci === 0 ? 'font-medium' : ''}">${formatInline(cell)}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          continue;
+        }
+
+        // Unordered List (- ...)
+        if (trimmed.startsWith('- ')) {
+          const items = [];
+          while (i < lines.length && lines[i].trim().startsWith('- ')) {
+            items.push(lines[i].trim().slice(2));
+            i++;
+          }
+          html += `<ul class="list-disc list-inside space-y-1 text-sm text-slate-600 dark:text-slate-300 pl-1 prose-inline">${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ul>`;
+          continue;
+        }
+
+        // Ordered List (1. ...)
+        if (/^\d+\.\s/.test(trimmed)) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+            i++;
+          }
+          html += `<ol class="list-decimal list-inside space-y-1.5 text-sm text-slate-600 dark:text-slate-300 pl-1 prose-inline">${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ol>`;
+          continue;
+        }
+
+        // Standard Paragraph
+        html += `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-inline">${formatInline(trimmed)}</p>`;
+        i++;
+      }
+
+      return html;
+    }
+
+    function renderAllSections() {
+      const sections = parseSourceIntoSections();
+      const container = document.getElementById('sectionsContainer');
+      const toc = document.getElementById('tocNav');
+      TOTAL_CARDS = sections.reduce((sum, s) => sum + s.cards.length, 0);
+
+      let tocHtml = `
+        <a href="#sec-lab" class="block px-2.5 py-1.5 rounded-md font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800">⚡ Live Regex Playground</a>
+        <div class="my-2 border-t border-slate-200 dark:border-slate-800"></div>
+      `;
+
+      sections.forEach((sec, idx) => {
+        const ac = ACCENTS[sec.accent];
+
+        tocHtml += `
+          <details class="toc-group mb-1" ${idx === 0 || sec.num === 4 ? 'open' : ''}>
+            <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="flex items-center gap-2 truncate pr-2">
+                <span class="w-2 h-2 rounded-full shrink-0 ${ac.dot}"></span>
+                <span class="truncate">${escapeHtml(sec.title)}</span>
+              </span>
+              <span class="flex items-center gap-1 shrink-0 text-[10px] font-mono text-slate-400">
+                ${sec.cards.length}
+                <span class="toc-chevron inline-block transition-transform duration-150">▸</span>
+              </span>
+            </summary>
+            <div class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+              ${sec.cards.map(c => `<a href="#${c.id}" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">${escapeHtml(c.tag)} ${escapeHtml(c.title)}</a>`).join('')}
+            </div>
+          </details>
+        `;
+
+        const cardsHtml = sec.cards.map(c => `
+          <article id="${c.id}" data-id="${c.id}" data-group="${sec.group}" class="q-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 ${ac.bar} p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div class="flex flex-wrap items-center gap-2.5 cursor-pointer" onclick="toggleSingleAnswer('${c.id}')">
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold ${ac.badge}">${escapeHtml(c.tag)}</span>
+                <h3 class="text-base sm:text-lg font-bold">${escapeHtml(c.title)}</h3>
+              </div>
+              <button onclick="toggleMastered('${c.id}')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+            </div>
+            <div class="q-answer space-y-3">
+              ${renderVerbatimBody(c.body)}
+            </div>
+            <button onclick="toggleSingleAnswer('${c.id}')" class="reveal-btn hidden w-full py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">👁 Click to Reveal Answer</button>
+          </article>
+        `).join('');
+
+        container.insertAdjacentHTML('beforeend', `
+          <section id="${sec.id}" class="module-section space-y-5">
+            <div class="pb-2 border-b border-slate-200 dark:border-slate-800 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 ${ac.left} pl-3 ${ac.head}">${escapeHtml(sec.title)}</h2>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${sec.cards.length} ${sec.cards.length === 1 ? 'topic' : 'topics'}</span>
+              </div>
+              ${sec.intro ? `<p class="text-sm text-slate-500 dark:text-slate-400 pl-4 prose-inline">${formatInline(sec.intro)}</p>` : ''}
+            </div>
+            <div class="space-y-4">${cardsHtml}</div>
+          </section>
+        `);
+      });
+
+      toc.innerHTML = tocHtml;
+      toc.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileSidebar();
+      }));
+    }
+
+    // =========================================================================
+    // INTERACTIVE LAB 1: LIVE JAVA REGEX TESTER
+    // =========================================================================
+    function switchLabTab(tab) {
+      ['tester', 'predictor'].forEach(t => {
+        document.getElementById(`labpanel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`labtab-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 border-t-2 border-x border-t-emerald-500 border-slate-200 dark:border-slate-800 -mb-px'
+          : 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+      });
+    }
+
+    function applyRegexPreset(key) {
+      const p = REGEX_PRESETS[key];
+      if (!p) return;
+      document.getElementById('rgxPattern').value = p.pattern;
+      document.getElementById('rgxInput').value = p.input;
+      document.getElementById('rgxReplace').value = p.replace;
+      runRegexTester();
+    }
+
+    function runRegexTester() {
+      const pat = document.getElementById('rgxPattern').value;
+      const input = document.getElementById('rgxInput').value;
+      const repl = document.getElementById('rgxReplace').value;
+
+      const elMatches = document.getElementById('resMatches');
+      const elFind = document.getElementById('resFind');
+      const elLookingAt = document.getElementById('resLookingAt');
+      const elJava = document.getElementById('resJavaLiteral');
+      const elHi = document.getElementById('resHighlighted');
+      const elGroups = document.getElementById('resGroups');
+      const elRepl = document.getElementById('resReplaceOut');
+      const elSplit = document.getElementById('resSplitOut');
+
+      // Show Java string literal with doubled backslashes
+      elJava.textContent = `"${pat.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
+      if (!pat) {
+        elMatches.textContent = '-';
+        elFind.textContent = '-';
+        elLookingAt.textContent = '-';
+        elHi.textContent = input;
+        elGroups.innerHTML = '<span class="text-slate-400">Enter a regex pattern</span>';
+        elRepl.textContent = input;
+        elSplit.textContent = '[]';
+        return;
+      }
+
+      try {
+        const reFull = new RegExp(`^(?:${pat})$`);
+        const reStart = new RegExp(`^(?:${pat})`);
+        const reGlobal = new RegExp(pat, 'g');
+
+        const isFull = reFull.test(input);
+        const isLook = reStart.test(input);
+        const matches = [...input.matchAll(reGlobal)];
+        const isFind = matches.length > 0;
+
+        const setBool = (el, val) => {
+          el.textContent = String(val);
+          el.className = `mt-0.5 font-extrabold text-sm ${val ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
+        };
+        setBool(elMatches, isFull);
+        setBool(elFind, isFind);
+        setBool(elLookingAt, isLook);
+
+        // Build highlighted preview
+        let cursor = 0;
+        let hiHtml = '';
+        matches.forEach(m => {
+          const start = m.index;
+          const end = start + m[0].length;
+          if (start > cursor) hiHtml += escapeHtml(input.slice(cursor, start));
+          if (m[0].length > 0) {
+            hiHtml += `<mark class="rgx-hit">${escapeHtml(m[0])}</mark>`;
+            cursor = end;
+          }
+        });
+        if (cursor < input.length) hiHtml += escapeHtml(input.slice(cursor));
+        elHi.innerHTML = hiHtml || '<span class="text-slate-400">(empty string)</span>';
+
+        // Match list
+        elGroups.innerHTML = matches.length
+          ? matches.map((m, idx) => `<span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300">[${idx}] "${escapeHtml(m[0])}" (${m.index}..${m.index + m[0].length})</span>`).join('')
+          : '<span class="text-slate-400">No matches found</span>';
+
+        elRepl.textContent = `"${input.replace(reGlobal, repl)}"`;
+        const splitTokens = input.split(new RegExp(pat));
+        elSplit.textContent = `[${splitTokens.map(t => `"${t}"`).join(', ')}]`;
+      } catch (err) {
+        elHi.innerHTML = `<span class="text-rose-500 text-xs">Invalid Regex: ${escapeHtml(err.message)}</span>`;
+        elGroups.innerHTML = '';
+        elRepl.textContent = '-';
+        elSplit.textContent = '-';
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE LAB 2: OUTPUT PREDICTOR QUIZ
+    // =========================================================================
+    function renderPredictor() {
+      let correctCount = 0;
+      document.getElementById('predictorGrid').innerHTML = PREDICTOR_QS.map(q => {
+        const chosen = predictorAnswers[q.id];
+        const answered = chosen !== undefined;
+        if (chosen === q.correct) correctCount++;
+
+        const opts = q.options.map((o, idx) => {
+          let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-emerald-400';
+          if (answered) {
+            if (idx === q.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold';
+            else if (idx === chosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300';
+          }
+          return `<button onclick="pickPredictor('${q.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono text-left transition ${cls}">${escapeHtml(o)}</button>`;
+        }).join('');
+
+        return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 p-4 space-y-3">
+            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">${q.label}</div>
+            <pre class="vscode-editor p-3 rounded-lg text-[11px] overflow-x-auto"><code class="language-java">${escapeHtml(q.code)}</code></pre>
+            <div class="grid grid-cols-2 gap-2">${opts}</div>
+            ${answered ? `<div class="p-2.5 rounded-lg text-xs ${chosen === q.correct ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300'}">${chosen === q.correct ? '✓ ' : '✕ '}${escapeHtml(q.why)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('predictorScore').textContent = `${correctCount} / ${PREDICTOR_QS.length} Correct`;
+      if (window.hljs) {
+        document.querySelectorAll('#predictorGrid pre code').forEach(el => hljs.highlightElement(el));
+      }
+    }
+
+    function pickPredictor(id, idx) {
+      predictorAnswers[id] = idx;
+      renderPredictor();
+    }
+
+    // =========================================================================
+    // MASTERY, FILTERS, FLASHCARDS, CLIPBOARD, THEME & SCROLL PROGRESS
+    // =========================================================================
+    function toggleMastered(id) {
+      mastered = mastered.includes(id) ? mastered.filter(x => x !== id) : [...mastered, id];
+      localStorage.setItem('java_rgx_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+      applyFilters();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.q-card').forEach(card => {
+        const id = card.dataset.id;
+        const btn = card.querySelector('.master-btn');
+        const done = mastered.includes(id);
+        btn.textContent = done ? '✓ Mastered' : '☐ Master';
+        btn.className = done
+          ? 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition'
+          : 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${TOTAL_CARDS}`;
+      document.getElementById('progressBar').style.width = `${TOTAL_CARDS ? Math.round((mastered.length / TOTAL_CARDS) * 100) : 0}%`;
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-emerald-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${f}`);
+      active.classList.add('bg-emerald-600', 'text-white');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let visible = 0;
+      document.querySelectorAll('.q-card').forEach(card => {
+        const id = card.dataset.id;
+        const grp = card.dataset.group;
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        let fMatch = true;
+        if (['basics', 'interview', 'dsa', 'revision'].includes(currentFilter)) fMatch = (grp === currentFilter);
+        if (currentFilter === 'unmastered') fMatch = !mastered.includes(id);
+        const show = textMatch && fMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.querySelectorAll('.module-section').forEach(sec => {
+        const any = Array.from(sec.querySelectorAll('.q-card')).some(c => c.style.display !== 'none');
+        sec.style.display = any ? '' : 'none';
+      });
+      document.getElementById('visibleCountBadge').textContent = `Showing ${visible} / ${TOTAL_CARDS} topics`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    function toggleFlashcardMode() {
+      flashcardMode = !flashcardMode;
+      document.getElementById('flashcardBtn').textContent = flashcardMode ? '📖 Study Mode (Show All)' : '👁 Flashcard Mode';
+      document.querySelectorAll('.q-card').forEach(card => {
+        card.querySelector('.q-answer').classList.toggle('hidden', flashcardMode);
+        card.querySelector('.reveal-btn').classList.toggle('hidden', !flashcardMode);
+      });
+    }
+
+    function toggleSingleAnswer(id) {
+      const card = document.getElementById(id);
+      const ans = card.querySelector('.q-answer');
+      const rev = card.querySelector('.reveal-btn');
+      const hidden = ans.classList.toggle('hidden');
+      rev.classList.toggle('hidden', !hidden);
+    }
+
+    function copyTextToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); }
+      catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function copyCodeBlock(btn) {
+      copyTextToClipboard(btn.closest('.code-container').querySelector('pre code').textContent, 'Java snippet copied!');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('java_rgx_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('java_rgx_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+      const bar = document.getElementById('scrollProgressBar');
+      const txt = document.getElementById('scrollPercentText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+
+      const btn = document.getElementById('backToTopBtn');
+      const show = scrollTop > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+    }
+
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress);
+
+    // Bootstrap
+    renderAllSections();
+    runRegexTester();
+    renderPredictor();
+    updateMasteredUI();
+    applyFilters();
+    initTheme();
+    updateScrollProgress();
+
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code').forEach(el => hljs.highlightElement(el));
+    }
+  </script>
+</body>
+</html>

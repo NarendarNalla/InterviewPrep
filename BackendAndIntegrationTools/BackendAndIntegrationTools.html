@@ -1,0 +1,4187 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Backend &amp; Integration Technologies — Interview Preparation Notes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/http.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/protobuf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    section, article { scroll-margin-top: 5rem; }
+
+    /* Mermaid SVG sizing */
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* VS Code Dark+ Theme */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword,
+    .vscode-editor .hljs-tag,
+    .vscode-editor .hljs-name { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_,
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property,
+    .vscode-editor .hljs-attribute { color: #9cdcfe; }
+    .vscode-editor .hljs-operator,
+    .vscode-editor .hljs-punctuation { color: #d4d4d4; }
+
+    /* Inline code */
+    .prose-inline code {
+      background: rgba(14, 165, 233, 0.12);
+      color: #0369a1;
+      padding: 0.1rem 0.36rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .dark .prose-inline code {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+
+    /* Collapsible sidebar groups */
+    details.toc-group > summary { list-style: none; cursor: pointer; }
+    details.toc-group > summary::-webkit-details-marker { display: none; }
+    details.toc-group[open] .toc-chevron { transform: rotate(90deg); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-xs shadow-sm font-mono">
+            INT
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Backend &amp; Integration</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Java 17+ • Spring Boot 3 • 5+ YOE</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Mastery Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Topics Mastered</span>
+          <span id="progressText" class="font-semibold text-sky-600 dark:text-sky-400">0 / 0</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search Kafka, gRPC, HMAC, Tomcat..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-sky-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="mt-2.5 grid grid-cols-3 gap-1">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-sky-600 text-white transition">All</button>
+        <button onclick="setFilter('apis')" id="filter-apis" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">APIs/RPC</button>
+        <button onclick="setFilter('messaging')" id="filter-messaging" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Messaging</button>
+        <button onclick="setFilter('runtime')" id="filter-runtime" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Runtime</button>
+        <button onclick="setFilter('dev')" id="filter-dev" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Tools/Prep</button>
+        <button onclick="setFilter('unmastered')" id="filter-unmastered" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">To Study</button>
+      </div>
+    </div>
+
+    <!-- Dynamic TOC -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"></nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 relative">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 font-semibold">Spring Boot 3</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">12 Technologies</span>
+          <span id="visibleCountBadge" class="text-slate-500 dark:text-slate-400 font-medium">Showing all topics</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Live Scroll Progress Percentage Pill -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800/60 text-xs font-mono font-bold text-sky-700 dark:text-sky-300" title="Page reading progress">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+          <span id="scrollPercentText">0%</span>
+        </div>
+        <button onclick="toggleFlashcardMode()" id="flashcardBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          👁 Flashcard Mode
+        </button>
+        <a href="#sec-lab" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition">⚡ Integration Lab</a>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+
+      <!-- Thin Reading Progress Bar along Header Bottom -->
+      <div class="absolute bottom-0 left-0 w-full h-[3px] bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+        <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-500 transition-[width] duration-75" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-700 via-slate-900 to-indigo-950 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10 space-y-3">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium">
+            <span>☕ Target: 5+ Years Java Full Stack Developer</span>
+            <span>•</span>
+            <span>Java 17+, Spring Boot 3, Microservices</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Java Backend &amp; Integration Technologies — Interview Notes</h1>
+          <p class="text-sky-100 text-sm sm:text-base max-w-3xl">
+            <strong>Project:</strong> E-commerce Order Management System.<br />
+            <span class="text-xs text-sky-200/90"><strong>Study Navigation:</strong> Start with REST API → RPC → Kafka → Docker → Tomcat → WebSocket → Webhooks → Git.</span>
+          </p>
+          <div class="pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">12</div>
+              <div class="text-[11px] text-sky-100/80">Core Technologies</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">14</div>
+              <div class="text-[11px] text-sky-100/80">Live Mermaid Diagrams</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">17</div>
+              <div class="text-[11px] text-sky-100/80">Structured Sections</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">12</div>
+              <div class="text-[11px] text-sky-100/80">Comparison Pairs</div>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-emerald-400/20 blur-3xl"></div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- INTERACTIVE INTEGRATION TECH SELECTOR & COMPARISON QUIZ LAB           -->
+      <!-- ===================================================================== -->
+      <section id="sec-lab" class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-sky-500">⚡</span> Interactive Integration Tech Selector &amp; Comparison Quiz</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Pick an E-commerce architecture requirement to identify the right protocol/tool, or test your 5+ YOE production instincts.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <!-- Lab Tabs -->
+          <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-sky-50 via-indigo-50 to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-3 pt-3 gap-1.5">
+            <button onclick="switchLabTab('selector')" id="labtab-selector" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 border-t-2 border-x border-t-sky-500 border-slate-200 dark:border-slate-800 -mb-px">
+              1. Backend &amp; Integration Tech Selector
+            </button>
+            <button onclick="switchLabTab('predictor')" id="labtab-predictor" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+              2. Production Scenario Quiz (6 Qs)
+            </button>
+          </div>
+
+          <!-- TAB 1: TECH SELECTOR -->
+          <div id="labpanel-selector" class="p-5 sm:p-6 space-y-4">
+            <div>
+              <label for="techGoalSelect" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Select Real-World Requirement</label>
+              <select id="techGoalSelect" onchange="updateTechSelector()" class="w-full px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-sky-500">
+                <option value="publicApi">Browser / Angular frontend creating and reading orders (CRUD)</option>
+                <option value="internalRpc">Low-latency, strongly-typed internal microservice-to-microservice calls</option>
+                <option value="eventStream">Decoupled async event fan-out (OrderCreated → Payment, Inventory, Notification)</option>
+                <option value="iotGps">Delivery vehicle GPS telemetry over unstable, low-bandwidth mobile networks</option>
+                <option value="liveUi">Bi-directional real-time order status updates pushed to customer dashboard</option>
+                <option value="paymentCallback">Receiving asynchronous payment success notifications from a 3rd-party Payment Gateway</option>
+                <option value="runtime">Lightweight embedded HTTP servlet container for Spring Boot microservices</option>
+                <option value="enterpriseAppServer">Traditional Jakarta EE enterprise WAR/EAR deployment with centralized Domain Mode</option>
+                <option value="hotfix">Fix a critical production bug immediately without stashing or losing your feature branch state</option>
+              </select>
+            </div>
+            <div id="selectorOutput" class="rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+          </div>
+
+          <!-- TAB 2: PRODUCTION SCENARIO QUIZ -->
+          <div id="labpanel-predictor" class="hidden p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Verify your 5+ YOE understanding of REST, Kafka, Docker, Webhooks, Tomcat, and Git.</p>
+              <span id="predictorScore" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">0 / 6 Correct</span>
+            </div>
+            <div id="predictorGrid" class="grid md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- ALL 17 SECTIONS (PARSED VERBATIM WITH 14 LIVE MERMAID DIAGRAMS)       -->
+      <!-- ===================================================================== -->
+      <div id="sectionsContainer" class="space-y-12 pb-12"></div>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-sky-600 hover:bg-sky-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Diagram Expand Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <!-- ========================================================================= -->
+  <!-- VERBATIM SOURCE CONTENT (SECTIONS 1–17 + LIVE MERMAID DIAGRAMS)           -->
+  <!-- ========================================================================= -->
+  <script id="verbatimSource" type="text/plain">
+# 1. REST API (Representational State Transfer)
+
+## 1.1 What is REST?
+
+REST is an architectural style used to design network-based applications.
+
+It allows different applications or services to communicate over HTTP using standard HTTP methods.
+
+Example:
+
+An e-commerce application has:
+- User Service
+- Product Service
+- Order Service
+- Payment Service
+- Notification Service
+
+When a customer places an order, the frontend communicates with the Order Service using a REST API.
+
+Example:
+
+`POST /api/orders`
+
+REST is not a protocol. It is an architectural style that uses HTTP in most practical implementations.
+
+```mermaid
+sequenceDiagram
+    participant FE as Frontend Client
+    participant CTRL as OrderController
+    participant SVC as OrderService
+    participant DB as Orders DB
+    FE->>CTRL: POST /api/orders (OrderRequest JSON)
+    CTRL->>SVC: createOrder(request)
+    SVC->>DB: repository.save(order)
+    DB-->>SVC: Saved Order (id=101)
+    SVC-->>CTRL: OrderResponse
+    CTRL-->>FE: 201 Created (JSON)
+```
+
+## 1.2 REST Architectural Principles
+
+1. Client-Server Architecture
+- Frontend and backend are independent.
+- Frontend communicates with backend through APIs.
+
+2. Statelessness
+- Every request contains the information needed to process it.
+- Server does not depend on previous request state.
+
+3. Cacheability
+- Responses can be cached when appropriate.
+- Example: Product information.
+
+4. Uniform Interface
+- Consistent resource-based URLs and HTTP methods.
+
+5. Layered System
+- Client may communicate through API Gateway, Load Balancer, etc.
+
+6. Code on Demand (Optional)
+- Server can provide executable code to clients.
+
+## 1.3 HTTP Methods
+
+| Method | Purpose | Example |
+|---|---|---|
+| GET | Retrieve data | Get products |
+| POST | Create resource or trigger processing | Create order |
+| PUT | Replace resource | Update entire profile |
+| PATCH | Partially update resource | Update order status |
+| DELETE | Delete resource | Delete product |
+
+### PUT vs PATCH
+
+PUT:
+
+```http
+PUT /api/users/101
+Content-Type: application/json
+
+{
+  "name": "Naren",
+  "email": "naren@example.com"
+}
+```
+
+Replaces the resource representation.
+
+PATCH:
+
+```http
+PATCH /api/users/101
+Content-Type: application/json
+
+{
+  "email": "new@example.com"
+}
+```
+
+Updates only the specified fields, depending on the patch contract.
+
+### POST vs PUT
+
+- POST is generally used to create a resource under a collection.
+- PUT is generally used to replace a resource at a known URI.
+- PUT is idempotent.
+- POST is not inherently idempotent.
+
+## 1.4 HTTP Status Codes
+
+| Status | Meaning | Use Case |
+|---|---|---|
+| 200 | OK | Successful GET |
+| 201 | Created | Resource created |
+| 202 | Accepted | Asynchronous processing accepted |
+| 204 | No Content | Successful DELETE |
+| 400 | Bad Request | Invalid request |
+| 401 | Unauthorized | Authentication missing/invalid |
+| 403 | Forbidden | Insufficient permissions |
+| 404 | Not Found | Resource unavailable |
+| 409 | Conflict | Duplicate order or version conflict |
+| 422 | Unprocessable Content | Semantic validation failure |
+| 429 | Too Many Requests | Rate limit exceeded |
+| 500 | Internal Server Error | Unexpected server error |
+| 502 | Bad Gateway | Invalid upstream response |
+| 503 | Service Unavailable | Service temporarily unavailable |
+| 504 | Gateway Timeout | Upstream timeout |
+
+## 1.5 REST API Implementation Using Spring Boot
+
+### Step 1: Create Entity
+
+### Java import and package note
+
+The imports are listed at the top of each Java snippet. Framework/JDK imports are explicit. Application-specific types such as `Order`, `OrderRequest`, `OrderRepository`, and `OrderService` are assumed to be in the same package for these focused examples; add their project-specific imports when you place the classes in separate packages. The gRPC generated classes use the illustrative package `com.example.grpc` from the `.proto` configuration.
+
+```java
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "orders")
+public class Order {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String customerName;
+
+    private Double amount;
+
+    private String status;
+
+    // Getters and setters
+}
+```
+
+### Step 2: Create DTO
+
+DTO means Data Transfer Object.
+
+It separates API request/response models from database entities.
+
+```java
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+public record OrderRequest(
+
+    @NotBlank
+    String customerName,
+
+    @NotNull
+    @Positive
+    Double amount
+
+) {}
+```
+
+```java
+// No imports required: this record uses only java.lang types.
+
+public record OrderResponse(
+    Long id,
+    String customerName,
+    Double amount,
+    String status
+) {}
+```
+
+### Step 3: Repository
+
+```java
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface OrderRepository
+        extends JpaRepository<Order, Long> {
+}
+```
+
+### Step 4: Service Layer
+
+```java
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+
+    private final OrderRepository repository;
+
+    public OrderResponse createOrder(OrderRequest request) {
+
+        Order order = new Order();
+
+        order.setCustomerName(request.customerName());
+        order.setAmount(request.amount());
+        order.setStatus("CREATED");
+
+        Order saved = repository.save(order);
+
+        return new OrderResponse(
+            saved.getId(),
+            saved.getCustomerName(),
+            saved.getAmount(),
+            saved.getStatus()
+        );
+    }
+
+    public OrderResponse getOrder(Long id) {
+
+        Order order = repository.findById(id)
+            .orElseThrow(() ->
+                new RuntimeException("Order not found"));
+
+        return new OrderResponse(
+            order.getId(),
+            order.getCustomerName(),
+            order.getAmount(),
+            order.getStatus()
+        );
+    }
+}
+```
+
+### Step 5: Controller
+
+```java
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/orders")
+@RequiredArgsConstructor
+public class OrderController {
+
+    private final OrderService orderService;
+
+    @PostMapping
+    public ResponseEntity<OrderResponse> createOrder(
+            @Valid @RequestBody OrderRequest request) {
+
+        OrderResponse response =
+            orderService.createOrder(request);
+
+        return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(response);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<OrderResponse> getOrder(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+            orderService.getOrder(id)
+        );
+    }
+}
+```
+
+## 1.6 Global Exception Handling
+
+Avoid handling every exception independently inside controllers.
+
+Use `@RestControllerAdvice`.
+
+```java
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<String> handleNotFound(
+            EntityNotFoundException ex) {
+
+        return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
+            .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleValidation(
+            MethodArgumentNotValidException ex) {
+
+        return ResponseEntity
+            .badRequest()
+            .body("Invalid request");
+    }
+}
+```
+
+In production, use a consistent error response containing:
+- Timestamp
+- HTTP status
+- Error code
+- Error message
+- Request path
+- Correlation ID
+
+## 1.7 REST API Pagination and Sorting
+
+```java
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@GetMapping
+public Page<Order> getOrders(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size) {
+
+    Pageable pageable =
+        PageRequest.of(page, size,
+            Sort.by("id").descending());
+
+    return repository.findAll(pageable);
+}
+```
+
+Example:
+
+`GET /api/orders?page=0&size=10`
+
+## 1.8 Authentication and Security
+
+Common authentication approaches:
+- Basic Authentication
+- Session-based Authentication
+- JWT
+- OAuth 2.0
+- OpenID Connect
+
+For microservices, JWT and OAuth 2.0 are frequently used.
+
+Important distinction:
+- Authentication: Who are you?
+- Authorization: What are you allowed to access?
+
+## 1.9 REST API Production Considerations
+
+- Request validation
+- Proper HTTP status codes
+- API versioning
+- Pagination
+- Rate limiting
+- Authentication and authorization
+- Idempotency for critical POST operations
+- Logging and distributed tracing
+- Timeouts and retries
+- API documentation using OpenAPI/Swagger
+- Avoid exposing database entities directly
+
+## 1.10 Common Interview Questions
+
+1. What is REST?
+2. Explain REST architectural constraints.
+3. Difference between PUT and PATCH?
+4. Difference between POST and PUT?
+5. What is idempotency?
+6. What is statelessness?
+7. Difference between 401 and 403?
+8. How do you implement global exception handling?
+9. How do you secure REST APIs?
+10. How do you handle API versioning?
+11. How do you improve REST API performance?
+12. How do you handle duplicate requests?
+
+---
+
+# 2. RPC (Remote Procedure Call)
+
+## 2.1 What is RPC?
+
+RPC stands for Remote Procedure Call.
+
+It allows one application to invoke a method or procedure on another application as if it were calling a local method.
+
+Example:
+
+Order Service needs customer information from User Service.
+
+Conceptually:
+
+```java
+// Import your generated/client-side Customer DTO if it is in another package, e.g.:
+// import com.example.user.dto.Customer;
+// userService is assumed to be an injected UserService client.
+
+Customer customer =
+    userService.getCustomerById(101L);
+```
+
+If `userService` is running in another machine, RPC handles the communication, serialization, network transport and response.
+
+The method looks like a local call, but internally it involves network communication.
+
+## 2.2 How RPC Works
+
+1. Client invokes a remote method.
+2. Client-side stub receives the invocation.
+3. Request data is serialized.
+4. Request travels over the network.
+5. Server receives the request.
+6. Server deserializes the request.
+7. Remote method executes.
+8. Response is serialized.
+9. Response returns to the client.
+10. Client receives the result.
+
+## 2.3 RPC Architecture
+
+```mermaid
+flowchart TD
+    OS["Order Service"] -->|"Remote Method Call"| CS["Client Stub"]
+    CS -->|"Serialization (Protobuf / Binary)"| NET["Network (HTTP/2 / TCP)"]
+    NET --> SS["Server Stub"]
+    SS -->|"Deserialize & Invoke"| US["User Service"]
+    US --> DB[("Database")]
+```
+
+## 2.4 RPC vs REST
+
+| Feature | REST | RPC |
+|---|---|---|
+| Communication model | Resource-based | Method-based |
+| Typical transport | HTTP | HTTP/2, TCP, etc. |
+| Payload | Commonly JSON | Protobuf, JSON, etc. |
+| Contract | HTTP/API contract | Method or service contract |
+| Coupling | Resource-oriented | Operation-oriented |
+| Common use | Public APIs | Internal service communication |
+
+REST can also be implemented over HTTP/2. RPC is not limited to HTTP/2.
+
+## 2.5 Types of RPC
+
+- gRPC
+- XML-RPC
+- JSON-RPC
+- Apache Thrift
+- Java RMI (legacy Java technology)
+
+For modern microservices, gRPC is an important RPC implementation.
+
+## 2.6 What is gRPC?
+
+gRPC is a high-performance RPC framework originally developed by Google.
+
+It commonly uses:
+- HTTP/2
+- Protocol Buffers
+- Strongly typed service contracts
+- Generated client and server code
+- Streaming support
+
+Advantages:
+1. Efficient binary serialization.
+2. Strongly typed contracts.
+3. Lower payload overhead than typical JSON.
+4. Supports streaming.
+5. Supports multiple languages.
+6. Suitable for internal microservice communication.
+
+## 2.7 Protocol Buffers
+
+A `.proto` file defines the request, response and service contract.
+
+Example:
+
+```protobuf
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.example.grpc";
+
+service UserService {
+
+    rpc GetUser (UserRequest)
+        returns (UserResponse);
+}
+
+message UserRequest {
+    int64 userId = 1;
+}
+
+message UserResponse {
+    int64 userId = 1;
+    string name = 2;
+    string email = 3;
+}
+```
+
+The gRPC compiler generates Java classes and service stubs from this contract.
+
+## 2.8 gRPC Server Using Java
+
+Conceptual implementation using generated classes:
+
+```java
+import com.example.grpc.UserRequest;
+import com.example.grpc.UserResponse;
+import com.example.grpc.UserServiceGrpc;
+import io.grpc.stub.StreamObserver;
+
+public class UserGrpcService
+        extends UserServiceGrpc.UserServiceImplBase {
+
+    @Override
+    public void getUser(
+            UserRequest request,
+            StreamObserver<UserResponse> responseObserver) {
+
+        UserResponse response =
+            UserResponse.newBuilder()
+                .setUserId(request.getUserId())
+                .setName("Naren")
+                .setEmail("naren@example.com")
+                .build();
+
+        responseObserver.onNext(response);
+
+        responseObserver.onCompleted();
+    }
+}
+```
+
+The gRPC server must register this service and start listening on its configured port.
+
+## 2.9 gRPC Communication Types
+
+1. Unary RPC
+- One request and one response.
+
+2. Server Streaming
+- One request and multiple responses.
+
+3. Client Streaming
+- Multiple requests and one response.
+
+4. Bidirectional Streaming
+- Both client and server continuously exchange messages.
+
+## 2.10 When to Use REST vs gRPC?
+
+Use REST when:
+- Frontend communicates with backend.
+- External partners consume your APIs.
+- Browser compatibility is important.
+- Simple JSON-based APIs are sufficient.
+
+Use gRPC when:
+- Internal microservices communicate frequently.
+- Low-latency communication is important.
+- Strong contracts are required.
+- Streaming is needed.
+- Multiple programming languages are involved.
+
+## 2.11 Interview Questions
+
+1. What is RPC?
+2. Explain RPC architecture.
+3. What is gRPC?
+4. What is Protocol Buffer?
+5. Why does gRPC use HTTP/2?
+6. What are gRPC streaming types?
+7. REST vs RPC?
+8. Why use gRPC between microservices?
+9. What is a client stub?
+10. How do you handle RPC timeouts and failures?
+
+---
+
+# 3. Apache Kafka
+
+## 3.1 What is Kafka?
+
+Apache Kafka is a distributed event streaming platform.
+
+It enables applications to publish, store and consume events in a scalable and fault-tolerant manner.
+
+Example:
+
+When a customer places an order:
+1. Order Service creates the order.
+2. Order Service publishes an OrderCreated event.
+3. Payment Service consumes the event.
+4. Inventory Service consumes the event.
+5. Notification Service consumes the event.
+
+The Order Service does not need to synchronously call every downstream service.
+
+## 3.2 Why Kafka?
+
+Without Kafka:
+
+```mermaid
+flowchart LR
+    OS["Order Service"] --> PS["Payment Service"]
+    OS --> IS["Inventory Service"]
+    OS --> NS["Notification Service"]
+```
+
+Problems:
+- Tight coupling
+- Service availability dependencies
+- Increased response time
+- Difficult scalability
+- Failure propagation
+
+With Kafka:
+
+```mermaid
+flowchart TD
+    KT[("Kafka Topic: OrderCreated Event")]
+    KT -.-> PS["Payment Service"]
+    KT -.-> IS["Inventory Service"]
+    KT -.-> NS["Notification Service"]
+```
+
+Benefits:
+- Loose coupling
+- Asynchronous communication
+- High throughput
+- Scalability
+- Fault tolerance
+- Event replay
+- Multiple independent consumers
+
+## 3.3 Kafka Core Components
+
+### 1. Producer
+
+Publishes messages to Kafka topics.
+
+Example: Order Service.
+
+### 2. Consumer
+
+Reads messages from Kafka topics.
+
+Example: Payment Service.
+
+### 3. Topic
+
+Logical category or stream of events.
+
+Examples:
+- order-created
+- payment-completed
+- inventory-updated
+
+### 4. Partition
+
+A topic is divided into partitions.
+
+Partitions allow parallel processing and scalability.
+
+### 5. Broker
+
+A Kafka server that stores and serves partitions.
+
+### 6. Consumer Group
+
+A group of consumers that work together to process topic partitions.
+
+Within a consumer group, one partition is assigned to at most one consumer at a time.
+
+### 7. Offset
+
+A sequential position of a record within a partition.
+
+Kafka tracks consumer progress using offsets.
+
+## 3.4 Kafka Architecture
+
+```mermaid
+flowchart TD
+    OS["Order Service"] -->|"Producer"| KB[("Kafka Broker Cluster")]
+    KB --> T1["Topic: order-created"]
+    KB --> T2["Topic: payment-events"]
+    T1 -.->|"Consumer Group: payment-group"| PS["Payment Service Consumer"]
+    T1 -.->|"Consumer Group: inventory-group"| IS["Inventory Service Consumer"]
+```
+
+## 3.5 Kafka Message Structure
+
+A Kafka record contains:
+- Key
+- Value
+- Headers
+- Timestamp
+- Offset
+- Partition
+
+Example event:
+
+```json
+{
+  "eventId": "EVT-101",
+  "eventType": "ORDER_CREATED",
+  "orderId": 1001,
+  "customerId": 101,
+  "amount": 2500,
+  "status": "CREATED"
+}
+```
+
+The key can be `orderId`, helping records with the same key to be routed to the same partition under the default partitioning strategy.
+
+## 3.6 Kafka Integration with Spring Boot
+
+Dependencies:
+
+```xml
+<dependency>
+    <groupId>org.springframework.kafka</groupId>
+    <artifactId>spring-kafka</artifactId>
+</dependency>
+```
+
+### application.yml
+
+```yaml
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+    consumer:
+      group-id: payment-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.example"
+```
+
+### Event DTO
+
+```java
+// No imports required: this record uses only java.lang types.
+
+public record OrderEvent(
+    Long orderId,
+    Long customerId,
+    Double amount,
+    String status
+) {}
+```
+
+### Producer
+
+```java
+import lombok.RequiredArgsConstructor;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class OrderProducer {
+
+    private final KafkaTemplate<String, OrderEvent> kafkaTemplate;
+
+    public void publishOrder(OrderEvent event) {
+
+        kafkaTemplate.send(
+            "order-created",
+            event.orderId().toString(),
+            event
+        );
+    }
+}
+```
+
+### Consumer
+
+```java
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PaymentConsumer {
+
+    @KafkaListener(
+        topics = "order-created",
+        groupId = "payment-group"
+    )
+    public void consume(OrderEvent event) {
+
+        System.out.println(
+            "Processing payment for order: "
+            + event.orderId()
+        );
+    }
+}
+```
+
+In production, configure deserialization, trusted packages, error handling and retry behavior explicitly.
+
+## 3.7 Kafka Delivery Semantics
+
+### At Most Once
+
+A message is processed zero or one time.
+
+Possible message loss.
+
+### At Least Once
+
+A message is delivered one or more times.
+
+Duplicate processing is possible.
+
+### Exactly Once
+
+Kafka supports exactly-once processing in supported transactional processing workflows.
+
+Important: This does not automatically guarantee exactly-once effects in external databases or third-party systems.
+
+## 3.8 Kafka Acknowledgment
+
+Consumer acknowledgment determines when offsets are committed.
+
+Common approaches:
+- Automatic commit
+- Manual acknowledgment
+- Record acknowledgment
+- Batch acknowledgment
+
+Example:
+
+```java
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.Acknowledgment;
+
+@KafkaListener(topics = "order-created")
+public void consume(
+        OrderEvent event,
+        Acknowledgment acknowledgment) {
+
+    try {
+        processOrder(event);
+        acknowledgment.acknowledge();
+
+    } catch (Exception ex) {
+        // Handle failure through configured error strategy
+        throw ex;
+    }
+}
+```
+
+Manual acknowledgment requires an appropriate acknowledgment mode in consumer configuration.
+
+## 3.9 Important Kafka Concepts for Interviews
+
+### Replication
+
+Kafka replicates partitions across brokers to improve fault tolerance.
+
+### Leader and Follower
+
+- Leader handles normal read/write operations.
+- Followers replicate the leader's data.
+
+### Consumer Rebalancing
+
+When consumers join or leave a group, Kafka redistributes partitions.
+
+### Retention
+
+Kafka retains records based on configured time or storage policies, even if consumers have already read them.
+
+### Dead Letter Topic (DLT)
+
+Messages that cannot be successfully processed after configured retries can be routed to a dead-letter topic.
+
+### Retry Mechanism
+
+Retry temporary failures using configured retry policies.
+
+Avoid endlessly retrying permanent failures.
+
+### Idempotent Consumer
+
+A consumer should safely handle duplicate events.
+
+Example:
+
+Maintain a processed-event table with a unique event ID.
+
+## 3.10 Kafka vs REST
+
+| Feature | REST | Kafka |
+|---|---|---|
+| Communication | Synchronous request-response | Asynchronous event streaming |
+| Coupling | Request-time dependency | Loose coupling |
+| Response | Immediate response | No direct consumer response |
+| Data storage | Not inherently a message log | Durable event log |
+| Use case | Fetch customer details | Notify multiple services |
+
+## 3.11 Kafka Production Best Practices
+
+- Choose partition count carefully.
+- Use meaningful message keys.
+- Make consumers idempotent.
+- Configure retry and DLT.
+- Monitor consumer lag.
+- Use schema evolution strategies.
+- Avoid unnecessarily large messages.
+- Configure replication.
+- Use TLS and authentication.
+- Avoid blocking consumer threads.
+- Consider the transactional outbox pattern for reliable database-to-Kafka publishing.
+
+## 3.12 Interview Questions
+
+1. What is Kafka?
+2. Explain Kafka architecture.
+3. What is a partition?
+4. What is a consumer group?
+5. What is an offset?
+6. What happens when a consumer goes down?
+7. What is consumer rebalancing?
+8. Kafka vs RabbitMQ?
+9. What is message ordering?
+10. How does Kafka achieve fault tolerance?
+11. What is consumer lag?
+12. How do you handle duplicate messages?
+13. What is a Dead Letter Topic?
+14. What is the difference between at-most-once and at-least-once?
+15. How do you ensure reliable database and Kafka publishing?
+
+---
+
+# 4. Docker
+
+## 4.1 What is Docker?
+
+Docker is a containerization platform that packages an application and its dependencies into a portable container image.
+
+It ensures that the application runs consistently across different environments.
+
+Example:
+
+Your Spring Boot application requires:
+- Java 17
+- Application JAR
+- Configuration
+- Required libraries
+
+Docker packages the runtime and application into an image.
+
+## 4.2 Why Docker?
+
+Without Docker:
+- Different Java versions across environments.
+- Dependency conflicts.
+- Environment-specific configuration.
+- Difficult deployment.
+- Works on my machine problems.
+
+With Docker:
+- Consistent runtime.
+- Portable application.
+- Faster deployment.
+- Better resource utilization.
+- Easy scaling.
+
+## 4.3 Docker Core Components
+
+### Docker Image
+
+A read-only template containing application and dependencies.
+
+### Docker Container
+
+A running instance of an image.
+
+### Dockerfile
+
+A file containing instructions to build an image.
+
+### Docker Engine
+
+Runs and manages containers.
+
+### Docker Registry
+
+Stores Docker images.
+
+Example: Docker Hub.
+
+### Docker Volume
+
+Persists data outside the container's writable layer.
+
+### Docker Network
+
+Allows containers to communicate.
+
+## 4.4 Docker Architecture
+
+```mermaid
+flowchart LR
+    DEV["Developer"] --> DF["Dockerfile"]
+    DF -->|"docker build"| IMG["Docker Image"]
+    IMG -->|"docker run"| CNT["Docker Container"]
+    subgraph CNT_BOX["Running Container Contents"]
+        APP["Spring Boot Application"]
+        JRE["Java Runtime"]
+        DEP["Application Dependencies"]
+    end
+    CNT --> CNT_BOX
+```
+
+## 4.5 Dockerize a Spring Boot Application
+
+### Step 1: Build Application
+
+```bash
+mvn clean package -DskipTests
+```
+
+This generates:
+
+`target/order-service.jar`
+
+### Step 2: Create Dockerfile
+
+```dockerfile
+FROM eclipse-temurin:17-jre
+
+WORKDIR /app
+
+COPY target/order-service.jar app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+
+### Step 3: Build Docker Image
+
+```bash
+docker build -t order-service:1.0 .
+```
+
+### Step 4: Run Container
+
+```bash
+docker run -d \
+  --name order-service \
+  -p 8080:8080 \
+  order-service:1.0
+```
+
+Application:
+
+`http://localhost:8080`
+
+### Step 5: Check Running Containers
+
+```bash
+docker ps
+```
+
+### Step 6: View Logs
+
+```bash
+docker logs order-service
+```
+
+### Step 7: Stop Container
+
+```bash
+docker stop order-service
+```
+
+### Step 8: Remove Container
+
+```bash
+docker rm order-service
+```
+
+## 4.6 Docker Compose
+
+Docker Compose manages multiple related containers using a YAML configuration.
+
+Example:
+
+Our application needs:
+- Order Service
+- MySQL
+- Kafka
+
+`compose.yaml`
+
+```yaml
+services:
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: orders
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  order-service:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql-data:
+```
+
+Start:
+
+```bash
+docker compose up -d
+```
+
+Stop:
+
+```bash
+docker compose down
+```
+
+Note: `depends_on` alone does not guarantee database readiness. Use health checks and application-level retry mechanisms.
+
+## 4.7 Docker Networking
+
+Common network types:
+- Bridge
+- Host
+- None
+- Overlay
+
+For local development, bridge networking is commonly used.
+
+Containers in the same Compose network can communicate using service names.
+
+For example:
+
+`jdbc:mysql://mysql:3306/orders`
+
+Inside the container, `localhost` refers to that container, not the MySQL container.
+
+## 4.8 Docker Volume vs Bind Mount
+
+| Volume | Bind Mount |
+|---|---|
+| Managed by Docker | Uses host filesystem path |
+| Good for persistent application data | Good for development file sharing |
+| Docker manages storage location | Developer specifies host path |
+
+## 4.9 Docker Best Practices
+
+- Use small and trusted base images.
+- Use multi-stage builds.
+- Do not run as root unnecessarily.
+- Never hardcode passwords.
+- Use environment variables or secrets.
+- Add health checks.
+- Scan images for vulnerabilities.
+- Keep images minimal.
+- Use `.dockerignore`.
+- Pin image versions.
+- Keep containers stateless where possible.
+
+## 4.10 Docker vs Virtual Machine
+
+| Docker Container | Virtual Machine |
+|---|---|
+| Shares host kernel | Runs a guest OS |
+| Lightweight | Comparatively heavy |
+| Faster startup | Slower startup |
+| Lower overhead | Higher overhead |
+| Process isolation | Hardware-level virtualization |
+
+## 4.11 Interview Questions
+
+1. What is Docker?
+2. Image vs container?
+3. Docker vs VM?
+4. What is Dockerfile?
+5. What is Docker Compose?
+6. What is a Docker volume?
+7. How do containers communicate?
+8. How do you troubleshoot a failed container?
+9. What is a multi-stage build?
+10. How do you reduce Docker image size?
+
+---
+
+# 5. MQTT (Message Queuing Telemetry Transport)
+
+## 5.1 What is MQTT?
+
+MQTT is a lightweight publish-subscribe messaging protocol designed for communication between devices and applications.
+
+It is especially useful for IoT applications and environments with:
+- Limited bandwidth
+- Low-power devices
+- Unstable networks
+- Small messages
+- Intermittent connectivity
+
+Example:
+
+A smart delivery vehicle sends its GPS location every few seconds.
+
+The vehicle publishes messages to an MQTT broker.
+
+The Order Tracking Service subscribes to the location topic.
+
+## 5.2 MQTT Architecture
+
+```mermaid
+flowchart LR
+    GPS["GPS Device"] -.->|"Publish: vehicles/101/location"| BRK[("MQTT Broker")]
+    BRK -.->|"Subscribe: vehicles/+/location"| TRK["Tracking Service"]
+    TRK --> DB["Database / Dashboard"]
+```
+
+## 5.3 MQTT Core Components
+
+### Publisher
+
+Sends messages.
+
+Example: Vehicle GPS device.
+
+### Subscriber
+
+Receives messages.
+
+Example: Tracking Service.
+
+### Broker
+
+Receives messages and forwards them to interested subscribers.
+
+Example: Mosquitto broker.
+
+### Topic
+
+A hierarchical name identifying the message channel.
+
+Example:
+
+`vehicles/101/location`
+
+### Payload
+
+The actual message data.
+
+Example:
+
+```json
+{
+  "vehicleId": 101,
+  "latitude": 17.385,
+  "longitude": 78.486,
+  "speed": 45
+}
+```
+
+## 5.4 MQTT QoS Levels
+
+Quality of Service determines delivery guarantees.
+
+| QoS | Guarantee | Description |
+|---|---|---|
+| 0 | At most once | No acknowledgment guarantee |
+| 1 | At least once | Duplicate delivery possible |
+| 2 | Exactly once | Protocol-level exactly-once delivery |
+
+QoS 2 has more overhead.
+
+Remember: MQTT QoS 2 does not automatically guarantee exactly-once business processing in your database.
+
+## 5.5 MQTT Topic Wildcards
+
+Single-level wildcard:
+
+`+`
+
+Example:
+
+`vehicles/+/location`
+
+Matches:
+- vehicles/101/location
+- vehicles/102/location
+
+Multi-level wildcard:
+
+`#`
+
+Example:
+
+`vehicles/#`
+
+Matches all nested topics under vehicles.
+
+## 5.6 MQTT vs Kafka
+
+| Feature | MQTT | Kafka |
+|---|---|---|
+| Primary purpose | Lightweight messaging | Event streaming |
+| Common use | IoT | Microservices and data pipelines |
+| Architecture | Broker-based pub/sub | Distributed partitioned log |
+| Message storage | Broker/session-dependent | Durable retained log |
+| Bandwidth | Designed for constrained networks | Optimized for high-throughput systems |
+| Consumers | Topic subscribers | Consumer groups |
+
+## 5.7 Spring Boot MQTT Integration
+
+Use Eclipse Paho Java client.
+
+Dependency:
+
+```xml
+<dependency>
+    <groupId>org.eclipse.paho</groupId>
+    <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
+    <version>1.2.5</version>
+</dependency>
+```
+
+### MQTT Publisher
+
+```java
+import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
+import org.springframework.stereotype.Service;
+
+@Service
+public class MqttPublisher {
+
+    private MqttClient client;
+
+    public void connect() throws MqttException {
+
+        client = new MqttClient(
+            "tcp://localhost:1883",
+            "order-publisher"
+        );
+
+        MqttConnectOptions options =
+            new MqttConnectOptions();
+
+        options.setAutomaticReconnect(true);
+        options.setCleanSession(true);
+
+        client.connect(options);
+    }
+
+    public void publish(String topic, String message)
+            throws MqttException {
+
+        MqttMessage mqttMessage =
+            new MqttMessage(message.getBytes());
+
+        mqttMessage.setQos(1);
+
+        client.publish(topic, mqttMessage);
+    }
+}
+```
+
+### MQTT Subscriber
+
+```java
+import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.springframework.stereotype.Service;
+
+@Service
+public class MqttSubscriber {
+
+    private MqttClient client;
+
+    public void connect() throws MqttException {
+
+        client = new MqttClient(
+            "tcp://localhost:1883",
+            "tracking-service"
+        );
+
+        client.connect();
+
+        client.subscribe(
+            "vehicles/+/location",
+            (topic, message) -> {
+
+                String payload =
+                    new String(message.getPayload());
+
+                System.out.println(
+                    topic + " : " + payload
+                );
+            }
+        );
+    }
+}
+```
+
+For a production Spring Boot application, manage the MQTT client lifecycle using application lifecycle hooks, configure authentication/TLS, and implement reconnect and error handling.
+
+## 5.8 When to Use MQTT?
+
+- Smart home applications.
+- Vehicle tracking.
+- Industrial sensors.
+- Smart agriculture.
+- Remote monitoring.
+- IoT device communication.
+
+## 5.9 Interview Questions
+
+1. What is MQTT?
+2. Explain MQTT architecture.
+3. What is an MQTT broker?
+4. What are QoS levels?
+5. MQTT vs Kafka?
+6. What is a retained message?
+7. What is a Last Will and Testament?
+8. What are MQTT topic wildcards?
+9. How does MQTT handle unstable networks?
+10. Where would you use MQTT in a real-world application?
+
+---
+
+# 6. WildFly
+
+## 6.1 What is WildFly?
+
+WildFly is an open-source application server based on the Jakarta EE platform.
+
+It provides an enterprise runtime for Java applications.
+
+It supports capabilities such as:
+- Servlet containers
+- Jakarta EE APIs
+- Dependency injection
+- Transaction management
+- Security
+- Connection pooling
+- Messaging integrations
+- Enterprise application deployment
+
+WildFly was previously known as JBoss AS.
+
+## 6.2 Why Application Servers?
+
+Enterprise applications may need more than just an HTTP server.
+
+They often require:
+- Transaction management
+- Database connection pooling
+- Security management
+- Messaging
+- Resource management
+- Application deployment management
+
+An application server provides these services.
+
+## 6.3 WildFly Architecture
+
+```mermaid
+flowchart TD
+    C["Client"] -->|"HTTP Request"| WF
+    subgraph WF["WildFly Application Server"]
+        WC["Web Container"]
+        SEC["Security"]
+        TX["Transaction Manager"]
+        CP["Connection Pool"]
+        APP["Application (WAR / EAR)"]
+        WC --> SEC --> APP
+        APP --> TX
+        APP --> CP
+    end
+    CP --> DB[("Database")]
+```
+
+## 6.4 Standalone vs Domain Mode
+
+### Standalone Mode
+
+One independently managed WildFly server instance.
+
+Useful for:
+- Development
+- Testing
+- Small deployments
+
+### Domain Mode
+
+Multiple WildFly server instances managed centrally through a domain controller.
+
+Useful for:
+- Centralized configuration
+- Multiple server instances
+- Enterprise deployments
+
+## 6.5 WildFly Deployment Formats
+
+Common deployment formats:
+- WAR: Web Application Archive.
+- EAR: Enterprise Application Archive.
+- JAR: Java Archive, depending on deployment and supported subsystem.
+
+WAR contains web application components and dependencies.
+
+EAR can package multiple enterprise modules.
+
+## 6.6 Deploying a Spring Boot WAR to WildFly
+
+Spring Boot normally runs as an executable JAR with an embedded server.
+
+For traditional application server deployment, you can package a WAR and use the external server's servlet container.
+
+### Step 1: Configure WAR Packaging
+
+```xml
+<packaging>war</packaging>
+```
+
+### Step 2: Extend SpringBootServletInitializer
+
+```java
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
+
+@SpringBootApplication
+public class OrderApplication
+        extends SpringBootServletInitializer {
+
+    @Override
+    protected SpringApplicationBuilder
+        configure(SpringApplicationBuilder builder) {
+
+        return builder.sources(OrderApplication.class);
+    }
+
+    public static void main(String[] args) {
+
+        SpringApplication.run(
+            OrderApplication.class, args
+        );
+    }
+}
+```
+
+### Step 3: Configure Embedded Tomcat as Provided
+
+For a traditional Spring Boot WAR deployment, configure the appropriate embedded servlet container dependency with provided scope.
+
+For example:
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-tomcat</artifactId>
+    <scope>provided</scope>
+</dependency>
+```
+
+Ensure your Spring Boot and WildFly versions support compatible Jakarta Servlet APIs.
+
+### Step 4: Build WAR
+
+```bash
+mvn clean package
+```
+
+### Step 5: Deploy WAR
+
+Copy the generated WAR into:
+
+`WILDFLY_HOME/standalone/deployments/`
+
+Alternatively, deploy through the management CLI.
+
+## 6.7 WildFly Management CLI
+
+WildFly provides a command-line interface for administration.
+
+Example:
+
+```bash
+jboss-cli.sh --connect
+```
+
+Check server status:
+
+```bash
+:read-attribute(name=server-state)
+```
+
+Deploy application:
+
+```bash
+deploy order-service.war
+```
+
+Undeploy:
+
+```bash
+undeploy order-service.war
+```
+
+## 6.8 WildFly Configuration
+
+Important directories:
+- `standalone/configuration`
+- `standalone/deployments`
+- `standalone/log`
+- `modules`
+
+Common configuration file:
+
+`standalone.xml`
+
+Contains server subsystem and resource configuration.
+
+## 6.9 WildFly vs Spring Boot Embedded Server
+
+| WildFly | Spring Boot Embedded Server |
+|---|---|
+| Full application server | Application-focused runtime |
+| Enterprise deployment features | Lightweight deployment |
+| Can deploy WAR/EAR | Usually executable JAR |
+| Centralized server configuration | Configuration commonly packaged or externalized |
+| Useful in traditional enterprise environments | Common in microservices |
+
+## 6.10 Interview Questions
+
+1. What is WildFly?
+2. WildFly vs JBoss?
+3. What is an application server?
+4. What is standalone mode?
+5. What is domain mode?
+6. How do you deploy WAR files?
+7. How do you troubleshoot deployment failures?
+8. What is a datasource?
+9. How do you configure database connection pooling?
+10. How do you deploy Spring Boot applications to WildFly?
+
+---
+
+# 7. Apache Tomcat
+
+## 7.1 What is Tomcat?
+
+Apache Tomcat is an open-source Java web server and Servlet container.
+
+It executes Java web applications that use technologies such as:
+- Servlets
+- Jakarta Server Pages
+- WebSocket APIs
+
+Spring Boot commonly uses embedded Tomcat as its default servlet container.
+
+## 7.2 What Does Tomcat Do?
+
+When a request arrives:
+1. Tomcat accepts the HTTP request.
+2. It processes the request through its connector.
+3. It identifies the appropriate web application.
+4. It routes the request to the servlet.
+5. Spring's DispatcherServlet handles the request.
+6. Controller processes the request.
+7. Response returns to the client.
+
+## 7.3 Tomcat Architecture
+
+```mermaid
+flowchart TD
+    CL["Browser / Postman"] --> CON["Tomcat Connector"]
+    CON --> ENG["Tomcat Engine"]
+    ENG --> HST["Host"]
+    HST --> CTX["Context"]
+    CTX --> DS["DispatcherServlet"]
+    DS --> CTRL["Spring Controller"]
+    CTRL --> SVC["Service Layer"]
+```
+
+## 7.4 DispatcherServlet
+
+DispatcherServlet is the front controller in Spring MVC.
+
+It receives incoming requests and delegates them to appropriate components.
+
+Important flow:
+
+```mermaid
+flowchart LR
+    REQ["HTTP Request"] --> DS["DispatcherServlet"]
+    DS --> HM["HandlerMapping"]
+    HM --> CTRL["Controller"]
+    CTRL --> SVC["Service"]
+    SVC --> REPO["Repository"]
+    REPO --> DB[("Database")]
+```
+
+## 7.5 Embedded Tomcat in Spring Boot
+
+Spring Boot simplifies deployment by embedding Tomcat into the application.
+
+Dependency:
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+```
+
+By default, Spring Boot's web starter uses embedded Tomcat unless you configure another servlet container.
+
+Run:
+
+```bash
+mvn spring-boot:run
+```
+
+Or:
+
+```bash
+java -jar order-service.jar
+```
+
+Default port:
+
+`8080`
+
+## 7.6 Change Tomcat Port
+
+`application.yml`
+
+```yaml
+server:
+  port: 9090
+```
+
+## 7.7 Tomcat Thread Pool
+
+Tomcat processes incoming requests using worker threads.
+
+Important settings include:
+- Maximum threads
+- Minimum spare threads
+- Connection timeout
+- Maximum connections
+- Accept count
+
+Example:
+
+```yaml
+server:
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10
+    max-connections: 8192
+    accept-count: 100
+```
+
+These are illustrative values, not universal production defaults.
+
+## 7.8 Tomcat vs WildFly
+
+| Tomcat | WildFly |
+|---|---|
+| Servlet container | Full application server |
+| Lightweight | More enterprise capabilities |
+| Servlets and WebSocket support | Broader Jakarta EE support |
+| Common in Spring Boot | Common in enterprise deployments |
+| No complete Jakarta EE application server stack | Provides a broader enterprise runtime |
+
+## 7.9 Tomcat Performance Considerations
+
+- Thread pool sizing
+- Connection pool configuration
+- Database connection pool
+- Request timeout
+- JVM heap configuration
+- GC tuning
+- Connection limits
+- Monitoring and thread dump analysis
+
+Important: Increasing thread count blindly may reduce performance because of CPU contention, memory pressure and downstream resource saturation.
+
+## 7.10 Interview Questions
+
+1. What is Tomcat?
+2. Tomcat vs WildFly?
+3. What is DispatcherServlet?
+4. How does Tomcat process HTTP requests?
+5. What is a servlet?
+6. What is a servlet container?
+7. How do you change the Tomcat port?
+8. What is a Tomcat thread pool?
+9. How do you troubleshoot high response times?
+10. How does embedded Tomcat work in Spring Boot?
+
+---
+
+# 8. WebSocket
+
+## 8.1 What is WebSocket?
+
+WebSocket is a communication protocol that provides full-duplex communication between a client and server over a persistent connection.
+
+In normal REST communication:
+- Client sends a request.
+- Server sends a response.
+- Connection is typically not maintained as a continuous application-level conversation.
+
+In WebSocket:
+- Client establishes a connection.
+- Connection remains open.
+- Client and server can send messages independently.
+
+## 8.2 Why WebSocket?
+
+Consider a live order-tracking application.
+
+A customer wants to see:
+- Order confirmed
+- Payment completed
+- Order packed
+- Shipped
+- Out for delivery
+- Delivered
+
+Using REST polling:
+
+The browser repeatedly calls the server to check the status.
+
+This creates unnecessary requests.
+
+Using WebSocket:
+
+The server can push status updates as soon as they are available.
+
+## 8.3 WebSocket Architecture
+
+```mermaid
+sequenceDiagram
+    participant FE as Frontend Application
+    participant SB as Spring Boot Server
+    participant BRK as STOMP Broker (/topic)
+    FE->>SB: HTTP Upgrade Handshake (/ws)
+    SB-->>FE: 101 Switching Protocols (Persistent Connection)
+    FE->>BRK: SUBSCRIBE /topic/orders/101
+    FE->>SB: SEND /app/order
+    SB-->>BRK: SimpMessagingTemplate.convertAndSend()
+    BRK-->>FE: Real-Time Push: "Order Shipped"
+```
+
+## 8.4 WebSocket vs REST
+
+| Feature | REST | WebSocket |
+|---|---|---|
+| Communication | Request-response | Full duplex |
+| Connection | Typically short-lived HTTP requests | Persistent connection |
+| Server push | Not native to ordinary request-response | Supported |
+| Overhead | Repeated HTTP requests | Lower repeated-request overhead |
+| Use case | CRUD APIs | Live notifications |
+
+## 8.5 WebSocket Integration with Spring Boot
+
+Dependency:
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-websocket</artifactId>
+</dependency>
+```
+
+### Step 1: Configure WebSocket
+
+```java
+import org.springframework.context.annotation.Configuration;
+import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
+import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
+import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+
+@Configuration
+@EnableWebSocketMessageBroker
+public class WebSocketConfig
+        implements WebSocketMessageBrokerConfigurer {
+
+    @Override
+    public void registerStompEndpoints(
+            StompEndpointRegistry registry) {
+
+        registry.addEndpoint("/ws")
+            .setAllowedOrigins("http://localhost:4200");
+    }
+
+    @Override
+    public void configureMessageBroker(
+            MessageBrokerRegistry registry) {
+
+        registry.enableSimpleBroker("/topic", "/queue");
+
+        registry.setApplicationDestinationPrefixes("/app");
+    }
+}
+```
+
+For production, configure appropriate authentication, origin restrictions and a scalable broker when necessary.
+
+### Step 2: Create Message Controller
+
+```java
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.stereotype.Controller;
+
+@Controller
+public class OrderWebSocketController {
+
+    @MessageMapping("/order")
+    @SendTo("/topic/orders")
+    public String sendOrderUpdate(String message) {
+
+        return "Order Update: " + message;
+    }
+}
+```
+
+### Step 3: Send Message from Backend
+
+Use `SimpMessagingTemplate`:
+
+```java
+import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class OrderNotificationService {
+
+    private final SimpMessagingTemplate messagingTemplate;
+
+    public void notifyOrderStatus(
+            Long orderId,
+            String status) {
+
+        messagingTemplate.convertAndSend(
+            "/topic/orders/" + orderId,
+            status
+        );
+    }
+}
+```
+
+## 8.6 WebSocket Communication Using STOMP
+
+STOMP is a messaging protocol that can run over WebSocket.
+
+Important concepts:
+- CONNECT
+- SUBSCRIBE
+- SEND
+- MESSAGE
+- DISCONNECT
+
+Example destinations:
+
+Client sends:
+
+`/app/order`
+
+Client subscribes:
+
+`/topic/orders`
+
+Spring routes messages to the configured controller and broker.
+
+## 8.7 WebSocket vs Server-Sent Events
+
+| WebSocket | SSE |
+|---|---|
+| Full duplex | Server to client |
+| Client and server send messages | Client receives server events |
+| Supports bidirectional messaging | Uses HTTP event stream |
+| Good for chat and collaboration | Good for live feeds and notifications |
+
+## 8.8 WebSocket Production Considerations
+
+- Authentication
+- Authorization
+- Heartbeats
+- Connection lifecycle
+- Reconnection logic
+- Message ordering
+- Scaling across multiple instances
+- Sticky sessions or shared messaging infrastructure where appropriate
+- Connection limits
+- Monitoring active sessions
+
+## 8.9 Interview Questions
+
+1. What is WebSocket?
+2. WebSocket vs REST?
+3. What is a WebSocket handshake?
+4. What is STOMP?
+5. What is a full-duplex connection?
+6. WebSocket vs SSE?
+7. How do you implement WebSocket in Spring Boot?
+8. How do you authenticate WebSocket connections?
+9. How do you scale WebSocket applications?
+10. How do you handle reconnections?
+
+---
+
+# 9. Webhooks
+
+## 9.1 What is a Webhook?
+
+A webhook is an HTTP callback mechanism through which one application notifies another application when a specific event occurs.
+
+Example:
+
+An e-commerce application integrates with a payment gateway.
+
+When a payment succeeds:
+1. Customer makes payment.
+2. Payment Gateway processes it.
+3. Payment Gateway sends an HTTP POST request to the application's webhook endpoint.
+4. Application verifies the event.
+5. Application updates payment status.
+6. Application publishes a Kafka event if required.
+
+## 9.2 Webhook Architecture
+
+```mermaid
+sequenceDiagram
+    participant PG as Payment Gateway
+    participant WH as Spring Boot Webhook API
+    participant VAL as HMAC Signature Validator
+    participant DB as Database / Queue
+    PG->>WH: HTTP POST /webhooks/payment (Signed Payload)
+    WH->>VAL: Verify HMAC SHA-256 + Timestamp
+    VAL-->>WH: Signature Valid
+    WH->>DB: Store Event (Idempotent eventId)
+    WH-->>PG: 200 OK (Fast Acknowledgment)
+    DB-->>WH: Async Payment Processing
+```
+
+## 9.3 Webhook vs REST API
+
+| REST API | Webhook |
+|---|---|
+| Client calls server | External service calls your endpoint |
+| Usually request-response | Event notification |
+| Client controls request timing | Event triggers notification |
+| Pull model | Push model |
+
+## 9.4 Spring Boot Webhook Implementation
+
+### Step 1: Webhook DTO
+
+```java
+// No imports required: this record uses only java.lang types.
+
+public record PaymentWebhookRequest(
+    String eventId,
+    String eventType,
+    Long orderId,
+    String paymentStatus
+) {}
+```
+
+### Step 2: Webhook Controller
+
+```java
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/webhooks/payment")
+@RequiredArgsConstructor
+public class PaymentWebhookController {
+
+    private final PaymentService paymentService;
+
+    @PostMapping
+    public ResponseEntity<Void> handleWebhook(
+            @RequestBody PaymentWebhookRequest request) {
+
+        paymentService.processWebhook(request);
+
+        return ResponseEntity.ok().build();
+    }
+}
+```
+
+This is a simplified example. A real integration must validate the provider's signature against the raw request body before trusting the payload.
+
+## 9.5 Webhook Signature Validation
+
+Webhooks are exposed endpoints. Never trust incoming requests blindly.
+
+Common security approach:
+- Shared secret
+- HMAC signature
+- Timestamp validation
+- Replay protection
+- HTTPS
+
+Example HMAC SHA-256 implementation:
+
+```java
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+public class WebhookSignatureValidator {
+
+    public static String calculateSignature(
+            String payload,
+            String secret) throws Exception {
+
+        Mac mac = Mac.getInstance("HmacSHA256");
+
+        SecretKeySpec key =
+            new SecretKeySpec(
+                secret.getBytes(StandardCharsets.UTF_8),
+                "HmacSHA256"
+            );
+
+        mac.init(key);
+
+        byte[] hash = mac.doFinal(
+            payload.getBytes(StandardCharsets.UTF_8)
+        );
+
+        return HexFormat.of().formatHex(hash);
+    }
+}
+```
+
+Compare signatures using a constant-time comparison method such as `MessageDigest.isEqual`.
+
+Important: Use the payment provider's exact signature specification. Some providers sign timestamps and raw request bytes together, rather than signing only the payload.
+
+## 9.6 Webhook Reliability
+
+A production webhook implementation should handle:
+
+### Duplicate Events
+
+Payment gateways may retry webhook delivery.
+
+Solution:
+
+Maintain an event ID with a unique database constraint.
+
+### Failed Processing
+
+If processing fails, the provider may retry.
+
+Solution:
+- Return an appropriate HTTP status.
+- Persist accepted events.
+- Process asynchronously.
+- Implement retry handling.
+
+### Idempotency
+
+The same webhook should not update payment state multiple times incorrectly.
+
+### Fast Response
+
+Do not perform long-running business operations before acknowledging the webhook.
+
+A better approach:
+1. Validate signature.
+2. Store event.
+3. Return success.
+4. Process asynchronously.
+5. Retry failures safely.
+
+## 9.7 Webhook vs Kafka vs WebSocket
+
+| Feature | Webhook | Kafka | WebSocket |
+|---|---|---|---|
+| Communication | HTTP callback | Event streaming | Persistent connection |
+| Direction | Provider to consumer | Producer to consumer | Bidirectional |
+| Main use | Third-party notifications | Internal event communication | Real-time communication |
+| Protocol | HTTP | Kafka protocol | WebSocket |
+| Example | Payment confirmation | OrderCreated event | Live order status |
+
+## 9.8 Interview Questions
+
+1. What is a webhook?
+2. Webhook vs REST API?
+3. Webhook vs Kafka?
+4. How do you secure webhook endpoints?
+5. What is HMAC?
+6. How do you handle duplicate webhook events?
+7. How do you implement webhook retries?
+8. What happens when your server is down?
+9. Why should webhook processing be asynchronous?
+10. How do you ensure idempotency?
+
+---
+
+# 10. Git
+
+## 10.1 What is Git?
+
+Git is a distributed version control system.
+
+It helps developers track code changes, collaborate and maintain different versions of a project.
+
+Every developer can have a complete local repository containing the project's history.
+
+## 10.2 Git Architecture
+
+```mermaid
+flowchart LR
+    WD["Working Directory"] -->|"git add"| STG["Staging Area"]
+    STG -->|"git commit"| LOC[("Local Repository")]
+    LOC -->|"git push"| REM[("Remote Repository")]
+    REM -.->|"git fetch / pull"| LOC
+```
+
+### Working Directory
+
+Where developers modify files.
+
+### Staging Area
+
+Contains changes selected for the next commit.
+
+### Local Repository
+
+Stores committed changes and history.
+
+### Remote Repository
+
+Shared repository hosted on GitHub, GitLab, Bitbucket, etc.
+
+## 10.3 Important Git Commands
+
+### Configuration
+
+```bash
+git config --global user.name "Developer"
+git config --global user.email "developer@example.com"
+```
+
+### Clone
+
+```bash
+git clone <repository-url>
+```
+
+### Check Status
+
+```bash
+git status
+```
+
+### Create Branch
+
+```bash
+git branch feature/order-api
+```
+
+### Switch Branch
+
+```bash
+git switch feature/order-api
+```
+
+### Create and Switch
+
+```bash
+git switch -c feature/order-api
+```
+
+### Stage Changes
+
+```bash
+git add .
+```
+
+### Commit
+
+```bash
+git commit -m "Implement order creation API"
+```
+
+### Push
+
+```bash
+git push origin feature/order-api
+```
+
+### Pull
+
+```bash
+git pull origin main
+```
+
+### Fetch
+
+```bash
+git fetch origin
+```
+
+## 10.4 Git Fetch vs Pull
+
+Fetch:
+
+Downloads changes from the remote repository without merging them into the current branch.
+
+```bash
+git fetch origin
+```
+
+Pull:
+
+Fetches and integrates changes into the current branch.
+
+```bash
+git pull origin main
+```
+
+## 10.5 Git Merge vs Rebase
+
+### Merge
+
+Combines changes from one branch into another.
+
+```bash
+git switch main
+git merge feature/order-api
+```
+
+Advantages:
+- Preserves branch history.
+- Does not rewrite existing commits.
+
+### Rebase
+
+Moves or replays commits onto another base.
+
+```bash
+git switch feature/order-api
+git rebase main
+```
+
+Advantages:
+- Creates a more linear history.
+- Helps keep feature branches updated.
+
+Important: Avoid rebasing shared branches if doing so would rewrite commits other developers depend on.
+
+## 10.6 Git Reset vs Revert
+
+### Reset
+
+Moves the current branch reference to another commit.
+
+```bash
+git reset --soft HEAD~1
+```
+
+Modes:
+- --soft: Keeps changes staged.
+- --mixed: Keeps changes in working directory but unstaged.
+- --hard: Discards changes in working directory and staging area.
+
+Be careful with `--hard`.
+
+### Revert
+
+Creates a new commit that reverses an earlier commit.
+
+```bash
+git revert <commit-id>
+```
+
+Preferred for undoing changes in shared history.
+
+## 10.7 Git Stash
+
+Temporarily saves uncommitted changes.
+
+```bash
+git stash
+```
+
+List:
+
+```bash
+git stash list
+```
+
+Apply:
+
+```bash
+git stash apply
+```
+
+Apply and remove:
+
+```bash
+git stash pop
+```
+
+## 10.8 Git Cherry-Pick
+
+Applies a specific commit from another branch to the current branch.
+
+```bash
+git cherry-pick <commit-id>
+```
+
+Useful when only one specific fix needs to be moved.
+
+## 10.9 Git Conflict Resolution
+
+Conflicts occur when Git cannot automatically combine changes.
+
+Typical workflow:
+1. Run merge or rebase.
+2. Identify conflicting files.
+3. Open conflicting files.
+4. Resolve conflict markers.
+5. Stage resolved files.
+6. Continue merge or rebase.
+
+During rebase:
+
+```bash
+git add .
+git rebase --continue
+```
+
+Abort:
+
+```bash
+git rebase --abort
+```
+
+## 10.10 Common Git Interview Questions
+
+1. What is Git?
+2. Git vs GitHub?
+3. Fetch vs Pull?
+4. Merge vs Rebase?
+5. Reset vs Revert?
+6. What is Cherry-Pick?
+7. What is Git Stash?
+8. How do you resolve merge conflicts?
+9. What is HEAD?
+10. What is a detached HEAD?
+11. What is a fast-forward merge?
+12. What is an interactive rebase?
+
+---
+
+# 11. Postman
+
+## 11.1 What is Postman?
+
+Postman is an API development and testing platform.
+
+It helps developers create, execute, test and document API requests.
+
+It is commonly used for testing REST APIs.
+
+## 11.2 Why Postman?
+
+Consider the Order Management System.
+
+We have:
+
+```http
+POST /api/orders
+GET /api/orders/101
+PUT /api/orders/101
+DELETE /api/orders/101
+```
+
+Postman allows us to test these APIs without building the frontend.
+
+## 11.3 Important Postman Components
+
+### Collections
+
+Group related API requests.
+
+Example:
+
+Order Management Collection.
+
+### Environments
+
+Store environment-specific variables.
+
+Examples:
+- Local
+- Development
+- QA
+- Production
+
+### Variables
+
+Examples:
+
+```text
+baseUrl = http://localhost:8080
+token = eyJ...
+orderId = 101
+```
+
+### Authorization
+
+Supports:
+- Basic Auth
+- Bearer Token
+- OAuth 2.0
+- API Key
+
+### Headers
+
+Examples:
+
+```http
+Content-Type: application/json
+Authorization: Bearer <token>
+```
+
+### Body
+
+Contains request payload.
+
+Example:
+
+```json
+{
+  "customerName": "Naren",
+  "amount": 2500
+}
+```
+
+## 11.4 Testing REST API Using Postman
+
+Request:
+
+```http
+POST http://localhost:8080/api/orders
+```
+
+Body:
+
+```json
+{
+  "customerName": "Naren",
+  "amount": 2500
+}
+```
+
+Expected response:
+
+```json
+{
+  "id": 101,
+  "customerName": "Naren",
+  "amount": 2500,
+  "status": "CREATED"
+}
+```
+
+Expected status:
+
+`201 Created`
+
+## 11.5 Postman Tests
+
+You can write JavaScript-based tests.
+
+Example:
+
+```javascript
+pm.test("Status code should be 201", function () {
+    pm.response.to.have.status(201);
+});
+
+pm.test("Response contains order ID", function () {
+
+    const response = pm.response.json();
+
+    pm.expect(response.id).to.exist;
+});
+```
+
+Save generated order ID:
+
+```javascript
+const response = pm.response.json();
+
+pm.environment.set("orderId", response.id);
+```
+
+Use it in the next request:
+
+```http
+GET {{baseUrl}}/api/orders/{{orderId}}
+```
+
+## 11.6 Postman Collection Runner
+
+Collection Runner executes multiple API requests in sequence.
+
+Useful for:
+- Regression testing
+- API workflows
+- Repeated test execution
+- Data-driven testing
+
+## 11.7 Newman
+
+Newman is a command-line collection runner for Postman collections.
+
+Example:
+
+```bash
+npm install -g newman
+```
+
+Execute:
+
+```bash
+newman run orders.postman_collection.json
+```
+
+This can be integrated into CI/CD pipelines.
+
+## 11.8 Postman vs Swagger
+
+| Postman | Swagger / OpenAPI |
+|---|---|
+| API testing and collaboration platform | API specification and documentation ecosystem |
+| Sends and validates requests | Describes API contracts |
+| Supports test scripts and collections | Can generate interactive API documentation |
+| Useful for manual and automated testing | Useful for API design and documentation |
+
+## 11.9 Interview Questions
+
+1. What is Postman?
+2. How do you test REST APIs?
+3. What are collections?
+4. What are environments?
+5. How do you pass JWT tokens?
+6. What are Postman variables?
+7. What is Collection Runner?
+8. What is Newman?
+9. How do you automate API testing?
+10. Postman vs Swagger?
+
+---
+
+# 12. Git Worktree
+
+## 12.1 What is Git Worktree?
+
+Git Worktree is a Git feature that allows you to check out multiple branches of the same repository into separate working directories.
+
+Normally, developers switch branches in one directory.
+
+Using worktrees, developers can work on multiple branches simultaneously without repeatedly switching branches.
+
+## 12.2 Why Git Worktree?
+
+Real-world scenario:
+
+You are working on:
+
+`feature/order-api`
+
+Suddenly, your manager asks you to fix a critical production bug.
+
+You need to:
+1. Stop your current work.
+2. Save or stash your changes.
+3. Switch to the production fix branch.
+4. Fix the bug.
+5. Commit and push.
+6. Return to your original feature.
+
+With Git Worktree, you can create a separate working directory for the hotfix.
+
+Your original work remains available in its own directory.
+
+## 12.3 Git Worktree Architecture
+
+```mermaid
+flowchart TD
+    REPO[("Shared Git Repository (.git)")] --> WT1["Worktree 1: ../order-service"]
+    REPO --> WT2["Worktree 2: ../payment-hotfix"]
+    WT1 --> B1["Branch: feature/order-api"]
+    WT2 --> B2["Branch: hotfix/payment"]
+```
+
+Both worktrees share the same underlying Git repository and object database.
+
+## 12.4 Create a Worktree
+
+First, check branches:
+
+```bash
+git branch
+```
+
+Create a new branch and worktree:
+
+```bash
+git worktree add -b hotfix/payment ../payment-hotfix main
+```
+
+This:
+- Creates `hotfix/payment`.
+- Uses `main` as its starting point.
+- Creates a separate directory named `payment-hotfix`.
+
+## 12.5 List Worktrees
+
+```bash
+git worktree list
+```
+
+## 12.6 Switch Between Worktrees
+
+Move to the respective directory:
+
+```bash
+cd ../payment-hotfix
+```
+
+Original directory:
+
+```bash
+cd ../order-service
+```
+
+No branch switching is required between these directories.
+
+## 12.7 Remove a Worktree
+
+```bash
+git worktree remove ../payment-hotfix
+```
+
+Remove stale worktree information:
+
+```bash
+git worktree prune
+```
+
+## 12.8 Git Branch vs Git Worktree
+
+| Git Branch | Git Worktree |
+|---|---|
+| Represents a line of development | Represents a separate working directory |
+| One working directory usually checks out one branch | Multiple branches can be checked out simultaneously in separate directories |
+| Requires switching to change branches in the same directory | Move between directories |
+| Same repository history | Shares repository data |
+
+Important:
+
+A branch cannot normally be checked out in multiple worktrees simultaneously.
+
+## 12.9 Real-World Developer Workflow
+
+```bash
+# Current feature work
+git switch feature/order-api
+
+# Create a separate hotfix workspace
+git worktree add -b hotfix/payment ../payment-hotfix main
+
+# Work on hotfix
+cd ../payment-hotfix
+
+# Commit the fix
+git add .
+git commit -m "Fix payment processing issue"
+
+# Return to feature development
+cd ../order-service
+```
+
+## 12.10 Interview Questions
+
+1. What is Git Worktree?
+2. Why do we use Git Worktree?
+3. Git Worktree vs Git Branch?
+4. Can multiple worktrees share one repository?
+5. Can the same branch be checked out in multiple worktrees?
+6. How do you list worktrees?
+7. How do you remove a worktree?
+8. How does worktree help during production hotfixes?
+
+---
+
+# 13. REAL-WORLD ARCHITECTURE — HOW EVERYTHING WORKS TOGETHER
+
+Now let's connect all 12 technologies using our E-commerce Order Management System.
+
+## 13.1 Application Architecture
+
+```mermaid
+flowchart TB
+    FE["Angular Frontend"] -->|"REST API"| GW["API Gateway / Load Balancer"]
+    GW --> OS["Order Service (Spring Boot)"]
+    OS <-->|"REST / gRPC"| US["User Service"]
+    OS --> MYSQL[("MySQL")]
+    OS -.->|"Kafka Producer: OrderCreated"| KB[("Kafka Broker")]
+
+    KB -.-> PS["Payment Service"]
+    KB -.-> IS["Inventory Service"]
+    KB -.-> NS["Notification Service"]
+
+    PS --> PDB[("Payment DB")]
+    IS --> IDB[("Inventory DB")]
+    NS --> EM["Email Service"]
+
+    PG["Payment Gateway"] -.->|"HTTP POST Webhook"| PS
+    OS -.->|"WebSocket Live Push"| FE
+    GPS["GPS Devices"] -.->|"MQTT"| MQTT[("MQTT Broker")]
+    MQTT -.-> TRK["Tracking Service"]
+```
+
+Additional integrations:
+- **REST / gRPC:** Order Service <----> User Service
+- **MQTT:** GPS Devices ----> MQTT Broker ----> Tracking Service
+- **WebSocket:** Order Service ----> Angular Customer Dashboard
+- **Webhook:** Payment Gateway ----> Payment Webhook API
+- **Docker:** Containerizes Spring Boot services, Kafka and MySQL.
+- **Tomcat / WildFly:** Provides the application runtime depending on deployment architecture.
+- **Git:** Manages source code and version control.
+- **Git Worktree:** Allows simultaneous feature and hotfix development.
+- **Postman:** Tests REST APIs and webhook endpoints.
+
+## 13.2 Complete Order Placement Workflow
+
+### Step 1: Customer Places Order
+
+Angular calls:
+
+```http
+POST /api/orders
+```
+
+Order Service receives the request through Spring Boot REST API.
+
+### Step 2: Validate Customer
+
+Order Service communicates with User Service.
+
+Depending on architecture, this can use:
+- REST API
+- gRPC
+
+### Step 3: Save Order
+
+Order Service saves order details into MySQL.
+
+### Step 4: Publish Event
+
+Order Service publishes:
+
+`OrderCreated`
+
+to Kafka.
+
+For reliable production publishing, consider the transactional outbox pattern.
+
+### Step 5: Payment Processing
+
+Payment Service consumes the event and initiates payment processing.
+
+### Step 6: Payment Gateway Notification
+
+Payment Gateway calls our webhook endpoint.
+
+### Step 7: Update Order Status
+
+Payment Service validates the webhook, updates payment status and publishes `PaymentCompleted` or `PaymentFailed`.
+
+### Step 8: Inventory Update
+
+Inventory Service consumes the payment event and updates inventory according to the business workflow.
+
+### Step 9: Real-Time Notification
+
+Order Service or a notification component pushes order status to the frontend using WebSocket.
+
+### Step 10: Vehicle Tracking
+
+The delivery vehicle sends location updates using MQTT.
+
+Tracking Service receives these updates.
+
+### Step 11: Deployment
+
+Services are packaged into Docker images and deployed in the target environment.
+
+### Step 12: Testing and Development
+
+Developers use:
+- Postman for API testing.
+- Git for source control.
+- Git Worktree for parallel development.
+- Tomcat or WildFly depending on deployment requirements.
+
+---
+
+# 14. IMPORTANT INTERVIEW COMPARISONS
+
+| Comparison | Key Difference |
+|---|---|
+| REST vs RPC | Resource-based vs method-based communication |
+| REST vs Kafka | Synchronous request-response vs event streaming |
+| Kafka vs MQTT | Distributed event log vs lightweight IoT messaging |
+| REST vs WebSocket | Request-response vs full-duplex |
+| WebSocket vs SSE | Bidirectional vs server-to-client |
+| Webhook vs Kafka | HTTP event callback vs distributed event streaming |
+| Docker vs VM | Containerization vs hardware virtualization |
+| Tomcat vs WildFly | Servlet container vs full application server |
+| Git Merge vs Rebase | Merge histories vs replay commits |
+| Git Reset vs Revert | Move branch reference vs create reversal commit |
+| Git Branch vs Worktree | Development reference vs separate working directory |
+| Postman vs Swagger | API testing vs API specification/documentation |
+
+---
+
+# 15. TOP INTERVIEW QUESTIONS — 5+ YEARS EXPERIENCE
+
+These are the questions you should be able to answer without memorizing definitions.
+
+## REST API
+
+1. How do you design a scalable REST API?
+2. How do you implement idempotency?
+3. How do you secure APIs using JWT and OAuth 2.0?
+4. How do you handle global exceptions?
+5. How do you improve API performance?
+6. How do you implement pagination?
+7. How do you handle concurrent updates?
+
+## RPC
+
+1. Why choose gRPC over REST?
+2. How does gRPC use HTTP/2?
+3. What happens when a remote service times out?
+4. How do you handle backward-compatible protobuf changes?
+
+## Kafka
+
+1. How do you guarantee message processing reliability?
+2. How do you handle duplicate messages?
+3. What happens when a consumer fails?
+4. How do you handle poison messages?
+5. How do you monitor consumer lag?
+6. How do you maintain ordering?
+7. How do you prevent data loss between MySQL and Kafka?
+
+## Docker
+
+1. How do you optimize Docker image size?
+2. How do you troubleshoot containers?
+3. What is a multi-stage build?
+4. How do containers communicate?
+5. How do you manage application secrets?
+
+## MQTT
+
+1. When would you choose MQTT over Kafka?
+2. What are QoS levels?
+3. How do you handle intermittent device connectivity?
+4. What is retained messaging?
+
+## WildFly and Tomcat
+
+1. What happens when a request reaches Tomcat?
+2. How does DispatcherServlet work?
+3. How do you troubleshoot deployment failures?
+4. How do you tune the Tomcat thread pool?
+5. When would you deploy a WAR instead of an executable JAR?
+
+## WebSocket
+
+1. How do you establish a WebSocket connection?
+2. How do you scale WebSocket applications?
+3. How do you implement authentication?
+4. WebSocket vs SSE?
+
+## Webhooks
+
+1. How do you validate webhook signatures?
+2. How do you avoid duplicate processing?
+3. How do you handle retries?
+4. What happens if your application is down?
+
+## Git and Git Worktree
+
+1. Explain your feature branch workflow.
+2. How do you resolve merge conflicts?
+3. When do you prefer merge over rebase?
+4. How do you handle production hotfixes?
+5. How does Git Worktree help with parallel development?
+
+## Postman
+
+1. How do you automate API testing?
+2. How do you manage environments?
+3. How do you test authentication?
+4. How do you integrate Newman into CI/CD?
+
+---
+
+# 16. FINAL INTERVIEW PREPARATION CHECKLIST
+
+## Must Know — Level 1
+
+- [ ] REST architecture and HTTP methods
+- [ ] REST API implementation using Spring Boot
+- [ ] Exception handling and validation
+- [ ] REST vs RPC
+- [ ] Kafka producer and consumer
+- [ ] Kafka partitions and consumer groups
+- [ ] Kafka delivery semantics
+- [ ] Dockerfile and Docker Compose
+- [ ] Tomcat request lifecycle
+- [ ] Git branching, merge and rebase
+- [ ] Postman API testing
+
+## Important — Level 2
+
+- [ ] gRPC implementation
+- [ ] Kafka retries and DLT
+- [ ] Kafka idempotency
+- [ ] Docker networking and volumes
+- [ ] WebSocket with Spring Boot
+- [ ] Webhook signature validation
+- [ ] WildFly deployment
+- [ ] Git Worktree
+- [ ] Tomcat thread pool tuning
+
+## Advanced — Level 3
+
+- [ ] Kafka transactions and outbox pattern
+- [ ] Distributed tracing
+- [ ] gRPC streaming
+- [ ] MQTT QoS and retained messages
+- [ ] WebSocket horizontal scaling
+- [ ] Webhook replay protection
+- [ ] Docker multi-stage builds
+- [ ] JVM and Tomcat performance troubleshooting
+- [ ] Git interactive rebase
+
+---
+
+# 17. SELF-EVALUATION OF THESE NOTES
+
+**Evaluation criteria**
+
+| Criteria | Assessment |
+|---|---|
+| Conceptual coverage | Strong |
+| Java/Spring Boot examples | Good |
+| Real-world architecture | Strong |
+| Interview-oriented comparisons | Strong |
+| Production considerations | Good |
+| Advanced implementation depth | Needs further practical exercises |
+| Version-specific configuration | Must be verified against the project's versions |
+
+**Overall assessment: 8/10 as a first-pass interview study guide.**
+
+### What is covered well?
+
+- All 12 requested technologies.
+- Practical Spring Boot code examples.
+- Core architectural differences.
+- Production use cases.
+- Important interview questions.
+- Integration of technologies into one business workflow.
+
+### What should be strengthened before interviews?
+
+1. Build a complete runnable Spring Boot + Kafka project.
+2. Implement gRPC communication between two microservices.
+3. Run MySQL and Kafka using Docker Compose.
+4. Implement WebSocket notifications.
+5. Implement webhook signature verification and idempotency.
+6. Deploy a Spring Boot WAR to WildFly.
+7. Practice Git conflict resolution and worktree workflows.
+8. Perform API testing using Postman and Newman.
+
+### Final recommendation
+
+Do not memorize all 12 technologies at the same depth.
+
+Prioritize REST API, Kafka, Docker, Tomcat, Git and WebSocket first. Understand RPC, MQTT, WildFly, Webhooks, Postman and Git Worktree with practical examples.
+
+For a 5+ years Java Full Stack Developer interviewing for product-based companies, the most important skill is explaining **why you selected a particular technology, how you implemented it, what problems you encountered, and how you solved them in production.**
+  </script>
+
+  <script>
+    // =========================================================================
+    // SECTION METADATA, ACCENTS, TECH SELECTOR & PRODUCTION SCENARIO QUIZ
+    // =========================================================================
+    function getSectionMeta(num) {
+      if (num === 1 || num === 2)            return { group: 'apis',      accent: 'sky' };
+      if ([3, 5, 8, 9].includes(num))        return { group: 'messaging', accent: 'emerald' };
+      if ([4, 6, 7].includes(num))           return { group: 'runtime',   accent: 'indigo' };
+      if ([10, 11, 12].includes(num))        return { group: 'dev',       accent: 'amber' };
+      if (num === 13 || num === 14)          return { group: 'apis',      accent: 'violet' };
+      return { group: 'dev', accent: 'rose' };
+    }
+
+    const ACCENTS = {
+      sky:     { dot: 'bg-sky-500',     bar: 'border-t-sky-500',     badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300',              left: 'border-sky-500',     head: 'text-sky-700 dark:text-sky-300' },
+      emerald: { dot: 'bg-emerald-500', bar: 'border-t-emerald-500', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300', left: 'border-emerald-500', head: 'text-emerald-700 dark:text-emerald-300' },
+      indigo:  { dot: 'bg-indigo-500',  bar: 'border-t-indigo-500',  badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',  left: 'border-indigo-500',  head: 'text-indigo-700 dark:text-indigo-300' },
+      amber:   { dot: 'bg-amber-500',   bar: 'border-t-amber-500',   badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',      left: 'border-amber-500',   head: 'text-amber-700 dark:text-amber-300' },
+      violet:  { dot: 'bg-violet-500',  bar: 'border-t-violet-500',  badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-300',  left: 'border-violet-500',  head: 'text-violet-700 dark:text-violet-300' },
+      rose:    { dot: 'bg-rose-500',    bar: 'border-t-rose-500',    badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300',          left: 'border-rose-500',    head: 'text-rose-700 dark:text-rose-300' }
+    };
+
+    const TECH_MAP = {
+      publicApi:           { name: 'REST API (Spring Boot)', sec: '#sec-1', syntax: 'POST /api/orders -> 201 Created', note: 'Resource-based, stateless HTTP/JSON APIs ideal for browser/Angular frontends and external partners.' },
+      internalRpc:         { name: 'gRPC (HTTP/2 + Protocol Buffers)', sec: '#sec-2', syntax: 'rpc GetUser(UserRequest) returns (UserResponse);', note: 'Binary serialization, strongly-typed .proto contracts, and streaming for fast internal service-to-service calls.' },
+      eventStream:         { name: 'Apache Kafka', sec: '#sec-3', syntax: 'kafkaTemplate.send("order-created", orderId, event);', note: 'Durable partitioned event log decoupling producers from multiple independent consumer groups.' },
+      iotGps:              { name: 'MQTT (Eclipse Paho / Mosquitto)', sec: '#sec-5', syntax: 'vehicles/+/location (QoS 1)', note: 'Lightweight pub/sub protocol built for low-power IoT sensors and unstable mobile networks.' },
+      liveUi:              { name: 'WebSocket + STOMP', sec: '#sec-8', syntax: 'messagingTemplate.convertAndSend("/topic/orders/" + id, status);', note: 'Persistent full-duplex connection pushing real-time order updates without REST polling overhead.' },
+      paymentCallback:     { name: 'Webhooks + HMAC SHA-256', sec: '#sec-9', syntax: 'POST /webhooks/payment + MessageDigest.isEqual()', note: 'Validate provider signature against raw body, persist eventId idempotently, return 200 OK fast, process async.' },
+      runtime:             { name: 'Apache Tomcat (Embedded)', sec: '#sec-7', syntax: 'spring-boot-starter-web (default port 8080)', note: 'Lightweight Servlet container running Spring MVC DispatcherServlet as an executable JAR.' },
+      enterpriseAppServer: { name: 'WildFly Application Server', sec: '#sec-6', syntax: 'SpringBootServletInitializer + WAR packaging', note: 'Full Jakarta EE runtime supporting Domain Mode centralized management, datasources, and WAR/EAR deployments.' },
+      hotfix:              { name: 'Git Worktree', sec: '#sec-12', syntax: 'git worktree add -b hotfix/payment ../payment-hotfix main', note: 'Checks out a second branch in a separate directory sharing the same .git object store—no stashing required.' }
+    };
+
+    const PREDICTOR_QS = [
+      {
+        id: 'bi1',
+        label: '1. Docker Compose Networking Trap (Sec 4.7)',
+        code: `// Inside order-service container connecting to MySQL container:\nString url = "jdbc:mysql://___:3306/orders";`,
+        options: ['localhost', 'mysql (Compose service name)', '127.0.0.1', 'host.local'],
+        correct: 1,
+        why: 'Inside a container, localhost refers to that container itself. Containers in the same Compose network resolve each other by service name (mysql).'
+      },
+      {
+        id: 'bi2',
+        label: '2. Webhook Security & Reliability (Sec 9.5–9.6)',
+        code: `// Best production flow when Payment Gateway POSTs to /webhooks/payment:`,
+        options: ['Process full order sync then return 200', 'Skip HMAC if HTTPS is enabled', 'Validate HMAC -> Store idempotent event -> 200 OK -> Process async', 'Trust JSON body directly'],
+        correct: 2,
+        why: 'Always verify HMAC signature using constant-time comparison (MessageDigest.isEqual), deduplicate via unique eventId, acknowledge quickly, and process asynchronously.'
+      },
+      {
+        id: 'bi3',
+        label: '3. Kafka Partition & Consumer Group Rule (Sec 3.3)',
+        code: `// Topic "order-created" has 3 partitions.\n// Consumer group "payment-group" starts 5 consumer instances.`,
+        options: ['All 5 share partitions simultaneously', '3 consumers process partitions; 2 remain idle', 'Kafka auto-creates 2 extra partitions', 'Throws RebalanceException'],
+        correct: 1,
+        why: 'Within a consumer group, one partition is assigned to at most one consumer at a time—so 2 of the 5 instances sit idle.'
+      },
+      {
+        id: 'bi4',
+        label: '4. REST HTTP Status Codes (Sec 1.4)',
+        code: `// User is authenticated via valid JWT, but lacks ADMIN role\n// to delete a product. Which HTTP status applies?`,
+        options: ['401 Unauthorized', '403 Forbidden', '409 Conflict', '422 Unprocessable Content'],
+        correct: 1,
+        why: '401 means authentication is missing/invalid; 403 Forbidden means the user is authenticated but lacks sufficient permissions.'
+      },
+      {
+        id: 'bi5',
+        label: '5. Git Shared Branch Safety (Sec 10.5–10.6)',
+        code: `// A buggy commit was already pushed to shared "main".\n// Which command safely undoes it without rewriting shared history?`,
+        options: ['git reset --hard HEAD~1', 'git rebase -i main', 'git revert <commit-id>', 'git stash pop'],
+        correct: 2,
+        why: 'git revert creates a new reversal commit without rewriting shared history, whereas reset/rebase rewrite commits others may depend on.'
+      },
+      {
+        id: 'bi6',
+        label: '6. MQTT QoS 2 vs Business Processing (Sec 5.4)',
+        code: `// Does MQTT QoS 2 automatically guarantee exactly-once\n// updates in your backend SQL database?`,
+        options: ['Yes, end-to-end DB transactions', 'No, only protocol-level delivery; DB still needs idempotency', 'Only with Mosquitto broker', 'Only when using + wildcards'],
+        correct: 1,
+        why: 'MQTT QoS 2 provides protocol-level exactly-once delivery, not automatic end-to-end exactly-once business processing in external databases.'
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let TOTAL_CARDS = 0;
+    let mastered = JSON.parse(localStorage.getItem('backend_int_mastered_v1') || '[]');
+    let checklistState = JSON.parse(localStorage.getItem('backend_int_chk_v1') || '{}');
+    let checkboxCounter = 0;
+    let currentFilter = 'all';
+    let flashcardMode = false;
+    let predictorAnswers = {};
+
+    const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function formatInline(text) {
+      return escapeHtml(text)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function splitTableRow(line) {
+      const sentinel = '___ESCAPED_PIPE___';
+      const safe = line.trim().replace(/\\\|/g, sentinel);
+      return safe.split('|').slice(1, -1).map(c => c.trim().replace(new RegExp(sentinel, 'g'), '|'));
+    }
+
+    // =========================================================================
+    // VERBATIM MARKDOWN PARSER
+    // =========================================================================
+    function parseSourceIntoSections() {
+      const raw = document.getElementById('verbatimSource').textContent.trim();
+      const rawSections = raw.split(/\n(?=# \d+\. )/);
+
+      return rawSections.map((block, sIdx) => {
+        const firstNl = block.indexOf('\n');
+        const headingLine = (firstNl === -1 ? block : block.slice(0, firstNl)).replace(/^#\s+/, '').trim();
+        let rest = firstNl === -1 ? '' : block.slice(firstNl + 1).trim();
+        rest = rest.replace(/\n---\s*$/, '').trim();
+
+        const numMatch = headingLine.match(/^(\d+)\.\s+(.*)$/);
+        const secNum = numMatch ? Number(numMatch[1]) : (sIdx + 1);
+        const meta = getSectionMeta(secNum);
+
+        const subParts = rest.split(/\n(?=## )/);
+        let intro = '';
+        const cards = [];
+
+        if (subParts.length === 1 && !subParts[0].trim().startsWith('## ')) {
+          cards.push({
+            id: `card-${secNum}`,
+            tag: `${secNum}`,
+            title: numMatch ? numMatch[2] : headingLine,
+            body: rest
+          });
+        } else {
+          subParts.forEach((part, cIdx) => {
+            const t = part.trim();
+            if (t.startsWith('## ')) {
+              const nl = t.indexOf('\n');
+              const head = (nl === -1 ? t : t.slice(0, nl)).replace(/^##\s+/, '').trim();
+              const body = (nl === -1 ? '' : t.slice(nl + 1)).replace(/\n---\s*$/, '').trim();
+              const tagMatch = head.match(/^(\d+\.\d+)\s+(.*)$/);
+              cards.push({
+                id: `card-${secNum}-${cIdx}`,
+                tag: tagMatch ? tagMatch[1] : `${secNum}.${cIdx + 1}`,
+                title: tagMatch ? tagMatch[2] : head,
+                body
+              });
+            } else if (t) {
+              intro = t;
+            }
+          });
+        }
+
+        return {
+          id: `sec-${secNum}`,
+          num: secNum,
+          title: headingLine,
+          intro,
+          group: meta.group,
+          accent: meta.accent,
+          cards
+        };
+      });
+    }
+
+    function getLangBadge(lang) {
+      const map = {
+        java:       { label: 'Java',       dot: 'bg-orange-400', hl: 'java' },
+        bash:       { label: 'CLI / Bash', dot: 'bg-emerald-400', hl: 'bash' },
+        yaml:       { label: 'YAML',       dot: 'bg-rose-400', hl: 'yaml' },
+        xml:        { label: 'Maven XML',  dot: 'bg-amber-400', hl: 'xml' },
+        json:       { label: 'JSON',       dot: 'bg-yellow-400', hl: 'json' },
+        dockerfile: { label: 'Dockerfile', dot: 'bg-sky-400', hl: 'dockerfile' },
+        http:       { label: 'HTTP',       dot: 'bg-cyan-400', hl: 'http' },
+        javascript: { label: 'JavaScript', dot: 'bg-yellow-300', hl: 'javascript' },
+        protobuf:   { label: 'Protobuf',   dot: 'bg-violet-400', hl: 'protobuf' }
+      };
+      return map[lang] || null;
+    }
+
+    function renderVerbatimBody(md) {
+      if (!md) return '';
+      const lines = md.split('\n');
+      let html = '';
+      let i = 0;
+
+      while (i < lines.length) {
+        const trimmed = lines[i].trim();
+        if (!trimmed || trimmed === '---') { i++; continue; }
+
+        // Fenced Code / Mermaid / Text Block
+        if (trimmed.startsWith('```')) {
+          const lang = trimmed.slice(3).trim().toLowerCase() || 'text';
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++;
+          const rawCode = codeLines.join('\n');
+
+          if (lang === 'mermaid') {
+            html += `
+              <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+                <div class="diagram-header flex items-center justify-between px-4 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                  <span>🗺️ Architecture / Interaction Diagram</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Copy</button>
+                    <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Expand</button>
+                  </div>
+                </div>
+                <script type="text/plain" class="mermaid-source">${rawCode}<\/script>
+                <div class="diagram-render p-4 min-h-[120px] flex items-center justify-center"></div>
+              </div>
+            `;
+          } else {
+            const info = getLangBadge(lang);
+            if (info) {
+              html += `
+                <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+                  <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full ${info.dot}"></span>${info.label}</span>
+                    <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+                  </div>
+                  <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-${info.hl}">${escapeHtml(rawCode)}</code></pre>
+                </div>
+              `;
+            } else {
+              html += `<pre class="bg-slate-900 dark:bg-slate-950 text-emerald-300 border border-slate-700/80 rounded-xl px-4 py-3 text-xs font-mono overflow-x-auto leading-relaxed">${escapeHtml(rawCode)}</pre>`;
+            }
+          }
+          continue;
+        }
+
+        // Subheading (### ...)
+        if (trimmed.startsWith('### ')) {
+          html += `<h4 class="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100 pt-2.5">${formatInline(trimmed.slice(4))}</h4>`;
+          i++;
+          continue;
+        }
+
+        // Markdown Table
+        if (trimmed.startsWith('|') && i + 1 < lines.length && lines[i + 1].trim().startsWith('|---')) {
+          const headers = splitTableRow(trimmed);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            rows.push(splitTableRow(lines[i]));
+            i++;
+          }
+          html += `
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr>${headers.map(h => `<th class="px-4 py-2.5">${formatInline(h)}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 prose-inline">
+                  ${rows.map(r => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">${r.map((cell, ci) => `<td class="px-4 py-2 ${ci === 0 ? 'font-medium' : ''}">${formatInline(cell)}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          continue;
+        }
+
+        // Checklist (- [ ] ...)
+        if (trimmed.startsWith('- [ ] ')) {
+          const items = [];
+          while (i < lines.length && lines[i].trim().startsWith('- [ ] ')) {
+            items.push(lines[i].trim().slice(6));
+            i++;
+          }
+          html += `
+            <div class="grid sm:grid-cols-2 gap-1.5">
+              ${items.map(item => {
+                const cid = `chk-${checkboxCounter++}`;
+                const checked = !!checklistState[cid];
+                return `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 cursor-pointer text-xs sm:text-sm hover:border-sky-400 transition prose-inline">
+                    <input type="checkbox" data-chk="${cid}" ${checked ? 'checked' : ''} onchange="toggleCheckItem(this)" class="mt-0.5 w-4 h-4 accent-sky-600 rounded" />
+                    <span class="${checked ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-300'}">${formatInline(item)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          `;
+          continue;
+        }
+
+        // Unordered List (- ...)
+        if (trimmed.startsWith('- ')) {
+          const items = [];
+          while (i < lines.length && lines[i].trim().startsWith('- ')) {
+            items.push(lines[i].trim().slice(2));
+            i++;
+          }
+          html += `<ul class="list-disc list-inside space-y-1 text-sm text-slate-600 dark:text-slate-300 pl-1 prose-inline">${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ul>`;
+          continue;
+        }
+
+        // Ordered List (1. ...)
+        if (/^\d+\.\s/.test(trimmed)) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+            i++;
+          }
+          html += `<ol class="list-decimal list-inside space-y-1.5 text-sm text-slate-600 dark:text-slate-300 pl-1 prose-inline">${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ol>`;
+          continue;
+        }
+
+        // Standard Paragraph
+        html += `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-inline">${formatInline(trimmed)}</p>`;
+        i++;
+      }
+
+      return html;
+    }
+
+    function renderAllSections() {
+      const sections = parseSourceIntoSections();
+      const container = document.getElementById('sectionsContainer');
+      const toc = document.getElementById('tocNav');
+      TOTAL_CARDS = sections.reduce((sum, s) => sum + s.cards.length, 0);
+
+      const tocBuckets = [
+        { label: 'APIs & RPC (1–2)',             dot: 'bg-sky-500',     nums: [1, 2],           open: true },
+        { label: 'Messaging & Push (3, 5, 8, 9)',dot: 'bg-emerald-500', nums: [3, 5, 8, 9],     open: false },
+        { label: 'Containers & Servers (4, 6, 7)',dot: 'bg-indigo-500', nums: [4, 6, 7],        open: false },
+        { label: 'Dev Tools (10–12)',            dot: 'bg-amber-500',   nums: [10, 11, 12],     open: false },
+        { label: 'Architecture & Prep (13–17)',  dot: 'bg-violet-500',  nums: [13, 14, 15, 16, 17], open: false }
+      ];
+
+      let tocHtml = `
+        <a href="#sec-lab" class="block px-2.5 py-1.5 rounded-md font-semibold text-sky-600 dark:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800">⚡ Integration Selector Lab</a>
+        <div class="my-2 border-t border-slate-200 dark:border-slate-800"></div>
+      `;
+
+      tocBuckets.forEach(b => {
+        const secsInBucket = sections.filter(s => b.nums.includes(s.num));
+        tocHtml += `
+          <details class="toc-group mb-1" ${b.open ? 'open' : ''}>
+            <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="flex items-center gap-2 truncate pr-2">
+                <span class="w-2 h-2 rounded-full shrink-0 ${b.dot}"></span>
+                <span class="truncate">${b.label}</span>
+              </span>
+              <span class="toc-chevron inline-block text-slate-400 transition-transform duration-150">▸</span>
+            </summary>
+            <div class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+              ${secsInBucket.map(s => `<a href="#${s.id}" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">${escapeHtml(s.title)}</a>`).join('')}
+            </div>
+          </details>
+        `;
+      });
+
+      sections.forEach(sec => {
+        const ac = ACCENTS[sec.accent];
+
+        const cardsHtml = sec.cards.map(c => `
+          <article id="${c.id}" data-id="${c.id}" data-group="${sec.group}" class="q-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 ${ac.bar} p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div class="flex flex-wrap items-center gap-2.5 cursor-pointer" onclick="toggleSingleAnswer('${c.id}')">
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold ${ac.badge}">${escapeHtml(c.tag)}</span>
+                <h3 class="text-base sm:text-lg font-bold prose-inline">${formatInline(c.title)}</h3>
+              </div>
+              <button onclick="toggleMastered('${c.id}')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+            </div>
+            <div class="q-answer space-y-3">
+              ${renderVerbatimBody(c.body)}
+            </div>
+            <button onclick="toggleSingleAnswer('${c.id}')" class="reveal-btn hidden w-full py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">👁 Click to Reveal Answer</button>
+          </article>
+        `).join('');
+
+        container.insertAdjacentHTML('beforeend', `
+          <section id="${sec.id}" class="module-section space-y-5">
+            <div class="pb-2 border-b border-slate-200 dark:border-slate-800 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 ${ac.left} pl-3 ${ac.head}">${escapeHtml(sec.title)}</h2>
+                ${sec.cards.length > 1 ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${sec.cards.length} topics</span>` : ''}
+              </div>
+              ${sec.intro ? `<div class="pl-4 space-y-2">${renderVerbatimBody(sec.intro)}</div>` : ''}
+            </div>
+            <div class="space-y-4">${cardsHtml}</div>
+          </section>
+        `);
+      });
+
+      toc.innerHTML = tocHtml;
+      toc.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileSidebar();
+      }));
+    }
+
+    // =========================================================================
+    // INTERACTIVE LAB 1 & LAB 2
+    // =========================================================================
+    function switchLabTab(tab) {
+      ['selector', 'predictor'].forEach(t => {
+        document.getElementById(`labpanel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`labtab-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 border-t-2 border-x border-t-sky-500 border-slate-200 dark:border-slate-800 -mb-px'
+          : 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+      });
+    }
+
+    function updateTechSelector() {
+      const key = document.getElementById('techGoalSelect').value;
+      const rec = TECH_MAP[key];
+      document.getElementById('selectorOutput').innerHTML = `
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Recommended Technology / Protocol</div>
+          <div class="text-lg sm:text-xl font-extrabold font-mono text-slate-900 dark:text-white">${escapeHtml(rec.name)}</div>
+          <div class="text-xs font-mono px-2.5 py-1.5 rounded-lg bg-[#1e1e1e] text-[#9cdcfe] border border-[#333333] inline-block">${escapeHtml(rec.syntax)}</div>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 pt-0.5">${escapeHtml(rec.note)}</p>
+        </div>
+        <a href="${rec.sec}" class="shrink-0 px-4 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white text-center transition">Jump to Section →</a>
+      `;
+    }
+
+    function renderPredictor() {
+      let correctCount = 0;
+      document.getElementById('predictorGrid').innerHTML = PREDICTOR_QS.map(q => {
+        const chosen = predictorAnswers[q.id];
+        const answered = chosen !== undefined;
+        if (chosen === q.correct) correctCount++;
+
+        const opts = q.options.map((o, idx) => {
+          let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-sky-400';
+          if (answered) {
+            if (idx === q.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold';
+            else if (idx === chosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300';
+          }
+          return `<button onclick="pickPredictor('${q.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono text-left transition ${cls}">${escapeHtml(o)}</button>`;
+        }).join('');
+
+        return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 p-4 space-y-3">
+            <div class="text-xs font-bold text-sky-700 dark:text-sky-300">${q.label}</div>
+            <pre class="vscode-editor p-3 rounded-lg text-[11px] overflow-x-auto"><code class="language-java">${escapeHtml(q.code)}</code></pre>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${opts}</div>
+            ${answered ? `<div class="p-2.5 rounded-lg text-xs ${chosen === q.correct ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300'}">${chosen === q.correct ? '✓ ' : '✕ '}${escapeHtml(q.why)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('predictorScore').textContent = `${correctCount} / ${PREDICTOR_QS.length} Correct`;
+      if (window.hljs) {
+        document.querySelectorAll('#predictorGrid pre code').forEach(el => hljs.highlightElement(el));
+      }
+    }
+
+    function pickPredictor(id, idx) {
+      predictorAnswers[id] = idx;
+      renderPredictor();
+    }
+
+    // =========================================================================
+    // CHECKLIST, MASTERY, FILTERS, FLASHCARDS, CLIPBOARD, THEME & MERMAID
+    // =========================================================================
+    function toggleCheckItem(input) {
+      const id = input.dataset.chk;
+      checklistState[id] = input.checked;
+      localStorage.setItem('backend_int_chk_v1', JSON.stringify(checklistState));
+      const span = input.nextElementSibling;
+      span.classList.toggle('line-through', input.checked);
+      span.classList.toggle('text-slate-400', input.checked);
+    }
+
+    function toggleMastered(id) {
+      mastered = mastered.includes(id) ? mastered.filter(x => x !== id) : [...mastered, id];
+      localStorage.setItem('backend_int_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+      applyFilters();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.q-card').forEach(card => {
+        const id = card.dataset.id;
+        const btn = card.querySelector('.master-btn');
+        const done = mastered.includes(id);
+        btn.textContent = done ? '✓ Mastered' : '☐ Master';
+        btn.className = done
+          ? 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition'
+          : 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${TOTAL_CARDS}`;
+      document.getElementById('progressBar').style.width = `${TOTAL_CARDS ? Math.round((mastered.length / TOTAL_CARDS) * 100) : 0}%`;
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-sky-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${f}`);
+      active.classList.add('bg-sky-600', 'text-white');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let visible = 0;
+      document.querySelectorAll('.q-card').forEach(card => {
+        const id = card.dataset.id;
+        const grp = card.dataset.group;
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        let fMatch = true;
+        if (['apis', 'messaging', 'runtime', 'dev'].includes(currentFilter)) fMatch = (grp === currentFilter);
+        if (currentFilter === 'unmastered') fMatch = !mastered.includes(id);
+        const show = textMatch && fMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.querySelectorAll('.module-section').forEach(sec => {
+        const any = Array.from(sec.querySelectorAll('.q-card')).some(c => c.style.display !== 'none');
+        sec.style.display = any ? '' : 'none';
+      });
+      document.getElementById('visibleCountBadge').textContent = `Showing ${visible} / ${TOTAL_CARDS} topics`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    function toggleFlashcardMode() {
+      flashcardMode = !flashcardMode;
+      document.getElementById('flashcardBtn').textContent = flashcardMode ? '📖 Study Mode (Show All)' : '👁 Flashcard Mode';
+      document.querySelectorAll('.q-card').forEach(card => {
+        card.querySelector('.q-answer').classList.toggle('hidden', flashcardMode);
+        card.querySelector('.reveal-btn').classList.toggle('hidden', !flashcardMode);
+      });
+    }
+
+    function toggleSingleAnswer(id) {
+      const card = document.getElementById(id);
+      const ans = card.querySelector('.q-answer');
+      const rev = card.querySelector('.reveal-btn');
+      const hidden = ans.classList.toggle('hidden');
+      rev.classList.toggle('hidden', !hidden);
+    }
+
+    function copyTextToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); }
+      catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function copyCodeBlock(btn) { copyTextToClipboard(btn.closest('.code-container').querySelector('pre code').textContent, 'Code snippet copied!'); }
+    function copyMermaid(btn) { copyTextToClipboard(btn.closest('.diagram-card').querySelector('.mermaid-source').textContent.trim(), 'Mermaid source copied!'); }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      document.getElementById('modalTitle').textContent = card.querySelector('.diagram-header span').textContent;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = card.querySelector('.diagram-render').innerHTML;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) { svgEl.style.width = '100%'; svgEl.style.maxWidth = '920px'; svgEl.style.height = 'auto'; }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('backend_int_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('backend_int_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#0ea5e9',
+          lineColor: '#94a3b8'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#0284c7',
+          lineColor: '#475569'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        try {
+          const { svg } = await mermaid.render(`bi-mmd-${seed}-${idx++}`, srcEl.textContent.trim());
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+      const bar = document.getElementById('scrollProgressBar');
+      const txt = document.getElementById('scrollPercentText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+
+      const btn = document.getElementById('backToTopBtn');
+      const show = scrollTop > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+    }
+
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress);
+
+    // Bootstrap
+    renderAllSections();
+    updateTechSelector();
+    renderPredictor();
+    updateMasteredUI();
+    applyFilters();
+    initTheme();
+    updateScrollProgress();
+
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code').forEach(el => hljs.highlightElement(el));
+    }
+  </script>
+</body>
+</html>

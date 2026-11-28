@@ -1,0 +1,3917 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Multithreading — Complete Interview Preparation Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    section, article { scroll-margin-top: 5rem; }
+
+    /* Mermaid SVG sizing */
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* VS Code Dark+ Theme for Java Snippets */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_ { color: #dcdcaa; }
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+    .vscode-editor .hljs-operator,
+    .vscode-editor .hljs-punctuation { color: #d4d4d4; }
+
+    /* Inline code */
+    .prose-inline code {
+      background: rgba(99, 102, 241, 0.12);
+      color: #4338ca;
+      padding: 0.1rem 0.36rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .dark .prose-inline code {
+      background: rgba(129, 140, 248, 0.18);
+      color: #a5b4fc;
+    }
+
+    /* Collapsible sidebar groups */
+    details.toc-group > summary { list-style: none; cursor: pointer; }
+    details.toc-group > summary::-webkit-details-marker { display: none; }
+    details.toc-group[open] .toc-chevron { transform: rotate(90deg); }
+
+    /* Interactive Flow Stepper Animations */
+    .flow-node {
+      transition: all 220ms ease;
+    }
+    .flow-node-active {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28);
+      border-color: #6366f1 !important;
+    }
+    .flow-node-done {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+    .flow-node-err {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white font-extrabold text-xs shadow-sm font-mono">
+            THR
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Java Multithreading</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">120 Qs • Java 17/21 • 5 YOE</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Mastery Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Questions Mastered</span>
+          <span id="progressText" class="font-semibold text-indigo-600 dark:text-indigo-400">0 / 120</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search volatile, deadlock, pool..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="mt-2.5 grid grid-cols-3 gap-1">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-indigo-600 text-white transition">All (120)</button>
+        <button onclick="setFilter('core')" id="filter-core" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Core &amp; Sync</button>
+        <button onclick="setFilter('executors')" id="filter-executors" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Pools &amp; JMM</button>
+        <button onclick="setFilter('spring')" id="filter-spring" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Spring &amp; VT</button>
+        <button onclick="setFilter('practice')" id="filter-practice" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Output/Code</button>
+        <button onclick="setFilter('unmastered')" id="filter-unmastered" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">To Study</button>
+      </div>
+    </div>
+
+    <!-- Dynamic TOC -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"></nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 relative">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 font-semibold">Java 17 &amp; 21+</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">Spring Boot</span>
+          <span id="visibleCountBadge" class="text-slate-500 dark:text-slate-400 font-medium">Showing 120 / 120 questions</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Live Scroll Progress Percentage Pill -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300" title="Page reading progress">
+          <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+          <span id="scrollPercentText">0%</span>
+        </div>
+        <button onclick="toggleFlashcardMode()" id="flashcardBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          👁 Flashcard Mode
+        </button>
+        <a href="#sec-lab" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">⚡ Flow Lab</a>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+
+      <!-- Thin Reading Progress Bar along Header Bottom -->
+      <div class="absolute bottom-0 left-0 w-full h-[3px] bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+        <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-500 transition-[width] duration-75" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-700 via-slate-900 to-cyan-950 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10 space-y-3">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium">
+            <span>☕ Target: 5 Years Experience</span>
+            <span>•</span>
+            <span>Java 17 | Spring Boot | Microservices</span>
+            <span>•</span>
+            <span>Product-Based Companies</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Java Multithreading — Complete Interview Preparation Guide</h1>
+          <p class="text-indigo-100 text-sm sm:text-base max-w-3xl">
+            <strong>Coverage:</strong> Fundamentals, thread lifecycle, synchronization, concurrency utilities, thread pools, CompletableFuture, Java Memory Model, real-world scenarios, coding questions, and interview answers.
+          </p>
+          <div class="inline-block px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-cyan-100">
+            Java 17 is the primary target. Virtual threads are covered separately as Java 21+ knowledge.
+          </div>
+          <div class="pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">120</div>
+              <div class="text-[11px] text-indigo-100/80">Interview Questions</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">9</div>
+              <div class="text-[11px] text-indigo-100/80">Live Mermaid Diagrams</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">5</div>
+              <div class="text-[11px] text-indigo-100/80">Interactive Flow Traces</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">19</div>
+              <div class="text-[11px] text-indigo-100/80">Structured Sections</div>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-cyan-400/20 blur-3xl"></div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- INTERACTIVE CONCURRENCY FLOW LAB & TRICKY OUTPUT PREDICTOR            -->
+      <!-- ===================================================================== -->
+      <section id="sec-lab" class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">⚡</span> Interactive Concurrency Flow Lab &amp; Output Predictor</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Trace JVM thread execution, ThreadPoolExecutor routing, and deadlock scenarios step-by-step, or practice Q108–Q114 output questions.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <!-- Lab Tabs -->
+          <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-indigo-50 via-cyan-50 to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-3 pt-3 gap-1.5">
+            <button onclick="switchLabTab('tracer')" id="labtab-tracer" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border-t-2 border-x border-t-indigo-500 border-slate-200 dark:border-slate-800 -mb-px">
+              1. Step-by-Step Execution Tracer
+            </button>
+            <button onclick="switchLabTab('predictor')" id="labtab-predictor" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+              2. Output-Based Predictor Quiz (Q108–Q114)
+            </button>
+          </div>
+
+          <!-- TAB 1: STEP-BY-STEP EXECUTION TRACER -->
+          <div id="labpanel-tracer" class="p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="flex-1 min-w-[240px]">
+                <label for="traceScenario" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Choose Concurrency Flow to Trace</label>
+                <select id="traceScenario" onchange="loadTraceScenario()" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-indigo-500">
+                  <option value="raceCondition">1. Race Condition — Lost Update on count++ (Q27)</option>
+                  <option value="threadPool">2. ThreadPoolExecutor Core → Queue → Max → Reject (Q54–Q55)</option>
+                  <option value="deadlock">3. Circular Wait Deadlock between T1 &amp; T2 (Q44)</option>
+                  <option value="completable">4. CompletableFuture Parallel Microservices (Q8 &amp; Q98)</option>
+                  <option value="lifecycle">5. Thread Lifecycle: NEW → RUNNABLE → WAITING → TERMINATED (Q18)</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-3 sm:pt-4">
+                <button onclick="toggleTracePlay()" id="tracePlayBtn" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">▶ Auto-Play</button>
+                <button onclick="stepTrace(-1)" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition">⏮ Prev</button>
+                <button onclick="stepTrace(1)" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition">Next ⏭</button>
+                <button onclick="resetTrace()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- Visual Connected Flowchart Strip -->
+            <div id="traceVisualStage" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 p-4"></div>
+
+            <!-- Console Output & Active Explanation -->
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 p-4 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center justify-between">
+                  <span>📌 Current Step Explanation</span>
+                  <span id="traceStepBadge" class="font-mono">Step 1 / 4</span>
+                </div>
+                <p id="traceExplain" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed prose-inline"></p>
+              </div>
+              <div class="rounded-xl bg-[#1e1e1e] border border-[#333333] p-4 font-mono text-xs text-slate-200 space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold mb-1.5">🖥️ JVM / Thread State</div>
+                <div id="traceConsole" class="space-y-1 text-slate-300"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: INTERACTIVE OUTPUT PREDICTOR -->
+          <div id="labpanel-predictor" class="hidden p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Predict the output or runtime behavior for Q108–Q114 and get instant feedback.</p>
+              <span id="predictorScore" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">0 / 6 Correct</span>
+            </div>
+            <div id="predictorGrid" class="grid md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTIONS 1 TO 17: ALL 120 QUESTIONS (PARSED VERBATIM)                 -->
+      <!-- ===================================================================== -->
+      <div id="sectionsContainer" class="space-y-12"></div>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 18: TOP 40 IMPORTANT QUESTIONS FOR 5+ YOE                     -->
+      <!-- ===================================================================== -->
+      <section id="sec-18" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-amber-500">18.</span> Important Questions for 5+ Years Experience</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Prioritize these topics:</p>
+          </div>
+          <span id="top40Badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">0 / 40 Reviewed</span>
+        </div>
+        <div id="top40Grid" class="grid md:grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 19: MULTITHREADING INTERVIEW PREPARATION CHECKLIST            -->
+      <!-- ===================================================================== -->
+      <section id="sec-19" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-indigo-500">19.</span> Multithreading Interview Preparation Checklist</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Check off each area as you master it for your interviews.</p>
+          </div>
+          <span id="checklistBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300">0 / 60 Checked</span>
+        </div>
+        <div id="checklistContainer" class="grid md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- FINAL INTERVIEW STRATEGY (VERBATIM)                                   -->
+      <!-- ===================================================================== -->
+      <section id="sec-strategy" class="space-y-4 pb-12">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">🎯</span> Final Interview Strategy</h2>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 p-6 shadow-sm space-y-4">
+          <p class="text-sm text-slate-700 dark:text-slate-300">For every multithreading question, practice answering in this order:</p>
+          <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 dark:text-slate-300">
+            <li><strong>Definition:</strong> Explain the concept in simple terms.</li>
+            <li><strong>Working:</strong> Explain how Java implements or manages it.</li>
+            <li><strong>Code:</strong> Write a small Java example.</li>
+            <li><strong>Use case:</strong> Explain where you would use it in a real application.</li>
+            <li><strong>Trade-offs:</strong> Explain limitations, performance concerns, and failure scenarios.</li>
+          </ol>
+          <div class="bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 p-4 rounded-r-xl text-sm text-emerald-900 dark:text-emerald-200">
+            For a 5-year Java Full Stack interview, focus especially on thread pools, CompletableFuture, synchronization, concurrent collections, database concurrency, and Spring Boot asynchronous processing.
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Diagram Expand Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <!-- ========================================================================= -->
+  <!-- VERBATIM SOURCE CONTENT (SECTIONS 1–17 / Q1–Q120 — EXACT WORDING)         -->
+  <!-- ========================================================================= -->
+  <script id="verbatimSource" type="text/plain">
+# 1. Multithreading Fundamentals
+
+## Q1. What is multithreading in Java?
+
+Multithreading allows multiple threads to execute concurrently within a single process.
+
+A thread is an independent path of execution within a Java application.
+
+### Advantages
+
+- Improves application responsiveness.
+- Enables concurrent task execution.
+- Improves CPU utilization for suitable workloads.
+- Supports asynchronous processing.
+- Improves throughput for I/O-bound applications.
+
+### Example
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+
+        Thread t1 = new Thread(() ->
+                System.out.println("Thread 1"));
+
+        Thread t2 = new Thread(() ->
+                System.out.println("Thread 2"));
+
+        t1.start();
+        t2.start();
+    }
+}
+```
+
+The execution order is not guaranteed.
+
+---
+
+## Q2. What is the difference between a process and a thread?
+
+| Process | Thread |
+|---|---|
+| Independent executing program | Execution unit within a process |
+| Has its own memory space | Shares process memory |
+| Communication is comparatively expensive | Can communicate through shared memory |
+| Context switching is generally more expensive | Context switching is generally lighter |
+| More isolated | Requires synchronization for shared mutable data |
+
+### Example
+
+- Process: Running a browser.
+- Threads: Browser rendering, network, and background tasks.
+
+### Diagram
+
+```mermaid
+flowchart TD
+    P[Java Process / JVM]
+    P --> H[Shared Heap]
+    P --> T1[Thread 1]
+    P --> T2[Thread 2]
+    P --> T3[Thread 3]
+
+    T1 --> S1[Stack 1]
+    T2 --> S2[Stack 2]
+    T3 --> S3[Stack 3]
+```
+
+Each thread has its own stack, but heap objects can be shared.
+
+---
+
+## Q3. What is the difference between concurrency and parallelism?
+
+**Concurrency:** Multiple tasks make progress during overlapping time periods.
+
+**Parallelism:** Multiple tasks execute simultaneously.
+
+| Concurrency | Parallelism |
+|---|---|
+| Tasks can take turns | Tasks execute simultaneously |
+| Can occur on one CPU core | Requires multiple execution units |
+| Focuses on managing multiple tasks | Focuses on simultaneous execution |
+
+```mermaid
+flowchart TD
+    A[Multiple Tasks] --> B{Execution Model}
+    B --> C[Concurrency]
+    B --> D[Parallelism]
+
+    C --> E[Tasks take turns]
+    D --> F[Tasks execute simultaneously]
+```
+
+A multithreaded application can be concurrent without being parallel.
+
+---
+
+## Q4. What is the difference between CPU-bound and I/O-bound tasks?
+
+### CPU-bound
+
+The task spends most of its time performing calculations.
+
+Examples:
+- Image processing.
+- Data compression.
+- Cryptographic calculations.
+- Complex mathematical computations.
+
+### I/O-bound
+
+The task spends most of its time waiting for external resources.
+
+Examples:
+- Calling REST APIs.
+- Database queries.
+- Reading files.
+- Waiting for Kafka messages.
+
+| CPU-bound | I/O-bound |
+|---|---|
+| CPU is the bottleneck | Waiting is the bottleneck |
+| Limited benefit from excess threads | More concurrency can improve throughput |
+| Often uses a bounded CPU thread pool | May use a larger bounded pool or virtual threads |
+
+---
+
+## Q5. Does multithreading always improve performance?
+
+No.
+
+Multithreading introduces overhead from:
+- Thread creation and management.
+- Context switching.
+- Synchronization.
+- Lock contention.
+- Communication between threads.
+
+It is useful when tasks are independent and can execute concurrently.
+
+It may reduce performance when tasks are small, heavily synchronized, or competing for the same resource.
+
+---
+
+## Q6. What is the difference between synchronous and asynchronous execution?
+
+### Synchronous
+
+The caller waits for the operation to complete.
+
+```java
+String result = service.fetchData();
+
+System.out.println(result);
+```
+
+### Asynchronous
+
+The caller can continue doing other work while the operation executes.
+
+```java
+import java.util.concurrent.CompletableFuture;
+
+CompletableFuture<String> future =
+        CompletableFuture.supplyAsync(service::fetchData);
+
+System.out.println("Continuing other work");
+
+String result = future.join();
+```
+
+Asynchronous execution does not necessarily mean parallel execution.
+
+---
+
+# 2. When and Why to Use Multithreading
+
+## Q7. What are the real-world scenarios where multithreading is useful?
+
+| Scenario | Why it is useful |
+|---|---|
+| Multiple HTTP requests | Requests can execute concurrently |
+| Multiple microservice calls | Independent calls can overlap |
+| File processing | Different files or chunks can be processed independently |
+| Sending notifications | Background execution avoids blocking the main workflow |
+| Kafka message processing | Multiple messages can be processed concurrently |
+| Scheduled jobs | Independent jobs can execute concurrently |
+| Image/video processing | Independent frames or chunks can be processed in parallel |
+| Batch processing | Large datasets can be divided into smaller tasks |
+| Concurrent database reads | Independent queries can execute concurrently |
+| Background calculations | Improves responsiveness of the main application |
+
+---
+
+## Q8. How would you execute multiple independent microservice calls concurrently?
+
+Suppose an order dashboard requires:
+
+- Customer details.
+- Order details.
+- Payment history.
+
+If the calls are independent, they can execute concurrently.
+
+### Sequential execution
+
+```text
+Customer API: 500 ms
+Order API:    700 ms
+Payment API:  600 ms
+
+Total:       1800 ms
+```
+
+### Concurrent execution
+
+```text
+Customer API: 500 ms
+Order API:    700 ms
+Payment API:  600 ms
+
+Total: approximately 700 ms
+```
+
+```mermaid
+flowchart TD
+    A[Incoming Request] --> B[Fetch Customer]
+    A --> C[Fetch Orders]
+    A --> D[Fetch Payments]
+
+    B --> E[Combine Results]
+    C --> E
+    D --> E
+
+    E --> F[Return Response]
+```
+
+The concurrent duration is approximately the duration of the slowest call, plus coordination overhead.
+
+---
+
+## Q9. When should we avoid multithreading?
+
+Avoid unnecessary multithreading when:
+
+1. The task is extremely small.
+2. Tasks must execute sequentially.
+3. Threads compete for the same shared resource.
+4. Thread-management overhead exceeds the benefit.
+5. The external service cannot handle concurrent requests.
+6. The application already has sufficient asynchronous execution.
+
+Example:
+
+```java
+int result = 10 + 20;
+```
+
+Creating a new thread for this calculation is unnecessary.
+
+---
+
+## Q10. How do you decide which concurrency mechanism to use?
+
+| Requirement | Suitable mechanism |
+|---|---|
+| Execute a background task | ExecutorService |
+| Return a result from a task | Callable + Future |
+| Compose asynchronous operations | CompletableFuture |
+| Protect shared mutable state | synchronized / Lock |
+| Atomic counter | AtomicInteger / AtomicLong |
+| Concurrent map access | ConcurrentHashMap |
+| Producer-consumer communication | BlockingQueue |
+| Schedule delayed or periodic tasks | ScheduledExecutorService |
+| Limit access to a resource | Semaphore |
+| Coordinate multiple tasks | CountDownLatch / CyclicBarrier |
+| Execute many blocking operations | Dedicated executor or Java 21+ virtual threads |
+
+---
+
+# 3. Creating Threads
+
+## Q11. What are the different ways to create threads in Java?
+
+Common approaches:
+
+1. Extending Thread.
+2. Implementing Runnable.
+3. Implementing Callable with ExecutorService.
+4. Using ExecutorService.
+5. Using CompletableFuture.
+6. Using virtual threads in Java 21+.
+
+Modern applications generally prefer Runnable, Callable, and ExecutorService over directly extending Thread.
+
+---
+
+## Q12. What is the difference between Thread and Runnable?
+
+| Thread | Runnable |
+|---|---|
+| Class | Functional interface |
+| Represents a thread of execution | Represents a task |
+| Cannot extend another class | Class can extend another class |
+| Combines task and execution mechanism | Separates task from execution mechanism |
+
+### Extending Thread
+
+```java
+class MyThread extends Thread {
+
+    @Override
+    public void run() {
+        System.out.println("Thread running");
+    }
+}
+```
+
+```java
+MyThread thread = new MyThread();
+
+thread.start();
+```
+
+### Implementing Runnable
+
+```java
+class MyTask implements Runnable {
+
+    @Override
+    public void run() {
+        System.out.println("Runnable running");
+    }
+}
+```
+
+```java
+Thread thread = new Thread(new MyTask());
+
+thread.start();
+```
+
+Runnable is generally preferred because it separates the task from thread management.
+
+---
+
+## Q13. What is Runnable?
+
+Runnable is a functional interface representing a task that does not return a result.
+
+```java
+@FunctionalInterface
+public interface Runnable {
+
+    void run();
+}
+```
+
+Example:
+
+```java
+Runnable task = () ->
+        System.out.println("Task executed");
+
+new Thread(task).start();
+```
+
+---
+
+## Q14. What is Callable?
+
+Callable represents a task that can return a result and throw checked exceptions.
+
+```java
+import java.util.concurrent.Callable;
+
+Callable<Integer> task = () -> 10 + 20;
+```
+
+Example:
+
+```java
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+public class CallableExample {
+
+    public static void main(String[] args) throws Exception {
+
+        ExecutorService executor =
+                Executors.newSingleThreadExecutor();
+
+        try {
+            Callable<Integer> task = () -> 10 + 20;
+
+            Future<Integer> future = executor.submit(task);
+
+            System.out.println(future.get());
+
+        } finally {
+            executor.shutdown();
+        }
+    }
+}
+```
+
+Output:
+
+```text
+30
+```
+
+---
+
+## Q15. What is the difference between Runnable and Callable?
+
+| Runnable | Callable |
+|---|---|
+| Has run() | Has call() |
+| Does not return a result | Returns a result |
+| Cannot declare checked exceptions | Can throw checked exceptions |
+| Commonly used with Thread and ExecutorService | Commonly used with ExecutorService |
+
+---
+
+## Q16. What is the difference between start() and run()?
+
+| start() | run() |
+|---|---|
+| Starts a new thread | Executes like a normal method call |
+| JVM schedules the new thread | No new thread is created by calling it directly |
+| Invokes run() on the new thread | Contains task logic |
+| Can be called only once per Thread instance | Can be called multiple times as a normal method |
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+
+        Thread thread = new Thread(() ->
+                System.out.println(
+                        Thread.currentThread().getName()));
+
+        thread.run();
+
+        thread.start();
+    }
+}
+```
+
+Possible output:
+
+```text
+main
+Thread-0
+```
+
+---
+
+## Q17. What happens if we call start() twice?
+
+Java throws `IllegalThreadStateException`.
+
+```java
+Thread thread = new Thread(() ->
+        System.out.println("Running"));
+
+thread.start();
+
+thread.start(); // IllegalThreadStateException
+```
+
+A Thread instance cannot be restarted after termination.
+
+---
+
+# 4. Thread Lifecycle and Thread Methods
+
+## Q18. Explain the thread lifecycle in Java.
+
+Java defines six thread states:
+
+| State | Meaning |
+|---|---|
+| NEW | Thread created but not started |
+| RUNNABLE | Eligible to run or currently executing |
+| BLOCKED | Waiting to acquire an intrinsic monitor lock |
+| WAITING | Waiting indefinitely for another thread's action |
+| TIMED_WAITING | Waiting for a specified duration |
+| TERMINATED | Execution completed |
+
+```mermaid
+stateDiagram-v2
+    [*] --> NEW
+    NEW --> RUNNABLE: start()
+    RUNNABLE --> BLOCKED: Monitor unavailable
+    BLOCKED --> RUNNABLE: Lock acquired
+    RUNNABLE --> WAITING: wait() / join()
+    WAITING --> RUNNABLE: Notification / completion
+    RUNNABLE --> TIMED_WAITING: sleep() / timed wait
+    TIMED_WAITING --> RUNNABLE: Timeout / signal
+    RUNNABLE --> TERMINATED: run() completes
+```
+
+Java's RUNNABLE state includes both ready-to-run and running.
+
+---
+
+## Q19. What is sleep()?
+
+sleep() pauses the currently executing thread for a specified duration.
+
+```java
+try {
+    Thread.sleep(1000);
+} catch (InterruptedException e) {
+    Thread.currentThread().interrupt();
+}
+```
+
+Important:
+- It is a static method of Thread.
+- It does not release intrinsic locks.
+- It can throw InterruptedException.
+
+---
+
+## Q20. What is yield()?
+
+yield() is a static method that hints to the scheduler that the current thread is willing to let other threads execute.
+
+```java
+Thread.yield();
+```
+
+Important:
+- It is only a scheduling hint.
+- The scheduler may ignore it.
+- It does not guarantee another thread will run.
+
+---
+
+## Q21. What is join()?
+
+join() makes the current thread wait until another thread terminates.
+
+```java
+public class Main {
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Thread thread = new Thread(() ->
+                System.out.println("Task completed"));
+
+        thread.start();
+
+        thread.join();
+
+        System.out.println("Main completed");
+    }
+}
+```
+
+Output:
+
+```text
+Task completed
+Main completed
+```
+
+---
+
+## Q22. What is the difference between sleep(), wait(), and join()?
+
+| Method | Purpose | Releases monitor lock? |
+|---|---|---|
+| sleep() | Pause current thread | No |
+| wait() | Wait for notification or condition | Yes, the monitor used |
+| join() | Wait for another thread to terminate | Not a caller-owned monitor |
+
+---
+
+## Q23. What is interrupt()?
+
+interrupt() requests interruption of a thread. It does not forcibly terminate the thread.
+
+```java
+Thread worker = new Thread(() -> {
+
+    try {
+        Thread.sleep(5000);
+
+    } catch (InterruptedException e) {
+
+        Thread.currentThread().interrupt();
+    }
+});
+
+worker.start();
+
+worker.interrupt();
+```
+
+Important:
+- Blocking methods such as sleep(), wait(), and join() respond by throwing InterruptedException.
+- If the thread is not blocked, its interrupt status is set.
+- InterruptedException clears the interrupt status when thrown.
+
+---
+
+## Q24. What is the difference between isInterrupted() and interrupted()?
+
+| isInterrupted() | interrupted() |
+|---|---|
+| Instance method | Static method |
+| Checks a particular thread's interrupt status | Checks current thread's interrupt status |
+| Does not clear the status | Clears the status when it returns true |
+
+```java
+Thread.currentThread().isInterrupted();
+
+Thread.interrupted();
+```
+
+---
+
+## Q25. What is a daemon thread?
+
+A daemon thread is a background thread that does not prevent the JVM from exiting when all non-daemon threads have terminated.
+
+```java
+Thread thread = new Thread(() ->
+        System.out.println("Background task"));
+
+thread.setDaemon(true);
+
+thread.start();
+```
+
+Important: `setDaemon()` must be called before `start()`.
+
+Daemon threads should not be used for critical business operations that must complete before shutdown.
+
+---
+
+# 5. Synchronization and Thread Safety
+
+## Q26. What is synchronization?
+
+Synchronization controls access to shared resources by multiple threads.
+
+It provides mutual exclusion and memory visibility guarantees.
+
+```java
+class Counter {
+
+    private int count = 0;
+
+    public synchronized void increment() {
+        count++;
+    }
+
+    public synchronized int getCount() {
+        return count;
+    }
+}
+```
+
+Only one thread at a time can execute synchronized instance methods on the same object's monitor.
+
+---
+
+## Q27. What is a race condition?
+
+A race condition occurs when multiple threads access or modify shared data concurrently, and the result depends on execution timing.
+
+```java
+class Counter {
+
+    int count = 0;
+
+    void increment() {
+        count++;
+    }
+}
+```
+
+`count++` is not atomic. It involves reading, incrementing, and writing.
+
+### Lost update
+
+```mermaid
+sequenceDiagram
+    participant T1 as Thread 1
+    participant T2 as Thread 2
+    participant C as Shared Counter
+
+    T1->>C: Read count = 0
+    T2->>C: Read count = 0
+    T1->>C: Write count = 1
+    T2->>C: Write count = 1
+    Note over C: Expected 2, actual 1
+```
+
+Solutions:
+- synchronized.
+- Lock API.
+- AtomicInteger.
+- Other appropriate concurrency controls.
+
+---
+
+## Q28. What is the difference between synchronized method and synchronized block?
+
+| Synchronized Method | Synchronized Block |
+|---|---|
+| Locks the entire method | Locks only the specified block |
+| Less granular | More granular |
+| Uses this for instance methods | Can use a specified lock object |
+| Uses class monitor for static methods | Can use a Class object as the lock |
+
+```java
+class Counter {
+
+    private int count = 0;
+
+    private final Object lock = new Object();
+
+    public void increment() {
+
+        synchronized (lock) {
+            count++;
+        }
+    }
+}
+```
+
+---
+
+## Q29. What is an object lock?
+
+Every Java object can act as an intrinsic monitor lock.
+
+A thread must acquire the object's monitor before entering a synchronized block protected by that object.
+
+```java
+synchronized (this) {
+    // Critical section
+}
+```
+
+---
+
+## Q30. What is a class-level lock?
+
+A class-level lock is the monitor associated with the Class object.
+
+It is commonly used by static synchronized methods.
+
+```java
+class Counter {
+
+    static synchronized void increment() {
+        // Class-level lock
+    }
+}
+```
+
+Equivalent concept:
+
+```java
+synchronized (Counter.class) {
+    // Critical section
+}
+```
+
+---
+
+## Q31. Can two threads execute two synchronized methods simultaneously?
+
+It depends on the lock object.
+
+- Two synchronized instance methods on the same object cannot execute simultaneously.
+- Synchronized instance methods on different objects can execute simultaneously.
+- Static synchronized methods of the same class use the same class monitor.
+- An instance synchronized method and a static synchronized method use different monitors.
+
+---
+
+## Q32. What is reentrant synchronization?
+
+Java intrinsic locks are reentrant.
+
+A thread that already owns a monitor can acquire that same monitor again.
+
+```java
+class Test {
+
+    synchronized void method1() {
+        method2();
+    }
+
+    synchronized void method2() {
+        System.out.println("Reentrant lock");
+    }
+}
+```
+
+---
+
+## Q33. What is volatile?
+
+volatile ensures visibility of writes to a variable across threads and provides ordering guarantees.
+
+```java
+class SharedData {
+
+    private volatile boolean running = true;
+
+    public void stop() {
+        running = false;
+    }
+
+    public void execute() {
+
+        while (running) {
+            // Perform work
+        }
+    }
+}
+```
+
+Important: volatile does not make compound operations like `count++` atomic.
+
+---
+
+## Q34. Difference between synchronized and volatile.
+
+| synchronized | volatile |
+|---|---|
+| Provides mutual exclusion | Does not provide mutual exclusion |
+| Provides visibility guarantees | Provides visibility guarantees |
+| Supports atomic execution of protected critical sections | Does not make compound operations atomic |
+| Uses intrinsic monitor locks | Uses memory visibility and ordering guarantees |
+| Suitable for compound shared operations | Suitable for simple shared-state visibility |
+
+---
+
+## Q35. What is an atomic operation?
+
+An atomic operation appears indivisible to other threads.
+
+```java
+import java.util.concurrent.atomic.AtomicInteger;
+
+AtomicInteger count = new AtomicInteger(0);
+
+count.incrementAndGet();
+```
+
+This avoids the race condition associated with an unsynchronized `count++`.
+
+---
+
+## Q36. What are AtomicInteger and AtomicLong?
+
+Atomic classes support atomic operations using mechanisms such as compare-and-set.
+
+```java
+import java.util.concurrent.atomic.AtomicInteger;
+
+class Counter {
+
+    private final AtomicInteger count =
+            new AtomicInteger();
+
+    public void increment() {
+        count.incrementAndGet();
+    }
+
+    public int getCount() {
+        return count.get();
+    }
+}
+```
+
+Common methods:
+- incrementAndGet()
+- getAndIncrement()
+- addAndGet()
+- compareAndSet()
+- updateAndGet()
+
+---
+
+# 6. Inter-Thread Communication
+
+## Q37. What is inter-thread communication?
+
+Inter-thread communication is a mechanism through which threads coordinate their execution.
+
+Java provides:
+- wait()
+- notify()
+- notifyAll()
+
+These methods belong to Object.
+
+---
+
+## Q38. What is wait()?
+
+wait() causes the current thread to release the monitor of the object and wait until notification, interruption, or timeout.
+
+It must be called while owning the object's monitor.
+
+```java
+synchronized (lock) {
+    lock.wait();
+}
+```
+
+---
+
+## Q39. What is notify()?
+
+notify() wakes one thread waiting on the object's monitor.
+
+The awakened thread cannot continue until it reacquires the monitor.
+
+---
+
+## Q40. What is notifyAll()?
+
+notifyAll() wakes all threads waiting on the object's monitor.
+
+They compete to reacquire the lock.
+
+---
+
+## Q41. Difference between notify() and notifyAll().
+
+| notify() | notifyAll() |
+|---|---|
+| Wakes one waiting thread | Wakes all waiting threads |
+| Which thread wakes is not guaranteed | All waiters become eligible to compete for the lock |
+| Appropriate when any waiter can proceed | Safer when different waiters have different conditions |
+
+---
+
+## Q42. Why should wait() be called inside a while loop instead of an if block?
+
+Because of spurious wakeups and because the condition may no longer be true when a thread reacquires the lock.
+
+Correct approach:
+
+```java
+synchronized (lock) {
+
+    while (!condition) {
+        lock.wait();
+    }
+
+    // Process when condition is true
+}
+```
+
+---
+
+## Q43. What is the producer-consumer problem?
+
+It is a classic concurrency problem involving:
+
+- Producer: Produces data.
+- Consumer: Consumes data.
+- Shared buffer: Stores data.
+
+Java can solve this using:
+- wait() and notifyAll().
+- BlockingQueue.
+- Lock and Condition.
+
+### Preferred modern approach
+
+```java
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+
+BlockingQueue<Integer> queue =
+        new ArrayBlockingQueue<>(10);
+
+// Producer
+queue.put(100);
+
+// Consumer
+Integer value = queue.take();
+```
+
+BlockingQueue handles synchronization internally.
+
+```mermaid
+flowchart LR
+    A[Producer] --> B[BlockingQueue]
+    B --> C[Consumer]
+
+    B --> D[Wait if Full]
+    C --> E[Wait if Empty]
+```
+
+---
+
+# 7. Deadlock and Other Concurrency Problems
+
+## Q44. What is deadlock?
+
+Deadlock occurs when two or more threads wait indefinitely for locks held by one another.
+
+```java
+class Main {
+
+    static final Object lock1 = new Object();
+    static final Object lock2 = new Object();
+
+    public static void main(String[] args) {
+
+        Thread t1 = new Thread(() -> {
+            synchronized (lock1) {
+                synchronized (lock2) {
+                    System.out.println("Thread 1");
+                }
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            synchronized (lock2) {
+                synchronized (lock1) {
+                    System.out.println("Thread 2");
+                }
+            }
+        });
+
+        t1.start();
+        t2.start();
+    }
+}
+```
+
+### Diagram
+
+```mermaid
+flowchart LR
+    T1[Thread 1] -->|Waits for| L2[Lock 2]
+    L2 -->|Held by| T2[Thread 2]
+    T2 -->|Waits for| L1[Lock 1]
+    L1 -->|Held by| T1
+```
+
+---
+
+## Q45. How do you prevent deadlock?
+
+1. Acquire locks in a consistent order.
+2. Avoid unnecessary nested locks.
+3. Use tryLock() with timeouts.
+4. Keep synchronized blocks small.
+5. Avoid calling external methods while holding locks.
+
+---
+
+## Q46. What are the four necessary conditions for deadlock?
+
+1. Mutual Exclusion.
+2. Hold and Wait.
+3. No Preemption.
+4. Circular Wait.
+
+Breaking at least one condition can prevent deadlock.
+
+---
+
+## Q47. What is starvation?
+
+Starvation occurs when a thread cannot obtain sufficient CPU time or required resources because other threads continually get preference.
+
+Example: A low-priority thread may rarely execute if high-priority threads continuously consume CPU time.
+
+---
+
+## Q48. What is livelock?
+
+Livelock occurs when threads remain active and continuously respond to each other's actions but make no meaningful progress.
+
+| Deadlock | Livelock |
+|---|---|
+| Threads are blocked | Threads are active |
+| Waiting prevents progress | Repeated actions prevent progress |
+
+---
+
+## Q49. What is thread safety?
+
+Thread safety means a component behaves correctly when accessed concurrently by multiple threads.
+
+Ways to achieve thread safety:
+- Synchronization.
+- Immutable objects.
+- Atomic variables.
+- Concurrent collections.
+- Thread confinement.
+
+---
+
+# 8. Executor Framework and Thread Pools
+
+## Q50. What is ExecutorService?
+
+ExecutorService is a framework for managing and executing asynchronous tasks using thread pools.
+
+Advantages:
+- Thread reuse.
+- Better resource management.
+- Task scheduling and execution.
+- Graceful shutdown.
+- Future-based result handling.
+
+```java
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class ExecutorExample {
+
+    public static void main(String[] args) {
+
+        ExecutorService executor =
+                Executors.newFixedThreadPool(3);
+
+        try {
+            executor.submit(() ->
+                    System.out.println("Task executed"));
+        } finally {
+            executor.shutdown();
+        }
+    }
+}
+```
+
+---
+
+## Q51. What is a thread pool?
+
+A thread pool is a collection of reusable worker threads that execute submitted tasks.
+
+Advantages:
+- Avoids creating a new thread for every task.
+- Reduces thread creation overhead.
+- Controls concurrency.
+- Improves resource management.
+
+---
+
+## Q52. What are the different types of thread pools?
+
+| Pool | Use case |
+|---|---|
+| newFixedThreadPool() | Fixed number of worker threads |
+| newSingleThreadExecutor() | Sequential task execution |
+| newCachedThreadPool() | Short-lived asynchronous tasks |
+| newScheduledThreadPool() | Delayed or periodic tasks |
+| newWorkStealingPool() | Parallel task processing |
+
+For production systems, ThreadPoolExecutor with explicit configuration is often preferable to blindly using factory defaults.
+
+---
+
+## Q53. What is ThreadPoolExecutor?
+
+ThreadPoolExecutor is a configurable implementation of ExecutorService.
+
+Important parameters:
+
+- corePoolSize
+- maximumPoolSize
+- keepAliveTime
+- TimeUnit
+- BlockingQueue
+- ThreadFactory
+- RejectedExecutionHandler
+
+### Example
+
+```java
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+ThreadPoolExecutor executor = new ThreadPoolExecutor(
+        5,
+        10,
+        60,
+        TimeUnit.SECONDS,
+        new ArrayBlockingQueue<>(100),
+        new ThreadPoolExecutor.CallerRunsPolicy()
+);
+```
+
+---
+
+## Q54. How does ThreadPoolExecutor work internally?
+
+```mermaid
+flowchart TD
+    A[Task Submitted] --> B{"Worker Count < Core?"}
+    B -->|Yes| C[Create Worker]
+    B -->|No| D{"Queue Has Capacity?"}
+    D -->|Yes| E[Add to Queue]
+    D -->|No| F{"Worker Count < Maximum?"}
+    F -->|Yes| G[Create Additional Worker]
+    F -->|No| H[Apply Rejection Policy]
+```
+
+---
+
+## Q55. What happens when the thread pool is full?
+
+For ThreadPoolExecutor:
+
+1. New tasks are assigned to workers until corePoolSize is reached.
+2. Additional tasks are queued.
+3. If the queue is full, new workers are created up to maximumPoolSize.
+4. If both maximum threads and queue capacity are exhausted, the rejection policy is invoked.
+
+Important: With an unbounded queue, the pool generally does not grow beyond its core size because tasks continue entering the queue.
+
+---
+
+## Q56. What are the rejection policies?
+
+| Policy | Behavior |
+|---|---|
+| AbortPolicy | Throws RejectedExecutionException |
+| CallerRunsPolicy | Executes the task in the submitting thread |
+| DiscardPolicy | Silently discards the task |
+| DiscardOldestPolicy | Removes the oldest queued task and retries |
+
+---
+
+## Q57. What is the difference between execute() and submit()?
+
+| execute() | submit() |
+|---|---|
+| Defined in Executor | Defined in ExecutorService |
+| Accepts Runnable | Accepts Runnable or Callable |
+| Returns void | Returns Future |
+| No Future for task result | Supports result and exception retrieval through Future |
+
+---
+
+## Q58. How do you size a thread pool?
+
+The correct pool size depends on the workload.
+
+### CPU-bound tasks
+
+Start with a pool close to the number of available processors, then benchmark.
+
+### I/O-bound tasks
+
+More threads may help because tasks spend time waiting.
+
+Consider:
+- Average task execution time.
+- I/O wait time.
+- Database connection pool size.
+- Downstream service capacity.
+- CPU utilization.
+- Queue size.
+- Latency requirements.
+
+Do not blindly increase thread count.
+
+---
+
+# 9. Future and CompletableFuture
+
+## Q59. What is Future?
+
+Future represents the result of an asynchronous computation.
+
+Important methods:
+- get()
+- get(timeout, unit)
+- isDone()
+- isCancelled()
+- cancel()
+
+```java
+import java.util.concurrent.Future;
+
+Future<Integer> future =
+        executor.submit(() -> 100);
+
+Integer result = future.get();
+```
+
+`get()` blocks until the result becomes available.
+
+---
+
+## Q60. What is CompletableFuture?
+
+CompletableFuture is an advanced asynchronous programming API introduced in Java 8.
+
+It supports:
+- Asynchronous execution.
+- Chaining operations.
+- Combining multiple tasks.
+- Exception handling.
+- Non-blocking composition.
+
+```java
+import java.util.concurrent.CompletableFuture;
+
+CompletableFuture<Integer> future =
+        CompletableFuture.supplyAsync(() -> 10)
+                .thenApply(value -> value * 2)
+                .thenApply(value -> value + 5);
+
+System.out.println(future.join());
+```
+
+Output:
+
+```text
+25
+```
+
+---
+
+## Q61. Difference between Future and CompletableFuture.
+
+| Future | CompletableFuture |
+|---|---|
+| Introduced in Java 5 | Introduced in Java 8 |
+| Basic asynchronous result handling | Advanced asynchronous composition |
+| get() commonly used for results | Supports thenApply(), thenCompose(), etc. |
+| Limited exception handling | Supports exceptionally(), handle(), etc. |
+| Limited composition | Supports combining multiple tasks |
+
+---
+
+## Q62. Difference between thenApply(), thenCompose(), and thenCombine().
+
+### thenApply()
+
+Transforms the result of a completed stage.
+
+```java
+future.thenApply(value -> value * 2);
+```
+
+### thenCompose()
+
+Chains another asynchronous operation and flattens the resulting CompletableFuture.
+
+```java
+future.thenCompose(value ->
+        fetchUserAsync(value));
+```
+
+### thenCombine()
+
+Combines results from two independent CompletableFutures.
+
+```java
+future1.thenCombine(future2, (a, b) -> a + b);
+```
+
+---
+
+## Q63. Difference between join() and get().
+
+| join() | get() |
+|---|---|
+| Method of CompletableFuture | Method of Future |
+| Throws unchecked CompletionException for exceptional completion | Throws checked ExecutionException |
+| Does not declare InterruptedException | Can throw InterruptedException |
+| Commonly used with CompletableFuture | Commonly used with Future |
+
+---
+
+## Q64. How do you execute multiple tasks concurrently using CompletableFuture?
+
+```java
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class ParallelTasks {
+
+    public static void main(String[] args) {
+
+        ExecutorService executor =
+                Executors.newFixedThreadPool(3);
+
+        try {
+            CompletableFuture<Integer> task1 =
+                    CompletableFuture.supplyAsync(() -> 10, executor);
+
+            CompletableFuture<Integer> task2 =
+                    CompletableFuture.supplyAsync(() -> 20, executor);
+
+            CompletableFuture<Integer> result =
+                    task1.thenCombine(task2, Integer::sum);
+
+            System.out.println(result.join());
+
+        } finally {
+            executor.shutdown();
+        }
+    }
+}
+```
+
+Output:
+
+```text
+30
+```
+
+---
+
+## Q65. How do you handle exceptions in CompletableFuture?
+
+```java
+CompletableFuture<String> future =
+        CompletableFuture.supplyAsync(() -> {
+            throw new RuntimeException("Service failed");
+        }).exceptionally(ex -> "Fallback");
+```
+
+Other methods:
+- exceptionally()
+- handle()
+- whenComplete()
+
+Use exceptionally() for recovery, handle() to transform success or failure, and whenComplete() for observing completion.
+
+---
+
+## Q66. Why should we avoid blocking operations in the common ForkJoinPool?
+
+The common ForkJoinPool is shared and is generally designed for CPU-oriented fork/join tasks.
+
+Blocking I/O can occupy its workers and affect unrelated tasks.
+
+For blocking service calls, use a dedicated executor or another suitable concurrency model.
+
+---
+
+# 10. Advanced Concurrency Utilities
+
+## Q67. What is ForkJoinPool?
+
+ForkJoinPool is designed for parallel execution of tasks that can be split into smaller subtasks and combined.
+
+It uses work-stealing.
+
+Use cases:
+- Parallel divide-and-conquer algorithms.
+- Parallel array processing.
+- Recursive computations.
+
+---
+
+## Q68. What is work stealing?
+
+Work stealing is a scheduling technique where an idle worker thread takes tasks from another busy worker's queue.
+
+It improves utilization in parallel task processing.
+
+---
+
+## Q69. What is CountDownLatch?
+
+CountDownLatch allows one or more threads to wait until a specified number of operations complete.
+
+```java
+import java.util.concurrent.CountDownLatch;
+
+CountDownLatch latch = new CountDownLatch(2);
+
+Runnable task = () -> {
+    System.out.println("Task completed");
+    latch.countDown();
+};
+
+new Thread(task).start();
+new Thread(task).start();
+
+latch.await();
+
+System.out.println("All tasks completed");
+```
+
+---
+
+## Q70. What is CyclicBarrier?
+
+CyclicBarrier allows a group of threads to wait until all participating threads reach a common barrier.
+
+Unlike CountDownLatch, it can be reused after the barrier is released.
+
+---
+
+## Q71. Difference between CountDownLatch and CyclicBarrier.
+
+| CountDownLatch | CyclicBarrier |
+|---|---|
+| Cannot be reset | Can be reused |
+| Count decreases using countDown() | Threads call await() |
+| One or more threads can wait for completion | Participating threads wait for one another |
+| Useful for one-time coordination | Useful for repeated synchronization phases |
+
+---
+
+## Q72. What is Semaphore?
+
+Semaphore controls access to a shared resource using permits.
+
+```java
+import java.util.concurrent.Semaphore;
+
+Semaphore semaphore = new Semaphore(3);
+
+semaphore.acquire();
+
+try {
+    // Access limited resource
+} finally {
+    semaphore.release();
+}
+```
+
+Use case: Limit concurrent requests to an external service.
+
+---
+
+## Q73. What is ReadWriteLock?
+
+ReadWriteLock allows:
+
+- Multiple threads to read simultaneously.
+- Only one thread to write at a time.
+- No concurrent readers while a writer holds the write lock.
+
+```java
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+
+ReadWriteLock lock = new ReentrantReadWriteLock();
+
+lock.readLock().lock();
+
+try {
+    // Read data
+} finally {
+    lock.readLock().unlock();
+}
+```
+
+Useful for read-heavy workloads with infrequent writes.
+
+---
+
+## Q74. What is ReentrantLock?
+
+ReentrantLock is an explicit locking mechanism from java.util.concurrent.locks.
+
+Features:
+- tryLock()
+- lockInterruptibly()
+- Timed lock acquisition.
+- Optional fairness.
+- Multiple Condition objects.
+
+```java
+import java.util.concurrent.locks.ReentrantLock;
+
+ReentrantLock lock = new ReentrantLock();
+
+lock.lock();
+
+try {
+    System.out.println("Critical section");
+} finally {
+    lock.unlock();
+}
+```
+
+---
+
+## Q75. Difference between synchronized and ReentrantLock.
+
+| synchronized | ReentrantLock |
+|---|---|
+| Built-in language feature | Explicit Lock API |
+| Lock released automatically when monitor exits | Must explicitly unlock |
+| No timed lock acquisition | Supports tryLock with timeout |
+| No configurable fairness | Supports optional fairness |
+| Uses wait/notify for monitor coordination | Supports multiple Condition objects |
+
+---
+
+# 11. Concurrent Collections
+
+## Q76. What are concurrent collections?
+
+Concurrent collections are thread-safe data structures designed for concurrent access.
+
+Examples:
+- ConcurrentHashMap
+- CopyOnWriteArrayList
+- BlockingQueue
+- ConcurrentLinkedQueue
+- ConcurrentSkipListMap
+
+---
+
+## Q77. Difference between HashMap and ConcurrentHashMap.
+
+| HashMap | ConcurrentHashMap |
+|---|---|
+| Not thread-safe | Supports concurrent access safely |
+| Allows one null key and multiple null values | Does not allow null keys or values |
+| Requires external synchronization for shared concurrent modification | Provides built-in concurrency controls |
+| Fail-fast iterators | Weakly consistent iterators |
+
+---
+
+## Q78. How does ConcurrentHashMap work?
+
+ConcurrentHashMap supports concurrent reads and updates using internal synchronization and atomic operations.
+
+Modern Java implementations use:
+- CAS operations.
+- Synchronization on individual bins when needed.
+- Resizing mechanisms.
+
+It does not lock the entire map for every operation.
+
+---
+
+## Q79. What is CopyOnWriteArrayList?
+
+CopyOnWriteArrayList is a thread-safe list that creates a new copy of its underlying array for every mutation.
+
+Advantages:
+- Thread-safe iteration.
+- Readers do not require explicit synchronization.
+
+Disadvantages:
+- Expensive write operations.
+- More memory consumption.
+
+Use case: Read-heavy applications with infrequent updates.
+
+---
+
+## Q80. Difference between ArrayList and CopyOnWriteArrayList.
+
+| ArrayList | CopyOnWriteArrayList |
+|---|---|
+| Not thread-safe | Thread-safe |
+| Concurrent modification can cause issues | Iterators use snapshots |
+| Efficient for normal modifications | Expensive modifications |
+| Suitable for single-threaded or externally synchronized access | Suitable for read-heavy concurrent workloads |
+
+---
+
+## Q81. What is BlockingQueue?
+
+BlockingQueue is a thread-safe queue that supports blocking operations.
+
+Important methods:
+- put()
+- take()
+- offer()
+- poll()
+
+```java
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+
+BlockingQueue<Integer> queue =
+        new ArrayBlockingQueue<>(10);
+
+queue.put(100);
+
+Integer value = queue.take();
+```
+
+---
+
+# 12. Java Memory Model and Advanced Concepts
+
+## Q82. What is the Java Memory Model (JMM)?
+
+Java Memory Model defines how threads interact through memory and what visibility and ordering guarantees exist between threads.
+
+It defines:
+- Visibility.
+- Atomicity.
+- Ordering.
+- Happens-before relationships.
+
+---
+
+## Q83. What is the happens-before relationship?
+
+Happens-before defines an ordering guarantee between operations.
+
+If action A happens-before action B, the effects of A are visible to B.
+
+Examples:
+- Unlocking a monitor happens-before a subsequent lock on that same monitor.
+- A volatile write happens-before subsequent reads of that variable.
+- Thread.start() happens-before actions in the started thread.
+- Actions in a thread happen-before another thread successfully returns from join() on it.
+
+---
+
+## Q84. What is ThreadLocal?
+
+ThreadLocal provides a separate variable instance for each thread.
+
+```java
+ThreadLocal<Integer> threadLocal =
+        ThreadLocal.withInitial(() -> 0);
+
+threadLocal.set(100);
+
+System.out.println(threadLocal.get());
+```
+
+Use cases:
+- Request context.
+- Per-thread transaction context.
+- User context.
+
+Important: In thread pools, call remove() when the value is no longer needed to avoid stale values being retained by reused worker threads.
+
+---
+
+## Q85. What is the difference between Stack and Heap memory in multithreading?
+
+### Stack
+
+- Each thread has its own JVM stack.
+- Stores method frames and local variables.
+- Local primitive variables are thread-confined.
+
+### Heap
+
+- Shared across threads.
+- Stores objects and arrays.
+- Shared mutable objects require appropriate concurrency controls.
+
+---
+
+## Q86. What is CAS (Compare-And-Swap)?
+
+CAS is an atomic operation that compares a memory location with an expected value and updates it only if the current value matches.
+
+Used in:
+- AtomicInteger.
+- AtomicLong.
+- Concurrent collections.
+- Lock-free algorithms.
+
+```java
+import java.util.concurrent.atomic.AtomicInteger;
+
+AtomicInteger count = new AtomicInteger(0);
+
+count.compareAndSet(0, 10);
+```
+
+---
+
+## Q87. What is lock-free programming?
+
+Lock-free programming uses atomic operations to coordinate threads without traditional blocking locks.
+
+Advantages:
+- Avoids certain lock-related blocking problems.
+- Can provide progress guarantees under contention.
+
+Disadvantages:
+- More complex implementation.
+- Can suffer from retry overhead.
+- Requires careful memory ordering.
+
+---
+
+## Q88. What is double-checked locking?
+
+Double-checked locking is a singleton initialization technique that avoids synchronization after the singleton has been initialized.
+
+Correct implementation:
+
+```java
+class Singleton {
+
+    private static volatile Singleton instance;
+
+    private Singleton() {}
+
+    public static Singleton getInstance() {
+
+        if (instance == null) {
+
+            synchronized (Singleton.class) {
+
+                if (instance == null) {
+                    instance = new Singleton();
+                }
+            }
+        }
+
+        return instance;
+    }
+}
+```
+
+volatile ensures the required visibility and ordering guarantees.
+
+---
+
+# 13. Virtual Threads — Java 21+
+
+## Q89. What are virtual threads?
+
+Virtual threads are lightweight threads introduced as a preview in Java 19 and finalized in Java 21.
+
+They are managed by the Java runtime rather than directly mapping every virtual thread to a dedicated operating-system thread.
+
+Advantages:
+- Supports high numbers of concurrent tasks.
+- Particularly useful for blocking I/O workloads.
+- Reduces the overhead of platform-thread-per-task designs.
+
+Example:
+
+```java
+Thread.startVirtualThread(() -> {
+    System.out.println("Virtual thread");
+});
+```
+
+---
+
+## Q90. Difference between platform threads and virtual threads.
+
+| Platform Threads | Virtual Threads |
+|---|---|
+| Typically mapped one-to-one to OS threads | Managed by JVM and scheduled on carrier threads |
+| Higher resource cost per thread | Much lighter per thread |
+| Suitable for CPU-bound and I/O-bound work | Particularly suitable for I/O-bound workloads |
+| Limited by OS thread resources | Supports very large numbers of concurrent threads |
+
+---
+
+## Q91. How do you create virtual threads?
+
+Using Thread:
+
+```java
+Thread.startVirtualThread(() -> {
+    System.out.println("Task");
+});
+```
+
+Using ExecutorService:
+
+```java
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+try (ExecutorService executor =
+             Executors.newVirtualThreadPerTaskExecutor()) {
+
+    executor.submit(() ->
+            System.out.println("Virtual thread task"));
+}
+```
+
+---
+
+## Q92. Are virtual threads faster than platform threads?
+
+Not necessarily.
+
+Virtual threads improve scalability for workloads involving many concurrent blocking operations.
+
+They do not make CPU-bound calculations execute faster.
+
+---
+
+## Q93. Should we use virtual threads for CPU-intensive tasks?
+
+No special performance advantage is expected.
+
+CPU-intensive tasks should generally use a bounded number of platform threads aligned with available processor capacity.
+
+---
+
+## Q94. What is thread pinning?
+
+Thread pinning occurs when a virtual thread cannot unmount from its carrier thread during certain operations.
+
+In Java 21, blocking inside synchronized regions can pin virtual threads in relevant circumstances.
+
+JDK 24 improved this behavior by removing most monitor-related pinning scenarios.
+
+---
+
+# 14. Spring Boot and Microservices Scenarios
+
+## Q95. How does multithreading work in a Spring Boot web application?
+
+A typical servlet-based Spring Boot application uses a server-managed thread pool.
+
+```mermaid
+flowchart TD
+    A[HTTP Request] --> B[Tomcat Thread Pool]
+    B --> C[Controller]
+    C --> D[Service]
+    D --> E[Repository]
+    E --> F[Database]
+    F --> E
+    E --> D
+    D --> C
+    C --> G[HTTP Response]
+```
+
+Multiple requests can be handled concurrently by different request threads.
+
+### Does Spring Boot create a new thread for every request?
+
+Not necessarily. A servlet container such as Tomcat typically uses a pool of worker threads.
+
+A normal synchronous controller generally occupies its request thread while waiting for blocking operations.
+
+---
+
+## Q96. How do you execute a method asynchronously in Spring Boot?
+
+Spring provides @Async.
+
+### Enable async execution
+
+```java
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableAsync;
+
+@Configuration
+@EnableAsync
+public class AsyncConfig {
+}
+```
+
+### Service
+
+```java
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+
+import java.util.concurrent.CompletableFuture;
+
+@Service
+public class NotificationService {
+
+    @Async
+    public CompletableFuture<String> sendNotification() {
+
+        // Simulate notification processing
+        return CompletableFuture.completedFuture("Sent");
+    }
+}
+```
+
+Important:
+- @EnableAsync enables Spring's async method execution.
+- @Async methods are generally executed through a Spring proxy.
+- Calling an async method from another method in the same object can bypass proxy interception.
+- Configure a suitable executor.
+- Handle exceptions.
+- Async execution does not automatically make database transactions span multiple threads.
+
+---
+
+## Q97. How do you configure a custom executor in Spring Boot?
+
+```java
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+
+import java.util.concurrent.Executor;
+
+@Configuration
+public class AsyncConfig {
+
+    @Bean("notificationExecutor")
+    public Executor notificationExecutor() {
+
+        ThreadPoolTaskExecutor executor =
+                new ThreadPoolTaskExecutor();
+
+        executor.setCorePoolSize(5);
+        executor.setMaxPoolSize(10);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("notification-");
+
+        executor.initialize();
+
+        return executor;
+    }
+}
+```
+
+Use it:
+
+```java
+@Async("notificationExecutor")
+public CompletableFuture<String> sendNotification() {
+    return CompletableFuture.completedFuture("Sent");
+}
+```
+
+---
+
+## Q98. How do you handle multiple microservice calls concurrently?
+
+Suppose an order dashboard requires:
+- Customer details.
+- Order details.
+- Payment history.
+
+These calls can run concurrently if they are independent.
+
+```java
+CompletableFuture<Customer> customerFuture =
+        CompletableFuture.supplyAsync(
+                () -> customerClient.getCustomer(),
+                executor);
+
+CompletableFuture<List<Order>> orderFuture =
+        CompletableFuture.supplyAsync(
+                () -> orderClient.getOrders(),
+                executor);
+
+CompletableFuture<List<Payment>> paymentFuture =
+        CompletableFuture.supplyAsync(
+                () -> paymentClient.getPayments(),
+                executor);
+
+CompletableFuture.allOf(
+        customerFuture,
+        orderFuture,
+        paymentFuture
+).join();
+```
+
+Important considerations:
+- Set connection and response timeouts.
+- Handle partial failures.
+- Use bounded concurrency.
+- Consider circuit breakers.
+- Avoid excessive downstream requests.
+- Propagate tracing and security context appropriately.
+
+---
+
+## Q99. How do you prevent concurrent database updates from causing incorrect results?
+
+If the balance is shared in memory, use synchronization, locking, or atomic operations where appropriate.
+
+If the balance is stored in a database, use database-level concurrency control such as:
+- Optimistic locking using a version column.
+- Pessimistic locking.
+- Atomic SQL updates.
+- Database transactions.
+
+For financial operations, in-memory synchronization alone is insufficient across multiple application instances.
+
+### Example: Optimistic locking
+
+```java
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Version;
+
+@Entity
+public class Account {
+
+    @Id
+    private Long id;
+
+    @Version
+    private Long version;
+}
+```
+
+---
+
+## Q100. How do you prevent duplicate processing of the same request?
+
+Possible approaches:
+
+- Idempotency keys.
+- Database unique constraints.
+- Atomic status transitions.
+- Distributed locks when justified.
+- Message deduplication.
+
+---
+
+# 15. Scenario-Based Interview Questions
+
+## Q101. How would you process 10,000 records concurrently?
+
+Answer:
+
+1. Divide records into manageable batches.
+2. Use a bounded ExecutorService.
+3. Configure an appropriate thread pool.
+4. Submit tasks.
+5. Handle failures individually.
+6. Collect results using Future or CompletableFuture.
+7. Apply backpressure.
+8. Monitor execution time and resource usage.
+
+Avoid creating 10,000 platform threads directly.
+
+---
+
+## Q102. Your application processes 1,000 orders. Each order requires a REST API call. How would you improve performance?
+
+Answer:
+
+1. Determine whether the REST calls are independent.
+2. Use a bounded executor or an appropriate asynchronous execution model.
+3. Process orders concurrently.
+4. Configure connection and response timeouts.
+5. Limit concurrency based on downstream API capacity.
+6. Handle failures and retries.
+7. Monitor throughput and latency.
+
+---
+
+## Q103. How do you handle concurrent API requests in Spring Boot?
+
+Answer:
+
+- Spring MVC typically handles requests using a servlet thread pool.
+- Keep singleton service beans stateless where possible.
+- Avoid unsafe shared mutable instance variables.
+- Use thread-safe collections where required.
+- Use database transaction management.
+- Configure connection pools and executor pools appropriately.
+
+---
+
+## Q104. A thread pool is saturated. How do you troubleshoot?
+
+Check:
+- Active thread count.
+- Queue size.
+- Task execution duration.
+- Rejected task count.
+- CPU utilization.
+- Downstream response times.
+- Database connection pool utilization.
+
+Then determine whether the bottleneck is CPU, I/O, an external dependency, or insufficient capacity.
+
+Increasing thread count blindly can make the problem worse.
+
+---
+
+## Q105. How do you improve thread pool performance?
+
+1. Select an appropriate pool size.
+2. Use bounded queues.
+3. Avoid unnecessary synchronization.
+4. Avoid blocking operations in CPU-heavy pools.
+5. Monitor queue size and task execution time.
+6. Configure rejection policies.
+7. Avoid creating excessive threads.
+
+---
+
+## Q106. How do you debug a deadlock in production?
+
+Answer:
+
+1. Capture a thread dump.
+2. Use jstack or JVM monitoring tools.
+3. Identify BLOCKED threads.
+4. Inspect lock ownership.
+5. Identify circular lock dependencies.
+6. Correct lock ordering or synchronization logic.
+7. Monitor after deployment.
+
+---
+
+## Q107. How do you shut down an ExecutorService gracefully?
+
+```java
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
+
+public static void shutdownExecutor(ExecutorService executor)
+        throws InterruptedException {
+
+    executor.shutdown();
+
+    if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
+
+        executor.shutdownNow();
+
+        if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
+            System.err.println("Executor did not terminate");
+        }
+    }
+}
+```
+
+shutdownNow() attempts to interrupt running tasks. It does not guarantee that every task will stop immediately.
+
+---
+
+# 16. Output-Based Interview Questions
+
+## Q108. What is the output?
+
+```java
+Thread t1 = new Thread(() ->
+        System.out.println("A"));
+
+t1.run();
+
+System.out.println("B");
+```
+
+Answer:
+
+```text
+A
+B
+```
+
+Reason: run() is called directly on the main thread.
+
+---
+
+## Q109. What happens?
+
+```java
+Thread t1 = new Thread(() ->
+        System.out.println("A"));
+
+t1.start();
+t1.start();
+```
+
+Answer:
+
+```text
+IllegalThreadStateException
+```
+
+Reason: A Thread instance cannot be started twice.
+
+---
+
+## Q110. What is the output?
+
+```java
+class Counter {
+
+    int count = 0;
+
+    void increment() {
+        count++;
+    }
+}
+
+Counter counter = new Counter();
+
+Thread t1 = new Thread(counter::increment);
+Thread t2 = new Thread(counter::increment);
+
+t1.start();
+t2.start();
+
+t1.join();
+t2.join();
+
+System.out.println(counter.count);
+```
+
+Answer: The result is not guaranteed to be 2.
+
+Reason: Both threads increment the same shared counter without synchronization. A lost update is possible.
+
+---
+
+## Q111. What is the possible output?
+
+```java
+Thread t1 = new Thread(() ->
+        System.out.println("Thread 1"));
+
+Thread t2 = new Thread(() ->
+        System.out.println("Thread 2"));
+
+t1.start();
+t2.start();
+```
+
+Either:
+
+```text
+Thread 1
+Thread 2
+```
+
+Or:
+
+```text
+Thread 2
+Thread 1
+```
+
+Reason: Execution order is not guaranteed.
+
+---
+
+## Q112. What happens if we use sleep() inside synchronized?
+
+The thread sleeps while retaining the intrinsic monitor lock.
+
+Other threads requiring the same lock remain blocked until the sleeping thread exits the synchronized region.
+
+---
+
+## Q113. What happens if we call wait() without synchronization?
+
+`IllegalMonitorStateException` is thrown.
+
+Reason: The current thread must own the object's monitor before calling wait().
+
+---
+
+## Q114. What happens if we call notify() without synchronization?
+
+`IllegalMonitorStateException` is thrown.
+
+Reason: The thread must own the object's monitor before calling notify().
+
+---
+
+# 17. Important Coding Interview Questions
+
+## Q115. Implement a thread-safe Counter using synchronized.
+
+```java
+class Counter {
+
+    private int count = 0;
+
+    public synchronized void increment() {
+        count++;
+    }
+
+    public synchronized int getCount() {
+        return count;
+    }
+}
+```
+
+---
+
+## Q116. Implement a Counter using AtomicInteger.
+
+```java
+import java.util.concurrent.atomic.AtomicInteger;
+
+class Counter {
+
+    private final AtomicInteger count =
+            new AtomicInteger(0);
+
+    public void increment() {
+        count.incrementAndGet();
+    }
+
+    public int getCount() {
+        return count.get();
+    }
+}
+```
+
+---
+
+## Q117. Implement Producer-Consumer using BlockingQueue.
+
+```java
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        BlockingQueue<Integer> queue =
+                new ArrayBlockingQueue<>(5);
+
+        Runnable producer = () -> {
+
+            try {
+                for (int i = 1; i <= 5; i++) {
+                    queue.put(i);
+                    System.out.println("Produced: " + i);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        };
+
+        Runnable consumer = () -> {
+
+            try {
+                for (int i = 1; i <= 5; i++) {
+                    int value = queue.take();
+                    System.out.println("Consumed: " + value);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        };
+
+        new Thread(producer).start();
+        new Thread(consumer).start();
+    }
+}
+```
+
+---
+
+## Q118. Print Odd and Even Numbers using Two Threads.
+
+```java
+class OddEven {
+
+    private int number = 1;
+    private final int limit = 10;
+
+    public synchronized void printOdd() {
+
+        while (number <= limit) {
+
+            while (number % 2 == 0) {
+                try {
+                    wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+
+            if (number <= limit) {
+                System.out.println("Odd: " + number++);
+                notifyAll();
+            }
+        }
+    }
+
+    public synchronized void printEven() {
+
+        while (number <= limit) {
+
+            while (number % 2 != 0) {
+                try {
+                    wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+
+            if (number <= limit) {
+                System.out.println("Even: " + number++);
+                notifyAll();
+            }
+        }
+    }
+}
+```
+
+Usage:
+
+```java
+OddEven oddEven = new OddEven();
+
+Thread odd = new Thread(oddEven::printOdd);
+Thread even = new Thread(oddEven::printEven);
+
+odd.start();
+even.start();
+```
+
+---
+
+## Q119. Implement a Singleton using Bill Pugh approach.
+
+```java
+class Singleton {
+
+    private Singleton() {}
+
+    private static class Holder {
+
+        private static final Singleton INSTANCE =
+                new Singleton();
+    }
+
+    public static Singleton getInstance() {
+        return Holder.INSTANCE;
+    }
+}
+```
+
+Advantages:
+- Lazy initialization.
+- Thread-safe initialization.
+- No explicit synchronization required.
+
+---
+
+## Q120. Execute Multiple Tasks using CompletableFuture.
+
+```java
+import java.util.concurrent.CompletableFuture;
+
+CompletableFuture<Integer> task1 =
+        CompletableFuture.supplyAsync(() -> 10);
+
+CompletableFuture<Integer> task2 =
+        CompletableFuture.supplyAsync(() -> 20);
+
+CompletableFuture<Integer> result =
+        task1.thenCombine(task2, Integer::sum);
+
+System.out.println(result.join());
+```
+
+Output:
+
+```text
+30
+```
+  </script>
+
+  <script>
+    // =========================================================================
+    // SECTION METADATA, TOP 40, CHECKLIST, AND INTERACTIVE LAB DATA
+    // =========================================================================
+    const SECTION_META = {
+      1:  { group: 'core', accent: 'indigo' },
+      2:  { group: 'core', accent: 'indigo' },
+      3:  { group: 'core', accent: 'indigo' },
+      4:  { group: 'core', accent: 'sky' },
+      5:  { group: 'core', accent: 'amber' },
+      6:  { group: 'core', accent: 'amber' },
+      7:  { group: 'core', accent: 'rose' },
+      8:  { group: 'executors', accent: 'violet' },
+      9:  { group: 'executors', accent: 'violet' },
+      10: { group: 'executors', accent: 'cyan' },
+      11: { group: 'executors', accent: 'cyan' },
+      12: { group: 'executors', accent: 'amber' },
+      13: { group: 'spring', accent: 'emerald' },
+      14: { group: 'spring', accent: 'emerald' },
+      15: { group: 'spring', accent: 'sky' },
+      16: { group: 'practice', accent: 'rose' },
+      17: { group: 'practice', accent: 'indigo' }
+    };
+
+    const ACCENTS = {
+      indigo:  { dot: 'bg-indigo-500',  bar: 'border-t-indigo-500',  badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',  left: 'border-indigo-500',  head: 'text-indigo-700 dark:text-indigo-300' },
+      sky:     { dot: 'bg-sky-500',     bar: 'border-t-sky-500',     badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300',              left: 'border-sky-500',     head: 'text-sky-700 dark:text-sky-300' },
+      cyan:    { dot: 'bg-cyan-500',    bar: 'border-t-cyan-500',    badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300',          left: 'border-cyan-500',    head: 'text-cyan-700 dark:text-cyan-300' },
+      amber:   { dot: 'bg-amber-500',   bar: 'border-t-amber-500',   badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',      left: 'border-amber-500',   head: 'text-amber-700 dark:text-amber-300' },
+      rose:    { dot: 'bg-rose-500',    bar: 'border-t-rose-500',    badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300',          left: 'border-rose-500',    head: 'text-rose-700 dark:text-rose-300' },
+      violet:  { dot: 'bg-violet-500',  bar: 'border-t-violet-500',  badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-300',  left: 'border-violet-500',  head: 'text-violet-700 dark:text-violet-300' },
+      emerald: { dot: 'bg-emerald-500', bar: 'border-t-emerald-500', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300', left: 'border-emerald-500', head: 'text-emerald-700 dark:text-emerald-300' }
+    };
+
+    const TOP_40_YOE = [
+      '1. Process vs Thread.',
+      '2. Concurrency vs Parallelism.',
+      '3. CPU-bound vs I/O-bound tasks.',
+      '4. Thread vs Runnable.',
+      '5. Runnable vs Callable.',
+      '6. start() vs run().',
+      '7. Thread lifecycle.',
+      '8. sleep() vs wait().',
+      '9. wait() vs notify() vs notifyAll().',
+      '10. interrupt() and interrupt status.',
+      '11. synchronized method vs synchronized block.',
+      '12. Object lock vs Class lock.',
+      '13. volatile vs synchronized.',
+      '14. Race condition.',
+      '15. Deadlock and prevention.',
+      '16. Starvation vs Livelock.',
+      '17. Thread safety.',
+      '18. ExecutorService.',
+      '19. ThreadPoolExecutor.',
+      '20. Thread pool sizing.',
+      '21. execute() vs submit().',
+      '22. Future vs CompletableFuture.',
+      '23. thenApply() vs thenCompose().',
+      '24. CountDownLatch vs CyclicBarrier.',
+      '25. Semaphore.',
+      '26. ReentrantLock.',
+      '27. ConcurrentHashMap internals.',
+      '28. BlockingQueue.',
+      '29. ThreadLocal.',
+      '30. Java Memory Model.',
+      '31. Happens-before relationship.',
+      '32. CAS.',
+      '33. Virtual Threads.',
+      '34. Producer-Consumer implementation.',
+      '35. Odd-Even printing using two threads.',
+      '36. Handling concurrent database updates.',
+      '37. Handling concurrent REST API requests.',
+      '38. Processing thousands of records efficiently.',
+      '39. Debugging production deadlocks.',
+      '40. Spring @Async and executor configuration.'
+    ];
+
+    const CHECKLIST_GROUPS = [
+      {
+        title: 'Fundamentals', color: 'indigo',
+        items: ['Process vs Thread', 'Concurrency vs Parallelism', 'CPU-bound vs I/O-bound', 'Thread lifecycle', 'Thread creation', 'Thread vs Runnable', 'Runnable vs Callable', 'start() vs run()']
+      },
+      {
+        title: 'Thread Methods', color: 'sky',
+        items: ['sleep()', 'wait()', 'notify()', 'notifyAll()', 'join()', 'yield()', 'interrupt()', 'Daemon threads']
+      },
+      {
+        title: 'Synchronization', color: 'amber',
+        items: ['synchronized', 'Object lock', 'Class lock', 'Reentrant synchronization', 'volatile', 'AtomicInteger', 'Race condition', 'Thread safety']
+      },
+      {
+        title: 'Concurrency Problems', color: 'rose',
+        items: ['Deadlock', 'Starvation', 'Livelock', 'Producer-Consumer', 'Thread coordination']
+      },
+      {
+        title: 'Executor Framework', color: 'violet',
+        items: ['Executor', 'ExecutorService', 'ThreadPoolExecutor', 'Thread pool', 'Future', 'Callable', 'CompletableFuture', 'ForkJoinPool']
+      },
+      {
+        title: 'Advanced Concurrency', color: 'cyan',
+        items: ['CountDownLatch', 'CyclicBarrier', 'Semaphore', 'ReentrantLock', 'ReadWriteLock', 'ConcurrentHashMap', 'BlockingQueue', 'ThreadLocal', 'CAS', 'Java Memory Model', 'Happens-before']
+      },
+      {
+        title: 'Modern Java', color: 'emerald',
+        items: ['Virtual Threads', 'Platform vs Virtual Threads', 'Virtual Thread use cases', 'Thread pinning']
+      },
+      {
+        title: 'Coding Practice', color: 'indigo',
+        items: ['Thread-safe Counter', 'Producer-Consumer', 'Odd-Even printing', 'Print numbers using multiple threads', 'Singleton implementation', 'CompletableFuture chaining', 'Deadlock demonstration and prevention', 'ExecutorService task execution']
+      }
+    ];
+
+    const TRACE_SCENARIOS = {
+      raceCondition: {
+        steps: [
+          {
+            title: '1. T1 Reads 0',
+            sub: 'temp1 = count (0)',
+            state: 'ok',
+            explain: '<code>count++</code> is not atomic. Thread 1 reads the shared <code>count = 0</code> into its local register.',
+            console: ['Shared count = 0', 'T1 read: 0']
+          },
+          {
+            title: '2. T2 Reads 0',
+            sub: 'temp2 = count (0)',
+            state: 'err',
+            explain: 'Before T1 writes back, Thread 2 also reads the stale value <code>count = 0</code>.',
+            console: ['T1 local = 0', 'T2 local = 0 (stale overlap!)']
+          },
+          {
+            title: '3. T1 Writes 1',
+            sub: 'count = 0 + 1',
+            state: 'ok',
+            explain: 'Thread 1 increments its local copy and writes <code>1</code> to shared heap memory.',
+            console: ['T1 writes count = 1']
+          },
+          {
+            title: '4. T2 Overwrites 1',
+            sub: 'Lost update!',
+            state: 'err',
+            explain: 'Thread 2 writes <code>0 + 1 = 1</code>, overwriting T1\'s update. Expected 2, actual 1! Fix with <code>synchronized</code> or <code>AtomicInteger</code>.',
+            console: ['T2 writes count = 1', '! Expected 2, actual 1 (Lost Update)']
+          }
+        ]
+      },
+      threadPool: {
+        steps: [
+          {
+            title: '1. Core Workers',
+            sub: 'workers < corePoolSize',
+            state: 'ok',
+            explain: 'When a task is submitted and active workers are below <code>corePoolSize</code>, ThreadPoolExecutor creates a new core worker immediately.',
+            console: ['Submitted task -> Worker Count < Core (5)', '✓ Created new core worker']
+          },
+          {
+            title: '2. Bounded Queue',
+            sub: 'queue.offer(task)',
+            state: 'ok',
+            explain: 'Once core threads are busy, additional tasks are placed into the <code>BlockingQueue</code> (e.g., <code>ArrayBlockingQueue(100)</code>).',
+            console: ['Core full (5/5) -> Added task to BlockingQueue']
+          },
+          {
+            title: '3. Max Pool Scale',
+            sub: 'queue full & < max',
+            state: 'err',
+            explain: 'Only when the queue is full does the pool create extra workers up to <code>maximumPoolSize</code> (note: unbounded queues never reach this step!).',
+            console: ['Queue full (100/100) -> Scaling up to maxPoolSize (10)']
+          },
+          {
+            title: '4. Rejection Policy',
+            sub: 'CallerRuns / Abort',
+            state: 'err',
+            explain: 'When both max threads and queue capacity are exhausted, the <code>RejectedExecutionHandler</code> runs (e.g., <code>AbortPolicy</code> or <code>CallerRunsPolicy</code>).',
+            console: ['Pool & Queue saturated!', '! Invoking RejectedExecutionHandler']
+          }
+        ]
+      },
+      deadlock: {
+        steps: [
+          {
+            title: '1. T1 Acquires L1',
+            sub: 'synchronized (lock1)',
+            state: 'ok',
+            explain: 'Thread 1 acquires monitor <code>lock1</code> and prepares to enter the nested <code>synchronized (lock2)</code>.',
+            console: ['T1 owns: lock1']
+          },
+          {
+            title: '2. T2 Acquires L2',
+            sub: 'synchronized (lock2)',
+            state: 'ok',
+            explain: 'Concurrently, Thread 2 acquires monitor <code>lock2</code> in opposite order.',
+            console: ['T1 owns: lock1', 'T2 owns: lock2']
+          },
+          {
+            title: '3. Circular Wait',
+            sub: 'T1 waits L2 | T2 waits L1',
+            state: 'err',
+            explain: 'T1 blocks waiting for <code>lock2</code> (held by T2), while T2 blocks waiting for <code>lock1</code> (held by T1). Both stay <code>BLOCKED</code> forever!',
+            console: ['! T1 BLOCKED waiting for lock2', '! T2 BLOCKED waiting for lock1']
+          },
+          {
+            title: '4. Prevention Fix',
+            sub: 'Consistent Lock Order',
+            state: 'ok',
+            explain: 'Always acquire locks in the same global order (<code>lock1</code> then <code>lock2</code>) or use <code>ReentrantLock.tryLock(timeout)</code> to break circular wait.',
+            console: ['✓ Fixed: Both T1 & T2 lock (lock1 -> lock2)']
+          }
+        ]
+      },
+      completable: {
+        steps: [
+          {
+            title: '1. Fan-Out Tasks',
+            sub: 'supplyAsync(..., exec)',
+            state: 'ok',
+            explain: 'Submit independent Customer (500ms), Order (700ms), and Payment (600ms) calls concurrently on a dedicated bounded executor.',
+            console: ['Dispatched: Customer(500ms), Order(700ms), Payment(600ms)']
+          },
+          {
+            title: '2. Overlap I/O Wait',
+            sub: 'Concurrent execution',
+            state: 'ok',
+            explain: 'All three HTTP calls overlap instead of waiting sequentially (saving ~1100 ms compared to 1800 ms sequential time).',
+            console: ['t=500ms: Customer done', 't=600ms: Payment done', 't=700ms: Order done']
+          },
+          {
+            title: '3. Coordinate allOf',
+            sub: 'CompletableFuture.allOf()',
+            state: 'ok',
+            explain: '<code>CompletableFuture.allOf(...).join()</code> waits until all independent futures complete (with timeouts & fallback handling).',
+            console: ['All 3 futures completed in ~700 ms']
+          },
+          {
+            title: '4. Return Combined',
+            sub: 'Dashboard Response',
+            state: 'ok',
+            explain: 'Combine Customer + Orders + Payments into the dashboard DTO and return the HTTP response.',
+            console: ['✓ Total latency: ~700 ms (vs 1800 ms sequential)']
+          }
+        ]
+      },
+      lifecycle: {
+        steps: [
+          {
+            title: '1. NEW',
+            sub: 'new Thread(task)',
+            state: 'ok',
+            explain: 'Thread object is allocated in memory, but <code>start()</code> has not been called yet.',
+            console: ['State: NEW']
+          },
+          {
+            title: '2. RUNNABLE',
+            sub: 'thread.start()',
+            state: 'ok',
+            explain: 'Calling <code>start()</code> registers the thread with the OS/JVM scheduler. In Java, <code>RUNNABLE</code> covers both ready-to-run and actively running.',
+            console: ['State: RUNNABLE (scheduled on CPU)']
+          },
+          {
+            title: '3. WAITING / TIMED',
+            sub: 'wait() / join() / sleep()',
+            state: 'err',
+            explain: 'Thread pauses via <code>wait()</code>/<code>join()</code> (<code>WAITING</code>) or <code>sleep()</code> (<code>TIMED_WAITING</code>) until signaled or timeout expires.',
+            console: ['State: WAITING / TIMED_WAITING -> resumes RUNNABLE']
+          },
+          {
+            title: '4. TERMINATED',
+            sub: 'run() completes',
+            state: 'ok',
+            explain: 'Once <code>run()</code> finishes (or throws an uncaught exception), the thread enters <code>TERMINATED</code> and cannot be restarted.',
+            console: ['State: TERMINATED (calling start() again throws IllegalThreadStateException)']
+          }
+        ]
+      }
+    };
+
+    const PREDICTOR_QS = [
+      {
+        id: 'p108',
+        label: 'Q108. Calling run() Directly',
+        code: `Thread t1 = new Thread(() ->\n        System.out.println("A"));\n\nt1.run();\n\nSystem.out.println("B");`,
+        options: ['A then B (guaranteed)', 'B then A', 'Either A B or B A', 'IllegalThreadStateException'],
+        correct: 0,
+        why: 'Output is A then B. run() is called directly on the main thread like a normal method.'
+      },
+      {
+        id: 'p109',
+        label: 'Q109. Calling start() Twice',
+        code: `Thread t1 = new Thread(() ->\n        System.out.println("A"));\n\nt1.start();\nt1.start();`,
+        options: ['Prints A twice', 'Prints A once', 'IllegalThreadStateException', 'Compilation error'],
+        correct: 2,
+        why: 'IllegalThreadStateException. A Thread instance cannot be started twice.'
+      },
+      {
+        id: 'p110',
+        label: 'Q110. Unsynchronized Counter',
+        code: `Counter counter = new Counter();\nThread t1 = new Thread(counter::increment);\nThread t2 = new Thread(counter::increment);\nt1.start(); t2.start();\nt1.join(); t2.join();\nSystem.out.println(counter.count);`,
+        options: ['Always 2', 'Always 1', 'Not guaranteed to be 2', 'Compilation error'],
+        correct: 2,
+        why: 'The result is not guaranteed to be 2. Both threads increment the shared counter without synchronization, so a lost update is possible.'
+      },
+      {
+        id: 'p111',
+        label: 'Q111. Two Threads Started',
+        code: `Thread t1 = new Thread(() ->\n        System.out.println("Thread 1"));\nThread t2 = new Thread(() ->\n        System.out.println("Thread 2"));\nt1.start();\nt2.start();`,
+        options: ['Always Thread 1 then Thread 2', 'Always Thread 2 then Thread 1', 'Either order is possible', 'Deadlock'],
+        correct: 2,
+        why: 'Either Thread 1 then Thread 2, or Thread 2 then Thread 1. Execution order is not guaranteed.'
+      },
+      {
+        id: 'p112',
+        label: 'Q112. sleep() Inside synchronized',
+        code: `synchronized (lock) {\n    Thread.sleep(2000);\n}`,
+        options: ['Releases lock while sleeping', 'Retains lock while sleeping', 'Throws IllegalMonitorStateException', 'Ends synchronized block early'],
+        correct: 1,
+        why: 'The thread sleeps while retaining the intrinsic monitor lock. Other threads needing that lock remain blocked.'
+      },
+      {
+        id: 'p113',
+        label: 'Q113 & Q114. wait() / notify() Without synchronized',
+        code: `Object lock = new Object();\nlock.wait(); // outside synchronized`,
+        options: ['Waits indefinitely', 'Does nothing', 'IllegalMonitorStateException', 'NullPointerException'],
+        correct: 2,
+        why: 'IllegalMonitorStateException is thrown because the current thread must own the object\'s monitor before calling wait() or notify().'
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const TOTAL_QS = 120;
+    let mastered = JSON.parse(localStorage.getItem('java_mt_mastered_v1') || '[]');
+    let top40Done = JSON.parse(localStorage.getItem('java_mt_top40_v1') || '[]');
+    let checklistDone = JSON.parse(localStorage.getItem('java_mt_chk_v1') || '[]');
+    let currentFilter = 'all';
+    let flashcardMode = false;
+    let traceKey = 'raceCondition';
+    let traceStep = 0;
+    let traceTimer = null;
+    let predictorAnswers = {};
+
+    const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function formatInline(text) {
+      return escapeHtml(text)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    // =========================================================================
+    // VERBATIM MARKDOWN PARSER (ZERO WORDING CHANGES)
+    // =========================================================================
+    function parseSourceIntoSections() {
+      const raw = document.getElementById('verbatimSource').textContent.trim();
+      const rawSections = raw.split(/\n(?=# \d+\. )/);
+
+      return rawSections.map(block => {
+        const firstNl = block.indexOf('\n');
+        const headingLine = (firstNl === -1 ? block : block.slice(0, firstNl)).replace(/^#\s+/, '').trim();
+        const rest = firstNl === -1 ? '' : block.slice(firstNl + 1).trim();
+        const secNumMatch = headingLine.match(/^(\d+)\.\s+(.*)$/);
+        const secNum = secNumMatch ? Number(secNumMatch[1]) : 1;
+        const meta = SECTION_META[secNum] || { group: 'core', accent: 'indigo' };
+
+        const qBlocks = rest.split(/\n(?=## Q\d+\. )/).filter(b => b.trim().startsWith('## Q'));
+        const questions = qBlocks.map(qb => {
+          const nl = qb.indexOf('\n');
+          const qHead = (nl === -1 ? qb : qb.slice(0, nl)).replace(/^##\s+/, '').trim();
+          let qBody = nl === -1 ? '' : qb.slice(nl + 1).trim();
+          qBody = qBody.replace(/\n---\s*$/, '').trim();
+          const m = qHead.match(/^Q(\d+)\.\s+(.*)$/);
+          return {
+            num: m ? Number(m[1]) : 0,
+            title: m ? m[2] : qHead,
+            body: qBody
+          };
+        });
+
+        return {
+          id: `sec-${secNum}`,
+          num: secNum,
+          title: headingLine,
+          group: meta.group,
+          accent: meta.accent,
+          questions
+        };
+      });
+    }
+
+    function renderVerbatimBody(md) {
+      if (!md) return '';
+      const lines = md.split('\n');
+      let html = '';
+      let i = 0;
+
+      while (i < lines.length) {
+        const trimmed = lines[i].trim();
+        if (!trimmed || trimmed === '---') { i++; continue; }
+
+        // Fenced Code / Mermaid / Text Block
+        if (trimmed.startsWith('```')) {
+          const lang = trimmed.slice(3).trim() || 'text';
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++; // skip closing ```
+          const rawCode = codeLines.join('\n');
+
+          if (lang === 'mermaid') {
+            html += `
+              <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+                <div class="diagram-header flex items-center justify-between px-4 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                  <span>🗺️ Architecture / Flow Diagram</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Copy</button>
+                    <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Expand</button>
+                  </div>
+                </div>
+                <script type="text/plain" class="mermaid-source">${rawCode}<\/script>
+                <div class="diagram-render p-4 min-h-[120px] flex items-center justify-center"></div>
+              </div>
+            `;
+          } else if (lang === 'java') {
+            html += `
+              <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+                <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Java</span>
+                  <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+                </div>
+                <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${escapeHtml(rawCode)}</code></pre>
+              </div>
+            `;
+          } else {
+            html += `
+              <pre class="bg-slate-900 dark:bg-slate-950 text-emerald-300 border border-slate-700/80 rounded-xl px-4 py-3 text-xs font-mono overflow-x-auto leading-relaxed">${escapeHtml(rawCode)}</pre>
+            `;
+          }
+          continue;
+        }
+
+        // Subheading (### ...)
+        if (trimmed.startsWith('### ')) {
+          html += `<h4 class="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100 pt-2">${formatInline(trimmed.slice(4))}</h4>`;
+          i++;
+          continue;
+        }
+
+        // Markdown Table
+        if (trimmed.startsWith('|') && i + 1 < lines.length && lines[i + 1].trim().startsWith('|---')) {
+          const headers = trimmed.split('|').slice(1, -1).map(c => c.trim());
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            rows.push(lines[i].trim().split('|').slice(1, -1).map(c => c.trim()));
+            i++;
+          }
+          html += `
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr>${headers.map(h => `<th class="px-4 py-2.5">${formatInline(h)}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 prose-inline">
+                  ${rows.map(r => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">${r.map((cell, ci) => `<td class="px-4 py-2 ${ci === 0 ? 'font-medium' : ''}">${formatInline(cell)}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          continue;
+        }
+
+        // Unordered List (- ...)
+        if (trimmed.startsWith('- ')) {
+          const items = [];
+          while (i < lines.length && lines[i].trim().startsWith('- ')) {
+            items.push(lines[i].trim().slice(2));
+            i++;
+          }
+          html += `<ul class="list-disc list-inside space-y-1 text-sm text-slate-600 dark:text-slate-300 pl-1 prose-inline">${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ul>`;
+          continue;
+        }
+
+        // Ordered List (1. ...)
+        if (/^\d+\.\s/.test(trimmed)) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+            i++;
+          }
+          html += `<ol class="list-decimal list-inside space-y-1 text-sm text-slate-600 dark:text-slate-300 pl-1 prose-inline">${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ol>`;
+          continue;
+        }
+
+        // Standard Paragraph
+        html += `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-inline">${formatInline(trimmed)}</p>`;
+        i++;
+      }
+
+      return html;
+    }
+
+    // =========================================================================
+    // RENDER SECTIONS, TOC, TOP 40 & CHECKLIST
+    // =========================================================================
+    function renderAllSections() {
+      const sections = parseSourceIntoSections();
+      const container = document.getElementById('sectionsContainer');
+      const toc = document.getElementById('tocNav');
+
+      let tocHtml = `
+        <a href="#sec-lab" class="block px-2.5 py-1.5 rounded-md font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800">⚡ Interactive Flow Lab</a>
+        <div class="my-2 border-t border-slate-200 dark:border-slate-800"></div>
+      `;
+
+      sections.forEach((sec, idx) => {
+        const ac = ACCENTS[sec.accent];
+        const firstQ = sec.questions[0].num;
+        const lastQ = sec.questions[sec.questions.length - 1].num;
+
+        tocHtml += `
+          <details class="toc-group mb-1" ${idx === 0 || sec.num === 8 ? 'open' : ''}>
+            <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="flex items-center gap-2 truncate pr-2">
+                <span class="w-2 h-2 rounded-full shrink-0 ${ac.dot}"></span>
+                <span class="truncate">${sec.title}</span>
+              </span>
+              <span class="flex items-center gap-1 shrink-0 text-[10px] font-mono text-slate-400">
+                Q${firstQ}–${lastQ}
+                <span class="toc-chevron inline-block transition-transform duration-150">▸</span>
+              </span>
+            </summary>
+            <div class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+              ${sec.questions.map(q => `<a href="#q-${q.num}" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">Q${q.num}. ${escapeHtml(q.title)}</a>`).join('')}
+            </div>
+          </details>
+        `;
+
+        const cardsHtml = sec.questions.map(q => `
+          <article id="q-${q.num}" data-q="${q.num}" data-group="${sec.group}" class="q-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 ${ac.bar} p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div class="flex flex-wrap items-center gap-2.5 cursor-pointer" onclick="toggleSingleAnswer(${q.num})">
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold ${ac.badge}">Q${q.num}</span>
+                <h3 class="text-base sm:text-lg font-bold">${escapeHtml(q.title)}</h3>
+              </div>
+              <button onclick="toggleMastered(${q.num})" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+            </div>
+            <div class="q-answer space-y-3">
+              ${renderVerbatimBody(q.body)}
+            </div>
+            <button onclick="toggleSingleAnswer(${q.num})" class="reveal-btn hidden w-full py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">👁 Click to Reveal Answer</button>
+          </article>
+        `).join('');
+
+        container.insertAdjacentHTML('beforeend', `
+          <section id="${sec.id}" class="module-section space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 ${ac.left} pl-3 ${ac.head}">${escapeHtml(sec.title)}</h2>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Q${firstQ}–Q${lastQ}</span>
+            </div>
+            <div class="space-y-4">${cardsHtml}</div>
+          </section>
+        `);
+      });
+
+      tocHtml += `
+        <div class="pt-3 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Revision &amp; Strategy</div>
+        <a href="#sec-18" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">18. Top 40 (5+ YOE)</a>
+        <a href="#sec-19" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">19. Prep Checklist</a>
+        <a href="#sec-strategy" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">🎯 Final Strategy</a>
+      `;
+      toc.innerHTML = tocHtml;
+      toc.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileSidebar();
+      }));
+    }
+
+    function renderTop40AndChecklist() {
+      document.getElementById('top40Grid').innerHTML = TOP_40_YOE.map((q, i) => {
+        const done = top40Done.includes(i);
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer text-xs sm:text-sm transition ${done ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 line-through text-slate-400' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-amber-400'}">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTop40(${i})" class="mt-0.5 w-4 h-4 accent-amber-600 rounded" />
+            <span>${escapeHtml(q)}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('top40Badge').textContent = `${top40Done.length} / ${TOP_40_YOE.length} Reviewed`;
+
+      let chkIdx = 0;
+      const totalChecks = CHECKLIST_GROUPS.reduce((s, g) => s + g.items.length, 0);
+      document.getElementById('checklistContainer').innerHTML = CHECKLIST_GROUPS.map(g => {
+        const ac = ACCENTS[g.color];
+        const itemsHtml = g.items.map(label => {
+          const id = chkIdx++;
+          const done = checklistDone.includes(id);
+          return `
+            <label class="flex items-center gap-2.5 p-1.5 rounded hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer text-xs sm:text-sm ${done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-300'}">
+              <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleChecklist(${id})" class="w-4 h-4 accent-indigo-600 rounded" />
+              <span>${escapeHtml(label)}</span>
+            </label>
+          `;
+        }).join('');
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 ${ac.bar} p-4 shadow-sm space-y-2">
+            <h3 class="font-bold text-sm ${ac.head} border-b border-slate-100 dark:border-slate-800 pb-2">${g.title}</h3>
+            <div class="space-y-1">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('checklistBadge').textContent = `${checklistDone.length} / ${totalChecks} Checked`;
+    }
+
+    // =========================================================================
+    // INTERACTIVE LAB 1 & LAB 2 ENGINE
+    // =========================================================================
+    function switchLabTab(tab) {
+      ['tracer', 'predictor'].forEach(t => {
+        document.getElementById(`labpanel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`labtab-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border-t-2 border-x border-t-indigo-500 border-slate-200 dark:border-slate-800 -mb-px'
+          : 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+      });
+    }
+
+    function loadTraceScenario() {
+      stopTracePlay();
+      traceKey = document.getElementById('traceScenario').value;
+      traceStep = 0;
+      renderTraceStep();
+    }
+
+    function renderTraceStep() {
+      const steps = TRACE_SCENARIOS[traceKey].steps;
+      const cur = steps[traceStep];
+      document.getElementById('traceVisualStage').innerHTML = steps.map((st, i) => {
+        const isCurrent = i === traceStep;
+        const isDone = i < traceStep;
+        let cls = 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 opacity-70';
+        if (isDone) cls = 'flow-node-done opacity-100';
+        if (isCurrent) cls = st.state === 'err' ? 'flow-node-err bg-white dark:bg-slate-900 opacity-100' : 'flow-node-active bg-white dark:bg-slate-900 opacity-100';
+        return `
+          <button onclick="jumpTrace(${i})" class="flow-node text-left p-3.5 rounded-xl border-2 transition ${cls}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900 dark:text-white">${st.title}</span>
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${isCurrent ? 'bg-indigo-600 text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">${isDone ? '✓' : i + 1}</span>
+            </div>
+            <div class="mt-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-400 truncate">${escapeHtml(st.sub)}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('traceStepBadge').textContent = `Step ${traceStep + 1} / ${steps.length}`;
+      document.getElementById('traceExplain').innerHTML = cur.explain;
+      document.getElementById('traceConsole').innerHTML = cur.console.map(line => `<div>${escapeHtml(line)}</div>`).join('');
+    }
+
+    function jumpTrace(i) { stopTracePlay(); traceStep = i; renderTraceStep(); }
+    function stepTrace(d) {
+      stopTracePlay();
+      const max = TRACE_SCENARIOS[traceKey].steps.length - 1;
+      traceStep = Math.max(0, Math.min(max, traceStep + d));
+      renderTraceStep();
+    }
+    function resetTrace() { stopTracePlay(); traceStep = 0; renderTraceStep(); }
+    function stopTracePlay() {
+      if (traceTimer) { clearInterval(traceTimer); traceTimer = null; }
+      document.getElementById('tracePlayBtn').textContent = '▶ Auto-Play';
+    }
+    function toggleTracePlay() {
+      if (traceTimer) { stopTracePlay(); return; }
+      const max = TRACE_SCENARIOS[traceKey].steps.length - 1;
+      if (traceStep >= max) { traceStep = 0; renderTraceStep(); }
+      document.getElementById('tracePlayBtn').textContent = '⏸ Pause';
+      traceTimer = setInterval(() => {
+        if (traceStep < max) { traceStep++; renderTraceStep(); }
+        else stopTracePlay();
+      }, 1300);
+    }
+
+    function renderPredictor() {
+      let correctCount = 0;
+      document.getElementById('predictorGrid').innerHTML = PREDICTOR_QS.map(q => {
+        const chosen = predictorAnswers[q.id];
+        const answered = chosen !== undefined;
+        if (chosen === q.correct) correctCount++;
+
+        const opts = q.options.map((o, idx) => {
+          let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-400';
+          if (answered) {
+            if (idx === q.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold';
+            else if (idx === chosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300';
+          }
+          return `<button onclick="pickPredictor('${q.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono text-left transition ${cls}">${escapeHtml(o)}</button>`;
+        }).join('');
+
+        return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 p-4 space-y-3">
+            <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300">${q.label}</div>
+            <pre class="vscode-editor p-3 rounded-lg text-[11px] overflow-x-auto"><code class="language-java">${escapeHtml(q.code)}</code></pre>
+            <div class="grid grid-cols-2 gap-2">${opts}</div>
+            ${answered ? `<div class="p-2.5 rounded-lg text-xs ${chosen === q.correct ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300'}">${chosen === q.correct ? '✓ ' : '✕ '}${escapeHtml(q.why)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('predictorScore').textContent = `${correctCount} / ${PREDICTOR_QS.length} Correct`;
+      if (window.hljs) {
+        document.querySelectorAll('#predictorGrid pre code').forEach(el => hljs.highlightElement(el));
+      }
+    }
+
+    function pickPredictor(id, idx) {
+      predictorAnswers[id] = idx;
+      renderPredictor();
+    }
+
+    // =========================================================================
+    // MASTERY, FILTERS, FLASHCARDS, CLIPBOARD, THEME & MERMAID
+    // =========================================================================
+    function toggleMastered(num) {
+      mastered = mastered.includes(num) ? mastered.filter(x => x !== num) : [...mastered, num];
+      localStorage.setItem('java_mt_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+      applyFilters();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.q-card').forEach(card => {
+        const num = Number(card.dataset.q);
+        const btn = card.querySelector('.master-btn');
+        const done = mastered.includes(num);
+        btn.textContent = done ? '✓ Mastered' : '☐ Master';
+        btn.className = done
+          ? 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition'
+          : 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${TOTAL_QS}`;
+      document.getElementById('progressBar').style.width = `${Math.round((mastered.length / TOTAL_QS) * 100)}%`;
+    }
+
+    function toggleTop40(i) {
+      top40Done = top40Done.includes(i) ? top40Done.filter(x => x !== i) : [...top40Done, i];
+      localStorage.setItem('java_mt_top40_v1', JSON.stringify(top40Done));
+      renderTop40AndChecklist();
+    }
+
+    function toggleChecklist(id) {
+      checklistDone = checklistDone.includes(id) ? checklistDone.filter(x => x !== id) : [...checklistDone, id];
+      localStorage.setItem('java_mt_chk_v1', JSON.stringify(checklistDone));
+      renderTop40AndChecklist();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${f}`);
+      active.classList.add('bg-indigo-600', 'text-white');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let visible = 0;
+      document.querySelectorAll('.q-card').forEach(card => {
+        const num = Number(card.dataset.q);
+        const grp = card.dataset.group;
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        let fMatch = true;
+        if (['core', 'executors', 'spring', 'practice'].includes(currentFilter)) fMatch = (grp === currentFilter);
+        if (currentFilter === 'unmastered') fMatch = !mastered.includes(num);
+        const show = textMatch && fMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.querySelectorAll('.module-section').forEach(sec => {
+        const any = Array.from(sec.querySelectorAll('.q-card')).some(c => c.style.display !== 'none');
+        sec.style.display = any ? '' : 'none';
+      });
+      document.getElementById('visibleCountBadge').textContent = `Showing ${visible} / ${TOTAL_QS} questions`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    function toggleFlashcardMode() {
+      flashcardMode = !flashcardMode;
+      document.getElementById('flashcardBtn').textContent = flashcardMode ? '📖 Study Mode (Show All)' : '👁 Flashcard Mode';
+      document.querySelectorAll('.q-card').forEach(card => {
+        card.querySelector('.q-answer').classList.toggle('hidden', flashcardMode);
+        card.querySelector('.reveal-btn').classList.toggle('hidden', !flashcardMode);
+      });
+    }
+
+    function toggleSingleAnswer(num) {
+      const card = document.getElementById(`q-${num}`);
+      const ans = card.querySelector('.q-answer');
+      const rev = card.querySelector('.reveal-btn');
+      const hidden = ans.classList.toggle('hidden');
+      rev.classList.toggle('hidden', !hidden);
+    }
+
+    function copyTextToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); }
+      catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function copyCodeBlock(btn) { copyTextToClipboard(btn.closest('.code-container').querySelector('pre code').textContent, 'Java snippet copied!'); }
+    function copyMermaid(btn) { copyTextToClipboard(btn.closest('.diagram-card').querySelector('.mermaid-source').textContent.trim(), 'Mermaid source copied!'); }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      document.getElementById('modalTitle').textContent = card.querySelector('.diagram-header span').textContent;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = card.querySelector('.diagram-render').innerHTML;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) { svgEl.style.width = '100%'; svgEl.style.maxWidth = '900px'; svgEl.style.height = 'auto'; }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('java_mt_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('java_mt_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#6366f1',
+          lineColor: '#94a3b8'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#4f46e5',
+          lineColor: '#475569'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        try {
+          const { svg } = await mermaid.render(`mt-mmd-${seed}-${idx++}`, srcEl.textContent.trim());
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+      const bar = document.getElementById('scrollProgressBar');
+      const txt = document.getElementById('scrollPercentText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+
+      const btn = document.getElementById('backToTopBtn');
+      const show = scrollTop > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+    }
+
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress);
+
+    // Bootstrap
+    renderAllSections();
+    renderTop40AndChecklist();
+    renderTraceStep();
+    renderPredictor();
+    updateMasteredUI();
+    initTheme();
+    updateScrollProgress();
+
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code').forEach(el => hljs.highlightElement(el));
+    }
+  </script>
+</body>
+</html>

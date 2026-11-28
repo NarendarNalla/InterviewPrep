@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Exception Handling — Complete Interview Preparation Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    section, article { scroll-margin-top: 5rem; }
+
+    /* Mermaid SVG sizing */
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* VS Code Dark+ Theme for Java Snippets */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_ { color: #dcdcaa; }
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+    .vscode-editor .hljs-operator,
+    .vscode-editor .hljs-punctuation { color: #d4d4d4; }
+
+    /* Inline code */
+    .prose-inline code {
+      background: rgba(244, 63, 94, 0.12);
+      color: #be123c;
+      padding: 0.1rem 0.36rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .dark .prose-inline code {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fda4af;
+    }
+
+    /* Collapsible sidebar groups */
+    details.toc-group > summary { list-style: none; cursor: pointer; }
+    details.toc-group > summary::-webkit-details-marker { display: none; }
+    details.toc-group[open] .toc-chevron { transform: rotate(90deg); }
+
+    /* Interactive Flow Stepper Animations */
+    .flow-node {
+      transition: all 220ms ease;
+    }
+    .flow-node-active {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28);
+      border-color: #f43f5e !important;
+    }
+    .flow-node-done {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+    .flow-node-err {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center text-white font-extrabold text-xs shadow-sm font-mono">
+            TRY
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Java Exceptions</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">75 Qs • Spring Boot • 5+ YOE</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Mastery Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Questions Mastered</span>
+          <span id="progressText" class="font-semibold text-rose-600 dark:text-rose-400">0 / 75</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-rose-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search finally, suppressed, 409..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-rose-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="mt-2.5 grid grid-cols-3 gap-1">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-rose-600 text-white transition">All (75)</button>
+        <button onclick="setFilter('core')" id="filter-core" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Core Java</button>
+        <button onclick="setFilter('spring')" id="filter-spring" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Spring Boot</button>
+        <button onclick="setFilter('tricky')" id="filter-tricky" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Tricky/Code</button>
+        <button onclick="setFilter('unmastered')" id="filter-unmastered" class="filter-btn col-span-2 text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">To Study Only</button>
+      </div>
+    </div>
+
+    <!-- Dynamic TOC -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"></nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 relative">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 font-semibold">Core &amp; Advanced Java</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">Spring Boot 3</span>
+          <span id="visibleCountBadge" class="text-slate-500 dark:text-slate-400 font-medium">Showing 75 / 75 questions</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Live Scroll Progress Percentage Pill -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-xs font-mono font-bold text-rose-700 dark:text-rose-300" title="Page reading progress">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+          <span id="scrollPercentText">0%</span>
+        </div>
+        <button onclick="toggleFlashcardMode()" id="flashcardBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          👁 Flashcard Mode
+        </button>
+        <a href="#sec-lab" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">⚡ Flow Lab</a>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+
+      <!-- Thin Reading Progress Bar along Header Bottom -->
+      <div class="absolute bottom-0 left-0 w-full h-[3px] bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+        <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-500 transition-[width] duration-75" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-700 via-amber-800 to-slate-950 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-4">
+            <span>☕ Java Exception Handling</span>
+            <span>•</span>
+            <span>Q1 – Q75 Complete</span>
+            <span>•</span>
+            <span>Spring Boot ProblemDetail</span>
+            <span>•</span>
+            <span>VS Code Dark+ Snippets</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Java Exception Handling — Interview Preparation</h1>
+          <p class="mt-2 text-rose-100 text-sm sm:text-base max-w-2xl">
+            From Throwable hierarchy, checked vs unchecked, and tricky <code>try-finally</code> return semantics to suppressed exceptions, multithreading, and production Spring Boot <code>@RestControllerAdvice</code>.
+          </p>
+          <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">75</div>
+              <div class="text-[11px] text-rose-100/80">Interview Questions</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">5</div>
+              <div class="text-[11px] text-rose-100/80">Live Mermaid Diagrams</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">5</div>
+              <div class="text-[11px] text-rose-100/80">Interactive Flow Traces</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">15</div>
+              <div class="text-[11px] text-rose-100/80">Structured Sections</div>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-amber-400/20 blur-3xl"></div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- INTERACTIVE EXCEPTION EXECUTION LAB & TRICKY OUTPUT PREDICTOR         -->
+      <!-- ===================================================================== -->
+      <section id="sec-lab" class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-rose-500">⚡</span> Interactive Exception Flow Lab &amp; Output Predictor</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Trace JVM exception execution step-by-step or test yourself on the classic tricky <code>try/finally</code> output questions.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <!-- Lab Tabs -->
+          <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-rose-50 via-amber-50 to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-3 pt-3 gap-1.5">
+            <button onclick="switchLabTab('tracer')" id="labtab-tracer" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 border-t-2 border-x border-t-rose-500 border-slate-200 dark:border-slate-800 -mb-px">
+              1. Step-by-Step Execution Tracer
+            </button>
+            <button onclick="switchLabTab('predictor')" id="labtab-predictor" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+              2. Tricky Output Predictor Quiz (Q64–Q69)
+            </button>
+          </div>
+
+          <!-- TAB 1: STEP-BY-STEP EXECUTION TRACER -->
+          <div id="labpanel-tracer" class="p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="flex-1 min-w-[220px]">
+                <label for="traceScenario" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Choose Execution Flow to Trace</label>
+                <select id="traceScenario" onchange="loadTraceScenario()" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-rose-500">
+                  <option value="tryCatchFinally">1. try → catch → finally (ArithmeticException)</option>
+                  <option value="returnTrap">2. return in try + modify primitive in finally (Q68)</option>
+                  <option value="suppressed">3. try-with-resources &amp; Suppressed Exception (Q38)</option>
+                  <option value="propagation">4. Call-Stack Exception Propagation (Q31)</option>
+                  <option value="springGlobal">5. Spring Boot @RestControllerAdvice HTTP 404 Flow (Q50)</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-3 sm:pt-4">
+                <button onclick="toggleTracePlay()" id="tracePlayBtn" class="px-4 py-2 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">▶ Auto-Play</button>
+                <button onclick="stepTrace(-1)" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-rose-400 transition">⏮ Prev</button>
+                <button onclick="stepTrace(1)" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-rose-400 transition">Next ⏭</button>
+                <button onclick="resetTrace()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- Visual Connected Flowchart Strip -->
+            <div id="traceVisualStage" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 p-4"></div>
+
+            <!-- Console Output & Active Explanation -->
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 p-4 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 flex items-center justify-between">
+                  <span>📌 Current Step Explanation</span>
+                  <span id="traceStepBadge" class="font-mono">Step 1 / 4</span>
+                </div>
+                <p id="traceExplain" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed prose-inline"></p>
+              </div>
+              <div class="rounded-xl bg-[#1e1e1e] border border-[#333333] p-4 font-mono text-xs text-slate-200 space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold mb-1.5">🖥️ Console / Return State</div>
+                <div id="traceConsole" class="space-y-1 text-slate-300"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: INTERACTIVE TRICKY OUTPUT PREDICTOR -->
+          <div id="labpanel-predictor" class="hidden p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Click your predicted output for each tricky Java interview snippet to verify instantly.</p>
+              <span id="predictorScore" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">0 / 6 Correct</span>
+            </div>
+            <div id="predictorGrid" class="grid md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTIONS 1 TO 11: ALL 75 QUESTIONS (RENDERED DYNAMICALLY)             -->
+      <!-- ===================================================================== -->
+      <div id="sectionsContainer" class="space-y-12"></div>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 12: BEST PRACTICES                                            -->
+      <!-- ===================================================================== -->
+      <section id="sec-12" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-emerald-500">12.</span> Exception Handling Best Practices (15 Rules)</h2>
+        <div id="bestPracticesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 13: IMPORTANT HTTP STATUS CODES                               -->
+      <!-- ===================================================================== -->
+      <section id="sec-13" class="space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-sky-500">13.</span> Important HTTP Status Codes for Exception Handling</h2>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                <tr><th class="px-4 py-3">Status Code</th><th class="px-4 py-3">Meaning</th><th class="px-4 py-3">Real-World API Example</th></tr>
+              </thead>
+              <tbody id="httpStatusBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 14: TOP 25 QUESTIONS FOR 5+ YOE                               -->
+      <!-- ===================================================================== -->
+      <section id="sec-14" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-amber-500">14.</span> Most Important Questions for 5+ Years Experience</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Prioritize these 25 high-frequency topics before your interview.</p>
+          </div>
+          <span id="top25Badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">0 / 25 Reviewed</span>
+        </div>
+        <div id="top25Grid" class="grid md:grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 15: INTERVIEW PREPARATION CHECKLIST                           -->
+      <!-- ===================================================================== -->
+      <section id="sec-15" class="space-y-4 pb-12">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-rose-500">15.</span> Final Interview Preparation Checklist</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Track your readiness across Core Java, Advanced Java, Spring Boot, and Real-Time Scenarios.</p>
+          </div>
+          <span id="checklistBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300">0 / 37 Checked</span>
+        </div>
+        <div id="checklistContainer" class="grid md:grid-cols-2 gap-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Diagram Expand Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <script>
+    // =========================================================================
+    // SECTIONS 1–11 DATA (ALL 75 QUESTIONS — VERBATIM WORDING)
+    // =========================================================================
+    const SECTIONS = [
+      {
+        id: 'sec-1', num: 1, title: '1. Exception Handling Fundamentals', group: 'core', accent: 'rose',
+        questions: [
+          {
+            num: 1, title: 'What is an Exception in Java?',
+            body: `An exception is an unexpected event that occurs during program execution and interrupts the normal flow of the application.
+
+Examples:
+- Dividing a number by zero.
+- Accessing an invalid array index.
+- Accessing a method on a null reference.
+- Reading a file that does not exist.
+- Database connection failures.
+
+Example:
+
+~~~java
+public class Main {
+    public static void main(String[] args) {
+        int result = 10 / 0;
+        System.out.println(result);
+    }
+}
+~~~
+
+Output:
+
+~~~text
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+~~~`
+          },
+          {
+            num: 2, title: 'What is Exception Handling?',
+            body: `Exception handling is a mechanism used to handle runtime errors and maintain the normal flow of application execution.
+
+Java provides:
+- try
+- catch
+- finally
+- throw
+- throws
+
+Example:
+
+~~~java
+public class Main {
+    public static void main(String[] args) {
+        try {
+            int result = 10 / 0;
+        } catch (ArithmeticException e) {
+            System.out.println("Cannot divide by zero");
+        }
+    }
+}
+~~~`
+          },
+          {
+            num: 3, title: 'What is the difference between Error and Exception?',
+            body: `| Error | Exception |
+|---|---|
+| Represents serious JVM or system problems. | Represents conditions an application may handle. |
+| Usually not recoverable. | Often recoverable. |
+| Belongs to java.lang.Error. | Belongs to java.lang.Exception or RuntimeException. |
+| Generally not caught by applications. | Can be caught and handled. |
+| Example: OutOfMemoryError. | Example: IOException. |
+
+Examples:
+- Error: StackOverflowError, OutOfMemoryError.
+- Exception: IOException, SQLException, NullPointerException.`
+          },
+          {
+            num: 4, title: 'Explain the Java Exception Hierarchy.',
+            body: `All throwable objects inherit from Throwable.
+
+Important categories:
+1. Error
+2. Checked Exception
+3. Unchecked Exception
+
+Examples:
+
+Error:
+- OutOfMemoryError
+- StackOverflowError
+- NoClassDefFoundError
+
+Checked Exception:
+- IOException
+- SQLException
+- ClassNotFoundException
+- InterruptedException
+
+Unchecked Exception:
+- NullPointerException
+- ArithmeticException
+- ArrayIndexOutOfBoundsException
+- IllegalArgumentException
+- NumberFormatException`,
+            diagram: {
+              title: 'Java Throwable & Exception Hierarchy',
+              code: `flowchart TD
+    OBJ["java.lang.Object"] --> THR["java.lang.Throwable"]
+    THR --> ERR["Error (Unchecked / JVM)"]
+    THR --> EXC["Exception"]
+    ERR --> E1["OutOfMemoryError<br/>StackOverflowError<br/>NoClassDefFoundError"]
+    EXC --> CHK["Checked Exceptions"]
+    EXC --> RTE["RuntimeException (Unchecked)"]
+    CHK --> C1["IOException<br/>SQLException<br/>ClassNotFoundException<br/>InterruptedException"]
+    RTE --> U1["NullPointerException<br/>ArithmeticException<br/>IllegalArgumentException<br/>ArrayIndexOutOfBoundsException"]`
+            }
+          },
+          {
+            num: 5, title: 'What are the different types of exceptions in Java?',
+            body: `Java exceptions are broadly categorized into:
+1. Checked Exceptions
+2. Unchecked Exceptions
+
+Checked exceptions are checked by the compiler.
+
+Unchecked exceptions occur at runtime and are subclasses of RuntimeException.`
+          }
+        ]
+      },
+      {
+        id: 'sec-2', num: 2, title: '2. Checked vs Unchecked Exceptions', group: 'core', accent: 'rose',
+        questions: [
+          {
+            num: 6, title: 'What is a Checked Exception?',
+            body: `A checked exception is an exception checked by the compiler at compile time.
+
+The developer must either:
+- Handle it using try-catch.
+- Declare it using throws.
+
+Example:
+
+~~~java
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) {
+        try {
+            FileReader reader = new FileReader("data.txt");
+        } catch (FileNotFoundException e) {
+            System.out.println("File not found");
+        }
+    }
+}
+~~~
+
+Common checked exceptions:
+- IOException
+- SQLException
+- ClassNotFoundException
+- InterruptedException
+- ParseException`
+          },
+          {
+            num: 7, title: 'What is an Unchecked Exception?',
+            body: `Unchecked exceptions are exceptions that the compiler does not force developers to handle.
+
+They occur at runtime and extend RuntimeException.
+
+Example:
+
+~~~java
+public class Main {
+    public static void main(String[] args) {
+        String name = null;
+        System.out.println(name.length());
+    }
+}
+~~~
+
+Output:
+
+~~~text
+NullPointerException
+~~~
+
+Common unchecked exceptions:
+- NullPointerException
+- ArithmeticException
+- IllegalArgumentException
+- IllegalStateException
+- NumberFormatException
+- IndexOutOfBoundsException`
+          },
+          {
+            num: 8, title: 'Difference between Checked and Unchecked Exceptions.',
+            body: `| Checked Exception | Unchecked Exception |
+|---|---|
+| Checked at compile time. | Occurs at runtime. |
+| Must be handled or declared. | Handling is not mandatory. |
+| Extends Exception, excluding RuntimeException subclasses. | Extends RuntimeException. |
+| Usually represents recoverable external conditions. | Often represents programming errors or invalid state. |
+| Example: IOException. | Example: NullPointerException. |`
+          },
+          {
+            num: 9, title: 'Why does Java have Checked and Unchecked Exceptions?',
+            body: `Checked exceptions encourage developers to handle expected external failures.
+
+Examples:
+- File not found.
+- Database connectivity problems.
+- Network communication failures.
+
+Unchecked exceptions generally indicate programming mistakes or invalid application states.
+
+Examples:
+- NullPointerException.
+- Invalid arguments.
+- Illegal state.`
+          },
+          {
+            num: 10, title: 'Is NullPointerException Checked or Unchecked?',
+            body: `NullPointerException is an unchecked exception because it extends RuntimeException.
+
+Example:
+
+~~~java
+String value = null;
+value.length(); // NullPointerException
+~~~`
+          }
+        ]
+      },
+      {
+        id: 'sec-3', num: 3, title: '3. try, catch, finally', group: 'core', accent: 'amber',
+        questions: [
+          {
+            num: 11, title: 'Explain try-catch blocks.',
+            body: `The try block contains code that might throw an exception.
+
+The catch block handles the exception thrown from the try block.
+
+Example:
+
+~~~java
+try {
+    int result = 10 / 0;
+} catch (ArithmeticException e) {
+    System.out.println(e.getMessage());
+}
+~~~`
+          },
+          {
+            num: 12, title: 'Can we have multiple catch blocks?',
+            body: `Yes. Java allows multiple catch blocks to handle different exception types.
+
+Example:
+
+~~~java
+try {
+    int[] numbers = {10, 20};
+    System.out.println(numbers[5]);
+} catch (ArithmeticException e) {
+    System.out.println("Arithmetic error");
+} catch (ArrayIndexOutOfBoundsException e) {
+    System.out.println("Invalid array index");
+} catch (Exception e) {
+    System.out.println("General exception");
+}
+~~~
+
+Important:
+- More specific exceptions must appear before general exceptions.
+- Exception should be the last catch block when using separate catch blocks.`
+          },
+          {
+            num: 13, title: 'What is a Multi-catch block?',
+            body: `Java 7 introduced multi-catch to handle multiple exception types in a single catch block.
+
+Example:
+
+~~~java
+try {
+    int result = 10 / 0;
+} catch (ArithmeticException | NullPointerException e) {
+    System.out.println("Exception occurred: " + e);
+}
+~~~
+
+Advantages:
+- Reduces duplicate code.
+- Improves readability.
+
+Note:
+Related exception types cannot be used together if one is a subclass of the other.`
+          },
+          {
+            num: 14, title: 'What is the finally block?',
+            body: `The finally block contains code that generally executes whether an exception occurs or not.
+
+It is commonly used for cleanup operations.
+
+Example:
+
+~~~java
+try {
+    int result = 10 / 0;
+} catch (ArithmeticException e) {
+    System.out.println("Exception handled");
+} finally {
+    System.out.println("Finally executed");
+}
+~~~
+
+Output:
+
+~~~text
+Exception handled
+Finally executed
+~~~`
+          },
+          {
+            num: 15, title: 'Is finally always executed?',
+            body: `No. Finally generally executes, but there are exceptional situations where it may not execute.
+
+Examples:
+- System.exit() terminates the JVM.
+- JVM crashes.
+- Process is forcibly terminated.
+- Machine shuts down unexpectedly.`
+          },
+          {
+            num: 16, title: 'What happens if an exception occurs inside finally?',
+            body: `If finally throws a new exception, it can replace the exception originally thrown from the try block.
+
+Example:
+
+~~~java
+public class Main {
+    public static void main(String[] args) {
+        try {
+            throw new RuntimeException("Try exception");
+        } finally {
+            throw new RuntimeException("Finally exception");
+        }
+    }
+}
+~~~
+
+The finally exception becomes the propagated exception, and the original exception can be lost.
+
+Best practice:
+Avoid throwing exceptions from finally. Use try-with-resources where possible.`
+          },
+          {
+            num: 17, title: 'Can we write try without catch?',
+            body: `Yes. A try block can be followed by finally without catch.
+
+Example:
+
+~~~java
+try {
+    System.out.println("Inside try");
+} finally {
+    System.out.println("Cleanup");
+}
+~~~`
+          },
+          {
+            num: 18, title: 'Can we write try without catch and finally?',
+            body: `Yes, using try-with-resources.
+
+Example:
+
+~~~java
+try (FileReader reader = new FileReader("data.txt")) {
+    System.out.println(reader.read());
+}
+~~~`
+          },
+          {
+            num: 19, title: 'Can finally execute without an exception?',
+            body: `Yes.
+
+Example:
+
+~~~java
+try {
+    System.out.println("Try block");
+} finally {
+    System.out.println("Finally block");
+}
+~~~
+
+Both statements execute.`
+          },
+          {
+            num: 20, title: 'What happens when return is used inside try and finally?',
+            body: `The finally block executes before the method returns.
+
+Example:
+
+~~~java
+public static int test() {
+    try {
+        return 10;
+    } finally {
+        System.out.println("Finally executed");
+    }
+}
+~~~
+
+Output:
+
+~~~text
+Finally executed
+~~~
+
+Return value: 10
+
+Important interview scenario:
+
+~~~java
+public static int test() {
+    try {
+        return 10;
+    } finally {
+        return 20;
+    }
+}
+~~~
+
+Return value: 20
+
+The return inside finally overrides the return from try.
+
+Best practice:
+Never use return inside finally.`
+          }
+        ]
+      },
+      {
+        id: 'sec-4', num: 4, title: '4. throw vs throws', group: 'core', accent: 'amber',
+        questions: [
+          {
+            num: 21, title: 'What is the throw keyword?',
+            body: `The throw keyword is used to explicitly throw an exception from a method or block.
+
+Example:
+
+~~~java
+public void validateAge(int age) {
+    if (age < 18) {
+        throw new IllegalArgumentException(
+            "Age must be 18 or above"
+        );
+    }
+}
+~~~`
+          },
+          {
+            num: 22, title: 'What is the throws keyword?',
+            body: `The throws keyword declares exceptions that a method may propagate to its caller.
+
+Example:
+
+~~~java
+public void readFile() throws IOException {
+    FileReader reader = new FileReader("data.txt");
+}
+~~~
+
+The caller must handle the checked exception or declare it further.`
+          },
+          {
+            num: 23, title: 'Difference between throw and throws.',
+            body: `| throw | throws |
+|---|---|
+| Used to explicitly throw an exception. | Declares possible exceptions. |
+| Used inside method or block. | Used in method signature. |
+| Followed by an exception object. | Followed by exception class names. |
+| Throws one exception object at a time. | Can declare multiple exception types. |
+| Transfers control to exception handling. | Does not itself throw an exception. |`
+          },
+          {
+            num: 24, title: 'Can we use throw and throws together?',
+            body: `Yes.
+
+Example:
+
+~~~java
+public void validate(int age) throws Exception {
+    if (age < 18) {
+        throw new Exception("Invalid age");
+    }
+}
+~~~`
+          },
+          {
+            num: 25, title: 'Can we throw a checked exception without using throws?',
+            body: `Yes, if the exception is handled inside the method using try-catch.
+
+Example:
+
+~~~java
+public void test() {
+    try {
+        throw new IOException("File error");
+    } catch (IOException e) {
+        System.out.println(e.getMessage());
+    }
+}
+~~~`
+          }
+        ]
+      },
+      {
+        id: 'sec-5', num: 5, title: '5. Custom Exceptions', group: 'core', accent: 'amber',
+        questions: [
+          {
+            num: 26, title: 'What is a Custom Exception?',
+            body: `A custom exception is a user-defined exception created to represent application-specific error conditions.
+
+It helps make error handling meaningful and domain-specific.
+
+Example:
+
+~~~java
+public class InsufficientBalanceException
+        extends RuntimeException {
+
+    public InsufficientBalanceException(String message) {
+        super(message);
+    }
+}
+~~~
+
+Usage:
+
+~~~java
+public class BankService {
+
+    public void withdraw(double balance, double amount) {
+
+        if (amount > balance) {
+            throw new InsufficientBalanceException(
+                "Insufficient account balance"
+            );
+        }
+
+        System.out.println("Withdrawal successful");
+    }
+}
+~~~`
+          },
+          {
+            num: 27, title: 'How do you create a Checked Custom Exception?',
+            body: `Extend Exception.
+
+Example:
+
+~~~java
+public class InvalidUserException extends Exception {
+
+    public InvalidUserException(String message) {
+        super(message);
+    }
+}
+~~~
+
+Usage:
+
+~~~java
+public void validateUser(boolean valid)
+        throws InvalidUserException {
+
+    if (!valid) {
+        throw new InvalidUserException("Invalid user");
+    }
+}
+~~~`
+          },
+          {
+            num: 28, title: 'How do you create an Unchecked Custom Exception?',
+            body: `Extend RuntimeException.
+
+Example:
+
+~~~java
+public class InvalidOrderException extends RuntimeException {
+
+    public InvalidOrderException(String message) {
+        super(message);
+    }
+}
+~~~`
+          },
+          {
+            num: 29, title: 'When should you create Checked vs Unchecked Custom Exceptions?',
+            body: `Use checked exceptions when the caller is expected to take a meaningful recovery action and the API contract benefits from requiring handling.
+
+Use unchecked exceptions for programming errors, invalid application state, and domain violations that generally propagate to a centralized exception handler.
+
+In modern Spring Boot applications, unchecked custom exceptions are commonly used for business and API errors.`
+          },
+          {
+            num: 30, title: 'What are the best practices for Custom Exceptions?',
+            body: `- Use meaningful exception names.
+- Provide useful error messages.
+- Preserve the original cause.
+- Avoid creating unnecessary exception classes.
+- Extend RuntimeException for most application-level business exceptions when appropriate.
+- Do not expose sensitive information.
+- Keep exception handling centralized where possible.`
+          }
+        ]
+      },
+      {
+        id: 'sec-6', num: 6, title: '6. Exception Propagation and Method Overriding', group: 'core', accent: 'violet',
+        questions: [
+          {
+            num: 31, title: 'What is Exception Propagation?',
+            body: `Exception propagation is the process of passing an exception from the method where it occurs to its calling method until it is handled.
+
+Example:
+
+~~~java
+public class Main {
+
+    static void method1() {
+        int result = 10 / 0;
+    }
+
+    static void method2() {
+        method1();
+    }
+
+    public static void main(String[] args) {
+        try {
+            method2();
+        } catch (ArithmeticException e) {
+            System.out.println("Exception handled");
+        }
+    }
+}
+~~~
+
+Flow:
+
+~~~text
+main() -> method2() -> method1()
+~~~
+
+Exception occurs in method1 and propagates to main.`,
+            diagram: {
+              title: 'Call Stack Exception Propagation',
+              code: `flowchart RL
+    M1["method1()<br/>10 / 0 throws ArithmeticException"] -->|Unhandled| M2["method2()<br/>No catch block"]
+    M2 -->|Propagates Up| MAIN["main()<br/>catch (ArithmeticException e) ✓"]`
+            }
+          },
+          {
+            num: 32, title: 'Can we override a method and declare a broader checked exception?',
+            body: `No.
+
+An overriding method cannot declare broader checked exceptions than the overridden method.
+
+Example:
+
+~~~java
+class Parent {
+    void display() throws IOException {}
+}
+
+class Child extends Parent {
+    // Invalid: FileNotFoundException is allowed,
+    // but a broader Exception is not.
+    // void display() throws Exception {}
+}
+~~~`,
+            diagram: {
+              title: 'Method Overriding Checked Exception Rules',
+              code: `flowchart LR
+    P["Parent: display() throws IOException"] --> OK1["Child: throws FileNotFoundException ✅ Narrower"]
+    P --> OK2["Child: throws nothing ✅ Fewer"]
+    P --> OK3["Child: throws RuntimeException ✅ Unchecked OK"]
+    P -.-> BAD["Child: throws Exception ❌ Broader (Compile Error)"]`
+            }
+          },
+          {
+            num: 33, title: 'Can an overriding method throw a narrower checked exception?',
+            body: `Yes.
+
+Example:
+
+~~~java
+class Parent {
+    void display() throws IOException {}
+}
+
+class Child extends Parent {
+    @Override
+    void display() throws FileNotFoundException {}
+}
+~~~
+
+FileNotFoundException is a subclass of IOException.`
+          },
+          {
+            num: 34, title: 'Can an overriding method throw an unchecked exception?',
+            body: `Yes. An overriding method can throw unchecked exceptions regardless of whether the parent method declares them.`
+          },
+          {
+            num: 35, title: 'What happens if the parent method does not declare any exception?',
+            body: `The overriding method cannot introduce a new checked exception.
+
+However, it can throw unchecked exceptions.`
+          }
+        ]
+      },
+      {
+        id: 'sec-7', num: 7, title: '7. Advanced Exception Handling', group: 'core', accent: 'violet',
+        questions: [
+          {
+            num: 36, title: 'What is try-with-resources?',
+            body: `Try-with-resources was introduced in Java 7.
+
+It automatically closes resources that implement AutoCloseable or Closeable.
+
+Example:
+
+~~~java
+try (BufferedReader reader =
+        new BufferedReader(new FileReader("data.txt"))) {
+
+    System.out.println(reader.readLine());
+
+} catch (IOException e) {
+    System.out.println(e.getMessage());
+}
+~~~
+
+Advantages:
+- Automatic resource management.
+- Prevents resource leaks.
+- Cleaner code.
+- Handles suppressed exceptions correctly.`
+          },
+          {
+            num: 37, title: 'What is AutoCloseable?',
+            body: `AutoCloseable is an interface in java.lang that provides the close() method.
+
+Resources implementing AutoCloseable can be used in try-with-resources.
+
+Example:
+
+~~~java
+public class MyResource implements AutoCloseable {
+
+    @Override
+    public void close() {
+        System.out.println("Resource closed");
+    }
+}
+
+try (MyResource resource = new MyResource()) {
+    System.out.println("Using resource");
+}
+~~~`
+          },
+          {
+            num: 38, title: 'What are Suppressed Exceptions?',
+            body: `A suppressed exception occurs when an exception is thrown while another exception is already being propagated.
+
+In try-with-resources:
+- The exception from the try block is generally the primary exception.
+- An exception thrown during resource closing is added as a suppressed exception.
+
+Example:
+
+~~~java
+class Resource implements AutoCloseable {
+
+    public void close() {
+        throw new RuntimeException("Close failed");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+
+        try (Resource resource = new Resource()) {
+            throw new RuntimeException("Main failed");
+
+        } catch (RuntimeException e) {
+            System.out.println(e.getMessage());
+
+            for (Throwable t : e.getSuppressed()) {
+                System.out.println(t.getMessage());
+            }
+        }
+    }
+}
+~~~
+
+Output:
+
+~~~text
+Main failed
+Close failed
+~~~`,
+            diagram: {
+              title: 'Primary vs Suppressed Exception in try-with-resources',
+              code: `flowchart LR
+    T["try block throws<br/>Main failed"] --> P["Primary Exception"]
+    C["close() throws<br/>Close failed"] -.->|"addSuppressed()"| P
+    P --> CATCH["catch (e)<br/>getMessage() + getSuppressed()"]`
+            }
+          },
+          {
+            num: 39, title: 'What is the difference between getMessage(), toString(), and printStackTrace()?',
+            body: `| Method | Description |
+|---|---|
+| getMessage() | Returns exception message. |
+| toString() | Returns exception class name and message. |
+| printStackTrace() | Prints exception details and stack trace. |
+
+Example:
+
+~~~java
+try {
+    int result = 10 / 0;
+} catch (Exception e) {
+    System.out.println(e.getMessage());
+    System.out.println(e.toString());
+    e.printStackTrace();
+}
+~~~`
+          },
+          {
+            num: 40, title: 'What is the difference between cause and suppressed exceptions?',
+            body: `| Cause | Suppressed Exception |
+|---|---|
+| Represents the original underlying failure. | Represents an additional failure. |
+| Usually created using initCause() or a constructor. | Often generated by try-with-resources. |
+| Retrieved using getCause(). | Retrieved using getSuppressed(). |`
+          },
+          {
+            num: 41, title: 'What is exception chaining?',
+            body: `Exception chaining is the process of wrapping one exception inside another while preserving the original cause.
+
+Example:
+
+~~~java
+try {
+    // Database operation
+} catch (SQLException e) {
+    throw new RuntimeException(
+        "Unable to fetch customer",
+        e
+    );
+}
+~~~
+
+The original SQLException is preserved as the cause.`
+          },
+          {
+            num: 42, title: 'Can we catch Throwable?',
+            body: `Yes, but generally it is not recommended.
+
+Throwable includes both Error and Exception.
+
+Catching Throwable can accidentally catch serious JVM errors that an application should not attempt to recover from.
+
+Prefer catching specific exceptions.`
+          },
+          {
+            num: 43, title: 'What is StackOverflowError?',
+            body: `StackOverflowError occurs when the thread stack exceeds its permitted size, commonly due to infinite or excessively deep recursion.
+
+Example:
+
+~~~java
+public class Main {
+    static void test() {
+        test();
+    }
+
+    public static void main(String[] args) {
+        test();
+    }
+}
+~~~`
+          },
+          {
+            num: 44, title: 'What is OutOfMemoryError?',
+            body: `OutOfMemoryError occurs when the JVM cannot allocate memory required for an object.
+
+Common reasons:
+- Memory leaks.
+- Large object allocation.
+- Insufficient heap memory.
+- Excessive caching.
+- Unbounded collections.`
+          },
+          {
+            num: 45, title: 'Can we handle OutOfMemoryError?',
+            body: `Technically yes, because it extends Error.
+
+However, recovery is not guaranteed. The application may not have enough memory to continue safely.
+
+Best practice:
+Identify the memory issue using heap dumps, profiling, and JVM monitoring.`
+          }
+        ]
+      },
+      {
+        id: 'sec-8', num: 8, title: '8. Spring Boot Exception Handling', group: 'spring', accent: 'emerald',
+        questions: [
+          {
+            num: 46, title: 'How do you handle exceptions globally in Spring Boot?',
+            body: `Spring Boot provides @ControllerAdvice and @ExceptionHandler.
+
+@ControllerAdvice allows centralized exception handling across controllers.
+
+Example:
+
+~~~java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<String> handleRuntimeException(
+            RuntimeException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ex.getMessage());
+    }
+}
+~~~`,
+            diagram: {
+              title: 'Spring Boot Centralized Exception Handling Architecture',
+              code: `flowchart LR
+    C[Client] --> DS[DispatcherServlet]
+    DS --> CTRL[REST Controller]
+    CTRL --> SVC[Service Layer]
+    SVC -.->|"Throws Custom Exception"| ADV["@RestControllerAdvice<br/>GlobalExceptionHandler"]
+    ADV -->|"ApiError / ProblemDetail"| C`
+            }
+          },
+          {
+            num: 47, title: 'What is the difference between @ControllerAdvice and @RestControllerAdvice?',
+            body: `| @ControllerAdvice | @RestControllerAdvice |
+|---|---|
+| Provides global controller advice. | Combines @ControllerAdvice and @ResponseBody. |
+| Response body behavior must be configured when needed. | Returns response data directly in the response body. |
+| Useful for MVC applications. | Commonly used in REST APIs. |`
+          },
+          {
+            num: 48, title: 'What is @ExceptionHandler?',
+            body: `@ExceptionHandler is used to handle specific exceptions in controller classes or controller advice classes.
+
+Example:
+
+~~~java
+@ExceptionHandler(ResourceNotFoundException.class)
+public ResponseEntity<String> handleNotFound(
+        ResourceNotFoundException ex) {
+
+    return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
+            .body(ex.getMessage());
+}
+~~~`
+          },
+          {
+            num: 49, title: 'What is ResponseEntity?',
+            body: `ResponseEntity represents the complete HTTP response.
+
+It allows us to control:
+- HTTP status code.
+- Response headers.
+- Response body.
+
+Example:
+
+~~~java
+return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body("User not found");
+~~~`
+          },
+          {
+            num: 50, title: 'How do you create a standardized error response?',
+            body: `Create a common error response DTO.
+
+Example:
+
+~~~java
+public class ApiError {
+
+    private LocalDateTime timestamp;
+    private int status;
+    private String error;
+    private String message;
+    private String path;
+
+    // Constructors, getters and setters
+}
+~~~
+
+Global handler:
+
+~~~java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiError> handleNotFound(
+            ResourceNotFoundException ex,
+            HttpServletRequest request) {
+
+        ApiError error = new ApiError();
+
+        error.setTimestamp(LocalDateTime.now());
+        error.setStatus(404);
+        error.setError("NOT_FOUND");
+        error.setMessage(ex.getMessage());
+        error.setPath(request.getRequestURI());
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(error);
+    }
+}
+~~~`
+          },
+          {
+            num: 51, title: 'What is the difference between @ExceptionHandler and @ControllerAdvice?',
+            body: `| @ExceptionHandler | @ControllerAdvice |
+|---|---|
+| Handles exceptions. | Provides centralized controller advice. |
+| Can be defined inside controllers. | Applies across multiple controllers. |
+| Can be combined with ControllerAdvice. | Can contain multiple exception handlers. |`
+          },
+          {
+            num: 52, title: 'How do you handle validation exceptions in Spring Boot?',
+            body: `Spring Boot supports Bean Validation using annotations such as:
+- @NotNull
+- @NotBlank
+- @Size
+- @Email
+- @Min
+- @Max
+
+Example:
+
+~~~java
+public class UserRequest {
+
+    @NotBlank(message = "Name is required")
+    private String name;
+
+    @Email(message = "Invalid email")
+    private String email;
+}
+~~~
+
+Controller:
+
+~~~java
+@PostMapping("/users")
+public ResponseEntity<String> createUser(
+        @Valid @RequestBody UserRequest request) {
+
+    return ResponseEntity.ok("User created");
+}
+~~~
+
+For request-body validation, handle MethodArgumentNotValidException globally.`
+          },
+          {
+            num: 53, title: 'Difference between MethodArgumentNotValidException and ConstraintViolationException?',
+            body: `| MethodArgumentNotValidException | ConstraintViolationException |
+|---|---|
+| Commonly occurs during @Valid request-body validation. | Occurs when method or parameter constraints are violated. |
+| Contains BindingResult. | Contains constraint violations. |
+| Used for DTO validation errors. | Used for method-level and other constraint validation. |`
+          },
+          {
+            num: 54, title: 'How do you handle exceptions in Spring Boot REST APIs?',
+            body: `Recommended approach:
+1. Create custom business exceptions.
+2. Create a standardized error response DTO.
+3. Implement @RestControllerAdvice.
+4. Use @ExceptionHandler for specific exception types.
+5. Return appropriate HTTP status codes.
+6. Log unexpected errors.
+7. Avoid exposing internal stack traces or sensitive data.`
+          },
+          {
+            num: 55, title: 'What is ProblemDetail in Spring Boot?',
+            body: `ProblemDetail is a Spring-supported representation of HTTP API errors based on RFC 9457 (which supersedes RFC 7807).
+
+Available in Spring Framework 6+.
+
+Example:
+
+~~~java
+@ExceptionHandler(ResourceNotFoundException.class)
+public ProblemDetail handleNotFound(
+        ResourceNotFoundException ex) {
+
+    ProblemDetail problem =
+        ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+
+    problem.setTitle("Resource Not Found");
+    problem.setDetail(ex.getMessage());
+
+    return problem;
+}
+~~~
+
+It provides a standardized structure for API error responses.`
+          }
+        ]
+      },
+      {
+        id: 'sec-9', num: 9, title: '9. Real-Time Scenario-Based Interview Questions', group: 'spring', accent: 'sky',
+        questions: [
+          {
+            num: 56, title: 'Your Spring Boot API returns HTTP 500. How will you debug it?',
+            body: `Answer:
+1. Check application logs.
+2. Identify the exception type and stack trace.
+3. Locate the failing class and line number.
+4. Check database, external service, and dependency failures.
+5. Reproduce the issue locally or in a lower environment.
+6. Fix the root cause.
+7. Add appropriate exception handling and logging.
+8. Verify with unit and integration tests.`
+          },
+          {
+            num: 57, title: 'A database operation fails. How do you handle it?',
+            body: `Answer:
+- Catch exceptions at the appropriate application boundary.
+- Preserve the original cause.
+- Use meaningful custom exceptions if necessary.
+- Ensure transactions roll back when appropriate.
+- Log technical details without exposing sensitive information.
+- Return an appropriate API response.
+
+Example:
+
+~~~java
+try {
+    repository.save(customer);
+} catch (DataAccessException e) {
+    throw new CustomerPersistenceException(
+        "Unable to save customer", e
+    );
+}
+~~~`
+          },
+          {
+            num: 58, title: 'How do you handle exceptions in a microservices architecture?',
+            body: `Answer:
+- Use standardized error response structures.
+- Return meaningful HTTP status codes.
+- Implement appropriate timeouts.
+- Use retries for transient failures.
+- Apply circuit breakers where appropriate.
+- Propagate correlation IDs.
+- Avoid exposing internal service details.
+- Use centralized logging and monitoring.`
+          },
+          {
+            num: 59, title: 'Should we retry every exception?',
+            body: `No.
+
+Retries should be used only for transient failures.
+
+Examples:
+- Temporary network failure.
+- HTTP 503.
+- Temporary service unavailability.
+
+Do not retry:
+- Invalid request.
+- Authentication failure.
+- Business validation failure.
+- Non-recoverable errors.
+
+Use exponential backoff and jitter to avoid overwhelming downstream services.`
+          },
+          {
+            num: 60, title: 'How do you handle exceptions in CompletableFuture?',
+            body: `Use exceptionally(), handle(), or whenComplete().
+
+Example:
+
+~~~java
+CompletableFuture<Integer> future =
+    CompletableFuture.supplyAsync(() -> 10 / 0);
+
+future.exceptionally(ex -> {
+    System.out.println("Error: " + ex.getMessage());
+    return 0;
+});
+~~~
+
+Difference:
+- exceptionally(): Handles failure and provides a fallback result.
+- handle(): Processes success or failure and returns a result.
+- whenComplete(): Observes success or failure without transforming the result.`
+          },
+          {
+            num: 61, title: 'How do you handle exceptions in multithreaded applications?',
+            body: `Answer:
+- Use try-catch inside the task where appropriate.
+- Use Future.get() to observe exceptions from submitted tasks.
+- Use CompletableFuture exception-handling methods.
+- Configure an UncaughtExceptionHandler for uncaught thread exceptions.
+- Use appropriate logging and monitoring.`
+          },
+          {
+            num: 62, title: 'What happens if an exception occurs in a child thread?',
+            body: `An exception in a child thread does not automatically propagate to the parent thread.
+
+If using ExecutorService, exceptions from submitted tasks can be observed through Future.get().
+
+Example:
+
+~~~java
+ExecutorService executor =
+    Executors.newSingleThreadExecutor();
+
+Future<?> future = executor.submit(() -> {
+    throw new RuntimeException("Task failed");
+});
+
+try {
+    future.get();
+} catch (ExecutionException e) {
+    System.out.println(e.getCause());
+} finally {
+    executor.shutdown();
+}
+~~~`
+          },
+          {
+            num: 63, title: 'How do you prevent sensitive information from appearing in error responses?',
+            body: `- Do not return stack traces to clients.
+- Avoid exposing database queries.
+- Avoid exposing passwords, tokens, or internal URLs.
+- Return generic messages for unexpected errors.
+- Log detailed technical information securely on the server.`
+          }
+        ]
+      },
+      {
+        id: 'sec-10', num: 10, title: '10. Output-Based and Tricky Interview Questions', group: 'tricky', accent: 'sky',
+        questions: [
+          {
+            num: 64, title: 'What is the output?',
+            body: `~~~java
+public class Main {
+    public static void main(String[] args) {
+        try {
+            System.out.println(10 / 0);
+        } catch (Exception e) {
+            System.out.println("Exception");
+        } catch (ArithmeticException e) {
+            System.out.println("Arithmetic");
+        }
+    }
+}
+~~~
+
+Answer:
+Compilation error.
+
+Reason:
+ArithmeticException is a subclass of Exception. The more specific catch block cannot appear after the general catch block.`
+          },
+          {
+            num: 65, title: 'What is the output?',
+            body: `~~~java
+try {
+    System.out.println("A");
+    return;
+} finally {
+    System.out.println("B");
+}
+~~~
+
+Answer:
+
+~~~text
+A
+B
+~~~
+
+Reason:
+Finally executes before the method returns.`
+          },
+          {
+            num: 66, title: 'What is the output?',
+            body: `~~~java
+try {
+    throw new RuntimeException("Try");
+} catch (Exception e) {
+    System.out.println("Catch");
+} finally {
+    System.out.println("Finally");
+}
+~~~
+
+Answer:
+
+~~~text
+Catch
+Finally
+~~~`
+          },
+          {
+            num: 67, title: 'What is the output?',
+            body: `~~~java
+public static int test() {
+    try {
+        return 10;
+    } finally {
+        System.out.println("Finally");
+    }
+}
+~~~
+
+Answer:
+
+~~~text
+Finally
+~~~
+
+Return value: 10.`
+          },
+          {
+            num: 68, title: 'What is the output?',
+            body: `~~~java
+public static int test() {
+    int value = 10;
+
+    try {
+        return value;
+    } finally {
+        value = 20;
+    }
+}
+~~~
+
+Answer:
+
+~~~text
+10
+~~~
+
+Reason:
+The primitive return value is evaluated before finally executes.`
+          },
+          {
+            num: 69, title: 'What happens here?',
+            body: `~~~java
+try {
+    throw new NullPointerException();
+} catch (RuntimeException e) {
+    System.out.println("Runtime");
+} catch (Exception e) {
+    System.out.println("Exception");
+}
+~~~
+
+Answer:
+
+~~~text
+Runtime
+~~~
+
+Reason:
+The first matching catch block executes.`
+          },
+          {
+            num: 70, title: 'Can we have multiple finally blocks?',
+            body: `No. A single try statement can have only one finally block.`
+          }
+        ]
+      },
+      {
+        id: 'sec-11', num: 11, title: '11. Coding Interview Questions', group: 'tricky', accent: 'sky',
+        questions: [
+          {
+            num: 71, title: 'Write a custom exception for insufficient account balance.',
+            body: `~~~java
+class InsufficientBalanceException
+        extends RuntimeException {
+
+    public InsufficientBalanceException(String message) {
+        super(message);
+    }
+}
+
+class BankAccount {
+
+    private double balance = 5000;
+
+    public void withdraw(double amount) {
+
+        if (amount <= 0) {
+            throw new IllegalArgumentException(
+                "Amount must be positive"
+            );
+        }
+
+        if (amount > balance) {
+            throw new InsufficientBalanceException(
+                "Insufficient balance"
+            );
+        }
+
+        balance -= amount;
+    }
+}
+~~~`
+          },
+          {
+            num: 72, title: 'Write a method that validates an email and throws a custom exception.',
+            body: `~~~java
+class InvalidEmailException extends RuntimeException {
+
+    public InvalidEmailException(String message) {
+        super(message);
+    }
+}
+
+public void validateEmail(String email) {
+
+    if (email == null ||
+        !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+
+        throw new InvalidEmailException(
+            "Invalid email address"
+        );
+    }
+}
+~~~`
+          },
+          {
+            num: 73, title: 'Write a program to handle multiple exceptions.',
+            body: `~~~java
+public class Main {
+
+    public static void main(String[] args) {
+
+        try {
+            int[] numbers = {10, 20};
+
+            int result = numbers[5] / 0;
+
+            System.out.println(result);
+
+        } catch (ArithmeticException |
+                 ArrayIndexOutOfBoundsException e) {
+
+            System.out.println(e.getMessage());
+
+        } finally {
+            System.out.println("Execution completed");
+        }
+    }
+}
+~~~
+
+Note:
+The array index exception occurs first, so ArithmeticException is not thrown.`
+          },
+          {
+            num: 74, title: 'Write a program using try-with-resources.',
+            body: `~~~java
+import java.io.*;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        try (BufferedReader reader =
+                new BufferedReader(
+                    new FileReader("data.txt"))) {
+
+            System.out.println(reader.readLine());
+
+        } catch (IOException e) {
+            System.out.println(
+                "Unable to read file: " + e.getMessage()
+            );
+        }
+    }
+}
+~~~`
+          },
+          {
+            num: 75, title: 'Implement a global exception handler in Spring Boot.',
+            body: `~~~java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>>
+            handleNotFound(ResourceNotFoundException ex) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("status", 404);
+        response.put("message", ex.getMessage());
+        response.put("timestamp", LocalDateTime.now());
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(response);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>>
+            handleGeneric(Exception ex) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("status", 500);
+        response.put("message", "Internal server error");
+        response.put("timestamp", LocalDateTime.now());
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(response);
+    }
+}
+~~~`
+          }
+        ]
+      }
+    ];
+
+    const BEST_PRACTICES = [
+      "Catch specific exceptions instead of generic Exception.",
+      "Never swallow exceptions silently.",
+      "Avoid empty catch blocks.",
+      "Do not use exceptions for normal business flow.",
+      "Preserve original exceptions using exception chaining.",
+      "Use custom exceptions for meaningful domain failures.",
+      "Use try-with-resources for resource management.",
+      "Do not return sensitive exception details to API clients.",
+      "Avoid throwing exceptions from finally blocks.",
+      "Log exceptions at the appropriate layer.",
+      "Avoid logging the same exception repeatedly at every layer.",
+      "Use meaningful error messages.",
+      "Implement centralized exception handling in Spring Boot.",
+      "Retry only transient failures.",
+      "Use appropriate HTTP status codes."
+    ];
+
+    const HTTP_CODES = [
+      [400, 'Bad Request', 'Invalid request payload'],
+      [401, 'Unauthorized', 'Missing or invalid authentication'],
+      [403, 'Forbidden', 'Insufficient permissions'],
+      [404, 'Not Found', 'Customer does not exist'],
+      [405, 'Method Not Allowed', 'Unsupported HTTP method'],
+      [409, 'Conflict', 'Duplicate customer'],
+      [422, 'Unprocessable Content', 'Business validation failure'],
+      [429, 'Too Many Requests', 'Rate limit exceeded'],
+      [500, 'Internal Server Error', 'Unexpected server failure'],
+      [502, 'Bad Gateway', 'Invalid downstream response'],
+      [503, 'Service Unavailable', 'Service temporarily unavailable'],
+      [504, 'Gateway Timeout', 'Downstream service timeout']
+    ];
+
+    const TOP_25_YOE = [
+      '1. Explain the Java exception hierarchy.',
+      '2. Checked vs unchecked exceptions.',
+      '3. Difference between Error and Exception.',
+      '4. throw vs throws.',
+      '5. How does exception propagation work?',
+      '6. Can we have try without catch?',
+      '7. Is finally always executed?',
+      '8. What happens if finally throws an exception?',
+      '9. Return inside try and finally scenarios.',
+      '10. Custom checked vs unchecked exceptions.',
+      '11. Exception handling during method overriding.',
+      '12. What is try-with-resources?',
+      '13. What are suppressed exceptions?',
+      '14. What is exception chaining?',
+      '15. How do you handle exceptions globally in Spring Boot?',
+      '16. @ControllerAdvice vs @RestControllerAdvice.',
+      '17. @ExceptionHandler vs @ResponseStatus.',
+      '18. MethodArgumentNotValidException vs ConstraintViolationException.',
+      '19. How do you standardize API error responses?',
+      '20. How do you handle database exceptions?',
+      '21. How do you handle exceptions in CompletableFuture?',
+      '22. How do you handle exceptions in ExecutorService?',
+      '23. How do you handle transient failures in microservices?',
+      '24. How do you implement retry and circuit breaker?',
+      '25. How do you debug production HTTP 500 errors?'
+    ];
+
+    const CHECKLIST_GROUPS = [
+      {
+        title: 'Core Java',
+        color: 'rose',
+        items: [
+          'Exception hierarchy',
+          'Checked and unchecked exceptions',
+          'Error vs Exception',
+          'try-catch-finally',
+          'Multiple catch blocks',
+          'throw vs throws',
+          'Custom exceptions',
+          'Exception propagation',
+          'Method overriding rules',
+          'try-with-resources',
+          'Suppressed exceptions',
+          'Exception chaining'
+        ]
+      },
+      {
+        title: 'Advanced Java',
+        color: 'violet',
+        items: [
+          'Exception handling in multithreading',
+          'Future and ExecutionException',
+          'CompletableFuture',
+          'UncaughtExceptionHandler',
+          'JVM errors',
+          'Resource management'
+        ]
+      },
+      {
+        title: 'Spring Boot',
+        color: 'emerald',
+        items: [
+          '@ExceptionHandler',
+          '@ControllerAdvice',
+          '@RestControllerAdvice',
+          'ResponseEntity',
+          'Custom business exceptions',
+          'Global exception handling',
+          'Bean Validation',
+          'MethodArgumentNotValidException',
+          'ConstraintViolationException',
+          'ProblemDetail',
+          'Standardized API error response'
+        ]
+      },
+      {
+        title: 'Real-Time Scenarios',
+        color: 'sky',
+        items: [
+          'Database failure',
+          'External API failure',
+          'HTTP 500 debugging',
+          'Retry mechanisms',
+          'Circuit breaker',
+          'Transaction rollback',
+          'Production logging',
+          'Sensitive information handling'
+        ]
+      }
+    ];
+
+    const ACCENTS = {
+      rose: {
+        dot: 'bg-rose-500',
+        bar: 'border-t-rose-500',
+        badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300',
+        left: 'border-rose-500',
+        head: 'text-rose-700 dark:text-rose-300'
+      },
+      amber: {
+        dot: 'bg-amber-500',
+        bar: 'border-t-amber-500',
+        badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+        left: 'border-amber-500',
+        head: 'text-amber-700 dark:text-amber-300'
+      },
+      violet: {
+        dot: 'bg-violet-500',
+        bar: 'border-t-violet-500',
+        badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-300',
+        left: 'border-violet-500',
+        head: 'text-violet-700 dark:text-violet-300'
+      },
+      emerald: {
+        dot: 'bg-emerald-500',
+        bar: 'border-t-emerald-500',
+        badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
+        left: 'border-emerald-500',
+        head: 'text-emerald-700 dark:text-emerald-300'
+      },
+      sky: {
+        dot: 'bg-sky-500',
+        bar: 'border-t-sky-500',
+        badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300',
+        left: 'border-sky-500',
+        head: 'text-sky-700 dark:text-sky-300'
+      }
+    };
+
+    const TRACE_SCENARIOS = {
+      tryCatchFinally: {
+        steps: [
+          {
+            title: '1. Enter try',
+            sub: 'int result = 10 / 0;',
+            state: 'err',
+            explain: 'JVM executes <code>10 / 0</code> inside the <code>try</code> block and immediately throws an <code>ArithmeticException</code>.',
+            console: ['> Executing try block...', '! Throwing ArithmeticException: / by zero']
+          },
+          {
+            title: '2. Match catch',
+            sub: 'catch (ArithmeticException e)',
+            state: 'ok',
+            explain: 'Control jumps to the first matching <code>catch</code> block, preventing the program from crashing.',
+            console: ['> Matched catch (ArithmeticException e)', 'Exception handled']
+          },
+          {
+            title: '3. Run finally',
+            sub: 'finally { ... }',
+            state: 'ok',
+            explain: 'The <code>finally</code> block runs for cleanup whether an exception was thrown or not.',
+            console: ['Exception handled', 'Finally executed']
+          },
+          {
+            title: '4. Continue Flow',
+            sub: 'Normal execution resumes',
+            state: 'ok',
+            explain: 'Because the exception was caught, statements after the <code>try-catch-finally</code> block continue normally.',
+            console: ['Exception handled', 'Finally executed', '✓ Program finished normally']
+          }
+        ]
+      },
+      returnTrap: {
+        steps: [
+          {
+            title: '1. Init Local',
+            sub: 'int value = 10;',
+            state: 'ok',
+            explain: 'A local primitive variable <code>value</code> is initialized to <code>10</code> on the stack frame.',
+            console: ['value = 10']
+          },
+          {
+            title: '2. Evaluate return',
+            sub: 'return value; // 10',
+            state: 'ok',
+            explain: 'JVM evaluates <code>return value</code> and saves a copy of the primitive return value (<code>10</code>) before jumping to <code>finally</code>.',
+            console: ['value = 10', 'Pending return value = 10']
+          },
+          {
+            title: '3. Mutate in finally',
+            sub: 'value = 20;',
+            state: 'err',
+            explain: '<code>finally</code> executes and changes local variable <code>value</code> to <code>20</code>, but does NOT overwrite the already-saved primitive return value.',
+            console: ['value = 20', 'Pending return value is STILL 10!']
+          },
+          {
+            title: '4. Method Returns',
+            sub: 'returns 10',
+            state: 'ok',
+            explain: 'The method returns <code>10</code> (unless <code>finally</code> itself executes a <code>return</code> statement, which overrides it).',
+            console: ['✓ Returned: 10']
+          }
+        ]
+      },
+      suppressed: {
+        steps: [
+          {
+            title: '1. Open Resource',
+            sub: 'try (Resource r = ...)',
+            state: 'ok',
+            explain: '<code>try-with-resources</code> opens an <code>AutoCloseable</code> resource and tracks it for automatic closing.',
+            console: ['> Resource opened']
+          },
+          {
+            title: '2. Primary Exception',
+            sub: 'throw "Main failed"',
+            state: 'err',
+            explain: 'The <code>try</code> block throws <code>RuntimeException("Main failed")</code>. This becomes the <strong>primary exception</strong>.',
+            console: ['! Primary exception: Main failed']
+          },
+          {
+            title: '3. Auto close() Fails',
+            sub: 'r.close() throws "Close failed"',
+            state: 'err',
+            explain: 'JVM automatically invokes <code>r.close()</code>, which throws <code>"Close failed"</code>. Instead of losing the primary exception, JVM attaches it via <code>addSuppressed()</code>.',
+            console: ['! Primary: Main failed', '+ Suppressed: Close failed']
+          },
+          {
+            title: '4. Catch Inspects Both',
+            sub: 'e.getSuppressed()',
+            state: 'ok',
+            explain: 'In <code>catch</code>, <code>e.getMessage()</code> gives <code>Main failed</code> and <code>e.getSuppressed()</code> preserves <code>Close failed</code>.',
+            console: ['Main failed', 'Close failed']
+          }
+        ]
+      },
+      propagation: {
+        steps: [
+          {
+            title: '1. main() Calls',
+            sub: 'try { method2(); }',
+            state: 'ok',
+            explain: '<code>main()</code> enters its <code>try</code> block and pushes <code>method2()</code> onto the call stack.',
+            console: ['Stack: main() -> method2()']
+          },
+          {
+            title: '2. method1() Throws',
+            sub: 'int result = 10 / 0;',
+            state: 'err',
+            explain: '<code>method1()</code> throws <code>ArithmeticException</code> and has no local <code>catch</code> block.',
+            console: ['Stack: main() -> method2() -> method1()', '! ArithmeticException thrown in method1()']
+          },
+          {
+            title: '3. Unwind method2()',
+            sub: 'No handler found',
+            state: 'err',
+            explain: '<code>method1()</code> pops off the stack; <code>method2()</code> also has no matching handler, so the exception propagates up to <code>main()</code>.',
+            console: ['Unwinding method1() -> method2() -> main()']
+          },
+          {
+            title: '4. Caught in main()',
+            sub: 'catch (ArithmeticException e)',
+            state: 'ok',
+            explain: '<code>main()</code> catches the propagated exception and handles it gracefully.',
+            console: ['Exception handled']
+          }
+        ]
+      },
+      springGlobal: {
+        steps: [
+          {
+            title: '1. HTTP Request',
+            sub: 'GET /api/users/999',
+            state: 'ok',
+            explain: 'Client calls the REST API; <code>DispatcherServlet</code> routes the request to the Controller and Service layer.',
+            console: ['GET /api/users/999 -> UserController -> UserService']
+          },
+          {
+            title: '2. Domain Exception',
+            sub: 'throw ResourceNotFoundException',
+            state: 'err',
+            explain: '<code>UserService</code> does not find ID <code>999</code> and throws an unchecked custom <code>ResourceNotFoundException</code>.',
+            console: ['! ResourceNotFoundException: User 999 not found']
+          },
+          {
+            title: '3. Global Advice',
+            sub: '@RestControllerAdvice',
+            state: 'ok',
+            explain: 'Spring intercepts the exception and routes it to <code>@ExceptionHandler(ResourceNotFoundException.class)</code> in <code>GlobalExceptionHandler</code>.',
+            console: ['Matched handleNotFound() -> Building ApiError DTO']
+          },
+          {
+            title: '4. Clean JSON 404',
+            sub: 'HTTP 404 Not Found',
+            state: 'ok',
+            explain: 'Returns a standardized JSON error body with HTTP 404—without leaking internal stack traces.',
+            console: ['HTTP 404 NOT_FOUND', '{"status":404,"error":"NOT_FOUND","path":"/api/users/999"}']
+          }
+        ]
+      }
+    };
+
+    const PREDICTOR_QS = [
+      {
+        id: 'p64',
+        label: 'Q64. Catch Block Ordering',
+        code: `try {\n    System.out.println(10 / 0);\n} catch (Exception e) {\n    System.out.println("Exception");\n} catch (ArithmeticException e) {\n    System.out.println("Arithmetic");\n}`,
+        options: ['Exception', 'Arithmetic', 'Compilation error', 'Runtime error'],
+        correct: 2,
+        why: 'Compilation error: ArithmeticException is a subclass of Exception and cannot appear after the general Exception catch block.'
+      },
+      {
+        id: 'p65',
+        label: 'Q65. return Inside try + finally',
+        code: `try {\n    System.out.println("A");\n    return;\n} finally {\n    System.out.println("B");\n}`,
+        options: ['A', 'A then B', 'B then A', 'Compilation error'],
+        correct: 1,
+        why: 'Output is A followed by B because finally executes before the method returns.'
+      },
+      {
+        id: 'p66',
+        label: 'Q66. Throw + Catch + Finally',
+        code: `try {\n    throw new RuntimeException("Try");\n} catch (Exception e) {\n    System.out.println("Catch");\n} finally {\n    System.out.println("Finally");\n}`,
+        options: ['Try', 'Catch only', 'Catch then Finally', 'Finally only'],
+        correct: 2,
+        why: 'RuntimeException matches catch (Exception e), then finally executes → Catch followed by Finally.'
+      },
+      {
+        id: 'p67',
+        label: 'Q67. Return 10 + Print in Finally',
+        code: `public static int test() {\n    try {\n        return 10;\n    } finally {\n        System.out.println("Finally");\n    }\n}`,
+        options: ['Prints Finally, returns 10', 'Returns 10 only', 'Compilation error', 'Prints Finally, returns 0'],
+        correct: 0,
+        why: 'Finally executes before returning, so it prints "Finally" and then returns 10.'
+      },
+      {
+        id: 'p68',
+        label: 'Q68. Mutating Primitive in Finally',
+        code: `public static int test() {\n    int value = 10;\n    try {\n        return value;\n    } finally {\n        value = 20;\n    }\n}`,
+        options: ['10', '20', '0', 'Compilation error'],
+        correct: 0,
+        why: 'Returns 10. The primitive return value is evaluated and stored before finally executes.'
+      },
+      {
+        id: 'p69',
+        label: 'Q69. First Matching Catch Block',
+        code: `try {\n    throw new NullPointerException();\n} catch (RuntimeException e) {\n    System.out.println("Runtime");\n} catch (Exception e) {\n    System.out.println("Exception");\n}`,
+        options: ['Runtime', 'Exception', 'Runtime then Exception', 'Compilation error'],
+        correct: 0,
+        why: 'NullPointerException is a RuntimeException, so only the first matching catch block ("Runtime") executes.'
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const TOTAL_QS = 75;
+    let mastered = JSON.parse(localStorage.getItem('java_ex_mastered_v1') || '[]');
+    let top25Done = JSON.parse(localStorage.getItem('java_ex_top25_v1') || '[]');
+    let checklistDone = JSON.parse(localStorage.getItem('java_ex_chk_v1') || '[]');
+    let currentFilter = 'all';
+    let flashcardMode = false;
+    let traceKey = 'tryCatchFinally';
+    let traceStep = 0;
+    let traceTimer = null;
+    let predictorAnswers = {};
+
+    const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // =========================================================================
+    // VERBATIM BODY RENDERER (PRESERVES EXACT WORDING & SENTENCE FRAMING)
+    // =========================================================================
+    function renderVerbatimBody(md) {
+      if (!md) return '';
+      const lines = md.split('\n');
+      let html = '';
+      let i = 0;
+
+      while (i < lines.length) {
+        const trimmed = lines[i].trim();
+        if (!trimmed) { i++; continue; }
+
+        // Code or Output Block (~~~java or ~~~text)
+        if (trimmed.startsWith('~~~')) {
+          const lang = trimmed.slice(3).trim() || 'text';
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('~~~')) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++; // skip closing ~~~
+          const rawCode = codeLines.join('\n');
+          if (lang === 'java') {
+            html += `
+              <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+                <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Java</span>
+                  <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+                </div>
+                <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${escapeHtml(rawCode)}</code></pre>
+              </div>
+            `;
+          } else {
+            html += `
+              <pre class="bg-slate-900 dark:bg-slate-950 text-emerald-300 border border-slate-700/80 rounded-xl px-4 py-3 text-xs font-mono overflow-x-auto leading-relaxed">${escapeHtml(rawCode)}</pre>
+            `;
+          }
+          continue;
+        }
+
+        // Markdown Table
+        if (trimmed.startsWith('|') && i + 1 < lines.length && lines[i + 1].trim().startsWith('|---')) {
+          const headers = trimmed.split('|').slice(1, -1).map(c => c.trim());
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            rows.push(lines[i].trim().split('|').slice(1, -1).map(c => c.trim()));
+            i++;
+          }
+          html += `
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr>${headers.map(h => `<th class="px-4 py-2.5">${escapeHtml(h)}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  ${rows.map(r => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">${r.map((cell, ci) => `<td class="px-4 py-2 ${ci === 0 ? 'font-medium' : ''}">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          continue;
+        }
+
+        // Unordered List (- ...)
+        if (trimmed.startsWith('- ')) {
+          const items = [];
+          while (i < lines.length && lines[i].trim().startsWith('- ')) {
+            items.push(lines[i].trim().slice(2));
+            i++;
+          }
+          html += `<ul class="list-disc list-inside space-y-1 text-sm text-slate-600 dark:text-slate-300 pl-1">${items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ul>`;
+          continue;
+        }
+
+        // Ordered List (1. ...)
+        if (/^\d+\.\s/.test(trimmed)) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+            i++;
+          }
+          html += `<ol class="list-decimal list-inside space-y-1 text-sm text-slate-600 dark:text-slate-300 pl-1">${items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ol>`;
+          continue;
+        }
+
+        // Short label headings (Example:, Output:, Important:, Note:, Answer:, Reason:, etc.)
+        if (/^(Example|Examples|Output|Important|Advantages|Note|Best practice|Usage|Flow|Global handler|Controller|Answer|Reason|Difference|Java provides|Common checked exceptions|Common unchecked exceptions|Common reasons|Important categories|Error|Checked Exception|Unchecked Exception|Do not retry|Recommended approach|Important interview scenario):$/i.test(trimmed)) {
+          html += `<div class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200 pt-1">${escapeHtml(trimmed)}</div>`;
+          i++;
+          continue;
+        }
+
+        // Standard Paragraph
+        html += `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(trimmed)}</p>`;
+        i++;
+      }
+
+      return html;
+    }
+
+    // =========================================================================
+    // RENDER SECTIONS, TOC & REFERENCE TABLES
+    // =========================================================================
+    function renderAllSections() {
+      const container = document.getElementById('sectionsContainer');
+      const toc = document.getElementById('tocNav');
+      let tocHtml = `
+        <a href="#sec-lab" class="block px-2.5 py-1.5 rounded-md font-semibold text-rose-600 dark:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800">⚡ Interactive Flow Lab</a>
+        <div class="my-2 border-t border-slate-200 dark:border-slate-800"></div>
+      `;
+
+      SECTIONS.forEach((sec, idx) => {
+        const ac = ACCENTS[sec.accent];
+        const firstQ = sec.questions[0].num;
+        const lastQ = sec.questions[sec.questions.length - 1].num;
+
+        tocHtml += `
+          <details class="toc-group mb-1" ${idx === 0 || sec.num === 8 ? 'open' : ''}>
+            <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="flex items-center gap-2 truncate pr-2">
+                <span class="w-2 h-2 rounded-full shrink-0 ${ac.dot}"></span>
+                <span class="truncate">${sec.title}</span>
+              </span>
+              <span class="flex items-center gap-1 shrink-0 text-[10px] font-mono text-slate-400">
+                Q${firstQ}–${lastQ}
+                <span class="toc-chevron inline-block transition-transform duration-150">▸</span>
+              </span>
+            </summary>
+            <div class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+              ${sec.questions.map(q => `<a href="#q-${q.num}" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">Q${q.num}. ${q.title}</a>`).join('')}
+            </div>
+          </details>
+        `;
+
+        const cardsHtml = sec.questions.map(q => {
+          const bodyHtml = renderVerbatimBody(q.body);
+          const diagramHtml = q.diagram ? `
+            <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+              <div class="diagram-header flex items-center justify-between px-4 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <span>🗺️ ${q.diagram.title}</span>
+                <div class="flex gap-1.5">
+                  <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Copy</button>
+                  <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Expand</button>
+                </div>
+              </div>
+              <script type="text/plain" class="mermaid-source">${q.diagram.code}<\/script>
+              <div class="diagram-render p-4 min-h-[120px] flex items-center justify-center"></div>
+            </div>
+          ` : '';
+
+          return `
+            <article id="q-${q.num}" data-q="${q.num}" data-group="${sec.group}" class="q-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 ${ac.bar} p-5 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div class="flex flex-wrap items-center gap-2.5 cursor-pointer" onclick="toggleSingleAnswer(${q.num})">
+                  <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold ${ac.badge}">Q${q.num}</span>
+                  <h3 class="text-base sm:text-lg font-bold">${q.title}</h3>
+                </div>
+                <button onclick="toggleMastered(${q.num})" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+              </div>
+              <div class="q-answer space-y-3">
+                ${bodyHtml}
+                ${diagramHtml}
+              </div>
+              <button onclick="toggleSingleAnswer(${q.num})" class="reveal-btn hidden w-full py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">👁 Click to Reveal Answer</button>
+            </article>
+          `;
+        }).join('');
+
+        container.insertAdjacentHTML('beforeend', `
+          <section id="${sec.id}" class="module-section space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 ${ac.left} pl-3 ${ac.head}">${sec.title}</h2>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Q${firstQ}–Q${lastQ}</span>
+            </div>
+            <div class="space-y-4">${cardsHtml}</div>
+          </section>
+        `);
+      });
+
+      tocHtml += `
+        <div class="pt-3 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Reference &amp; Checklists</div>
+        <a href="#sec-12" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">12. Best Practices (15)</a>
+        <a href="#sec-13" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">13. HTTP Status Codes</a>
+        <a href="#sec-14" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">14. Top 25 (5+ YOE)</a>
+        <a href="#sec-15" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">15. Prep Checklist</a>
+      `;
+      toc.innerHTML = tocHtml;
+      toc.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileSidebar();
+      }));
+
+      // Best practices
+      document.getElementById('bestPracticesGrid').innerHTML = BEST_PRACTICES.map((bp, i) => `
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex items-start gap-3 text-xs sm:text-sm">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs flex items-center justify-center">${i + 1}</span>
+          <span class="text-slate-700 dark:text-slate-300">${bp}</span>
+        </div>
+      `).join('');
+
+      // HTTP Status Codes
+      document.getElementById('httpStatusBody').innerHTML = HTTP_CODES.map(([code, mean, ex]) => {
+        const badge = code >= 500
+          ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+          : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="px-4 py-2 font-mono"><span class="px-2 py-0.5 rounded font-bold text-xs ${badge}">${code}</span></td>
+            <td class="px-4 py-2 font-semibold">${mean}</td>
+            <td class="px-4 py-2 text-slate-600 dark:text-slate-300">${ex}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTop25AndChecklist() {
+      document.getElementById('top25Grid').innerHTML = TOP_25_YOE.map((q, i) => {
+        const done = top25Done.includes(i);
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer text-xs sm:text-sm transition ${done ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 line-through text-slate-400' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-amber-400'}">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTop25(${i})" class="mt-0.5 w-4 h-4 accent-amber-600 rounded" />
+            <span>${q}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('top25Badge').textContent = `${top25Done.length} / ${TOP_25_YOE.length} Reviewed`;
+
+      let chkIdx = 0;
+      const totalChecks = CHECKLIST_GROUPS.reduce((s, g) => s + g.items.length, 0);
+      document.getElementById('checklistContainer').innerHTML = CHECKLIST_GROUPS.map(g => {
+        const ac = ACCENTS[g.color];
+        const itemsHtml = g.items.map(label => {
+          const id = chkIdx++;
+          const done = checklistDone.includes(id);
+          return `
+            <label class="flex items-center gap-2.5 p-1.5 rounded hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer text-xs sm:text-sm ${done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-300'}">
+              <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleChecklist(${id})" class="w-4 h-4 accent-rose-600 rounded" />
+              <span>${label}</span>
+            </label>
+          `;
+        }).join('');
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 ${ac.bar} p-4 shadow-sm space-y-2">
+            <h3 class="font-bold text-sm ${ac.head} border-b border-slate-100 dark:border-slate-800 pb-2">${g.title}</h3>
+            <div class="space-y-1">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('checklistBadge').textContent = `${checklistDone.length} / ${totalChecks} Checked`;
+    }
+
+    // =========================================================================
+    // INTERACTIVE LAB 1 & LAB 2 ENGINE
+    // =========================================================================
+    function switchLabTab(tab) {
+      ['tracer', 'predictor'].forEach(t => {
+        document.getElementById(`labpanel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`labtab-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 border-t-2 border-x border-t-rose-500 border-slate-200 dark:border-slate-800 -mb-px'
+          : 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+      });
+    }
+
+    function loadTraceScenario() {
+      stopTracePlay();
+      traceKey = document.getElementById('traceScenario').value;
+      traceStep = 0;
+      renderTraceStep();
+    }
+
+    function renderTraceStep() {
+      const steps = TRACE_SCENARIOS[traceKey].steps;
+      const cur = steps[traceStep];
+      document.getElementById('traceVisualStage').innerHTML = steps.map((st, i) => {
+        const isCurrent = i === traceStep;
+        const isDone = i < traceStep;
+        let cls = 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 opacity-70';
+        if (isDone) cls = 'flow-node-done opacity-100';
+        if (isCurrent) cls = st.state === 'err' ? 'flow-node-err bg-white dark:bg-slate-900 opacity-100' : 'flow-node-active bg-white dark:bg-slate-900 opacity-100';
+        return `
+          <button onclick="jumpTrace(${i})" class="flow-node text-left p-3.5 rounded-xl border-2 transition ${cls}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900 dark:text-white">${st.title}</span>
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${isCurrent ? 'bg-rose-600 text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">${isDone ? '✓' : i + 1}</span>
+            </div>
+            <div class="mt-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-400 truncate">${st.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('traceStepBadge').textContent = `Step ${traceStep + 1} / ${steps.length}`;
+      document.getElementById('traceExplain').innerHTML = cur.explain;
+      document.getElementById('traceConsole').innerHTML = cur.console.map(line => `<div>${escapeHtml(line)}</div>`).join('');
+    }
+
+    function jumpTrace(i) { stopTracePlay(); traceStep = i; renderTraceStep(); }
+    function stepTrace(d) {
+      stopTracePlay();
+      const max = TRACE_SCENARIOS[traceKey].steps.length - 1;
+      traceStep = Math.max(0, Math.min(max, traceStep + d));
+      renderTraceStep();
+    }
+    function resetTrace() { stopTracePlay(); traceStep = 0; renderTraceStep(); }
+    function stopTracePlay() {
+      if (traceTimer) { clearInterval(traceTimer); traceTimer = null; }
+      document.getElementById('tracePlayBtn').textContent = '▶ Auto-Play';
+    }
+    function toggleTracePlay() {
+      if (traceTimer) { stopTracePlay(); return; }
+      const max = TRACE_SCENARIOS[traceKey].steps.length - 1;
+      if (traceStep >= max) { traceStep = 0; renderTraceStep(); }
+      document.getElementById('tracePlayBtn').textContent = '⏸ Pause';
+      traceTimer = setInterval(() => {
+        if (traceStep < max) { traceStep++; renderTraceStep(); }
+        else stopTracePlay();
+      }, 1300);
+    }
+
+    function renderPredictor() {
+      let correctCount = 0;
+      document.getElementById('predictorGrid').innerHTML = PREDICTOR_QS.map(q => {
+        const chosen = predictorAnswers[q.id];
+        const answered = chosen !== undefined;
+        if (chosen === q.correct) correctCount++;
+
+        const opts = q.options.map((o, idx) => {
+          let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-rose-400';
+          if (answered) {
+            if (idx === q.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold';
+            else if (idx === chosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300';
+          }
+          return `<button onclick="pickPredictor('${q.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono text-left transition ${cls}">${o}</button>`;
+        }).join('');
+
+        return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 p-4 space-y-3">
+            <div class="text-xs font-bold text-rose-700 dark:text-rose-300">${q.label}</div>
+            <pre class="vscode-editor p-3 rounded-lg text-[11px] overflow-x-auto"><code class="language-java">${escapeHtml(q.code)}</code></pre>
+            <div class="grid grid-cols-2 gap-2">${opts}</div>
+            ${answered ? `<div class="p-2.5 rounded-lg text-xs ${chosen === q.correct ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300'}">${chosen === q.correct ? '✓ ' : '✕ '}${q.why}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('predictorScore').textContent = `${correctCount} / ${PREDICTOR_QS.length} Correct`;
+      if (window.hljs) {
+        document.querySelectorAll('#predictorGrid pre code').forEach(el => hljs.highlightElement(el));
+      }
+    }
+
+    function pickPredictor(id, idx) {
+      predictorAnswers[id] = idx;
+      renderPredictor();
+    }
+
+    // =========================================================================
+    // MASTERY, FILTERS, FLASHCARDS, CLIPBOARD, THEME & MERMAID
+    // =========================================================================
+    function toggleMastered(num) {
+      mastered = mastered.includes(num) ? mastered.filter(x => x !== num) : [...mastered, num];
+      localStorage.setItem('java_ex_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+      applyFilters();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.q-card').forEach(card => {
+        const num = Number(card.dataset.q);
+        const btn = card.querySelector('.master-btn');
+        const done = mastered.includes(num);
+        btn.textContent = done ? '✓ Mastered' : '☐ Master';
+        btn.className = done
+          ? 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition'
+          : 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${TOTAL_QS}`;
+      document.getElementById('progressBar').style.width = `${Math.round((mastered.length / TOTAL_QS) * 100)}%`;
+    }
+
+    function toggleTop25(i) {
+      top25Done = top25Done.includes(i) ? top25Done.filter(x => x !== i) : [...top25Done, i];
+      localStorage.setItem('java_ex_top25_v1', JSON.stringify(top25Done));
+      renderTop25AndChecklist();
+    }
+
+    function toggleChecklist(id) {
+      checklistDone = checklistDone.includes(id) ? checklistDone.filter(x => x !== id) : [...checklistDone, id];
+      localStorage.setItem('java_ex_chk_v1', JSON.stringify(checklistDone));
+      renderTop25AndChecklist();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-rose-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${f}`);
+      active.classList.add('bg-rose-600', 'text-white');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let visible = 0;
+      document.querySelectorAll('.q-card').forEach(card => {
+        const num = Number(card.dataset.q);
+        const grp = card.dataset.group;
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        let fMatch = true;
+        if (['core', 'spring', 'tricky'].includes(currentFilter)) fMatch = (grp === currentFilter);
+        if (currentFilter === 'unmastered') fMatch = !mastered.includes(num);
+        const show = textMatch && fMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.querySelectorAll('.module-section').forEach(sec => {
+        const any = Array.from(sec.querySelectorAll('.q-card')).some(c => c.style.display !== 'none');
+        sec.style.display = any ? '' : 'none';
+      });
+      document.getElementById('visibleCountBadge').textContent = `Showing ${visible} / ${TOTAL_QS} questions`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    function toggleFlashcardMode() {
+      flashcardMode = !flashcardMode;
+      document.getElementById('flashcardBtn').textContent = flashcardMode ? '📖 Study Mode (Show All)' : '👁 Flashcard Mode';
+      document.querySelectorAll('.q-card').forEach(card => {
+        card.querySelector('.q-answer').classList.toggle('hidden', flashcardMode);
+        card.querySelector('.reveal-btn').classList.toggle('hidden', !flashcardMode);
+      });
+    }
+
+    function toggleSingleAnswer(num) {
+      const card = document.getElementById(`q-${num}`);
+      const ans = card.querySelector('.q-answer');
+      const rev = card.querySelector('.reveal-btn');
+      const hidden = ans.classList.toggle('hidden');
+      rev.classList.toggle('hidden', !hidden);
+    }
+
+    function copyTextToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); }
+      catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function copyCodeBlock(btn) { copyTextToClipboard(btn.closest('.code-container').querySelector('pre code').textContent, 'Java snippet copied!'); }
+    function copyMermaid(btn) { copyTextToClipboard(btn.closest('.diagram-card').querySelector('.mermaid-source').textContent.trim(), 'Mermaid source copied!'); }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      document.getElementById('modalTitle').textContent = card.querySelector('.diagram-header span').textContent;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = card.querySelector('.diagram-render').innerHTML;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) { svgEl.style.width = '100%'; svgEl.style.maxWidth = '900px'; svgEl.style.height = 'auto'; }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('java_ex_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('java_ex_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#f43f5e',
+          lineColor: '#94a3b8'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#e11d48',
+          lineColor: '#475569'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        try {
+          const { svg } = await mermaid.render(`ex-mmd-${seed}-${idx++}`, srcEl.textContent.trim());
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+      const bar = document.getElementById('scrollProgressBar');
+      const txt = document.getElementById('scrollPercentText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+
+      const btn = document.getElementById('backToTopBtn');
+      const show = scrollTop > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+    }
+
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress);
+
+    // Bootstrap
+    renderAllSections();
+    renderTop25AndChecklist();
+    renderTraceStep();
+    renderPredictor();
+    updateMasteredUI();
+    initTheme();
+    updateScrollProgress();
+
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code').forEach(el => hljs.highlightElement(el));
+    }
+  </script>
+</body>
+</html>
