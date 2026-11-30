@@ -1,145 +1,94 @@
-# Greedy Algorithms — Learning Roadmap
+# Greedy Algorithms Learning Path
 
-I'd suggest learning **Greedy Algorithms** in the following order.
+## LEVEL 1 — Greedy Fundamentals
 
----
-
-# Level 1 — Understand the Intuition
-
-Before solving problems, understand **what Greedy is and why it works**.
-
-1. What is Greedy?
-2. Greedy vs DP
-3. When does Greedy work?
-4. How to identify Greedy problems
-5. How to prove a Greedy choice
+- Activity Selection ⭐⭐⭐⭐⭐
+- Assign Cookies ⭐⭐⭐⭐
+- Lemonade Change ⭐⭐⭐⭐
+- Best Time to Buy/Sell Stock II ⭐⭐⭐⭐
+- Can Place Flowers ⭐⭐⭐
 
 ---
 
-# Level 2 — Basic Problems
+## LEVEL 2 — Sorting + Greedy
 
-Start with simple problems to understand the Greedy approach.
-
-1. Activity Selection
-2. Assign Cookies
-3. Lemonade Change
-4. Best Time to Buy and Sell Stock
-5. Can Place Flowers
+- Fractional Knapsack ⭐⭐⭐⭐⭐
+- Maximum Units on a Truck ⭐⭐⭐⭐
+- Minimum Arrows to Burst Balloons ⭐⭐⭐⭐⭐
+- Non-overlapping Intervals ⭐⭐⭐⭐⭐
 
 ---
 
-# Level 3 — Sorting + Greedy
+## LEVEL 3 — Greedy + Two Pointers
 
-Learn how **sorting** helps us make the correct Greedy choice.
-
-1. Fractional Knapsack
-2. Maximum Units on a Truck
-3. Minimum Number of Arrows to Burst Balloons
-4. Non-overlapping Intervals
-5. Minimum Platforms
+- Boats to Save People ⭐⭐⭐⭐⭐
+- Bag of Tokens ⭐⭐⭐⭐
 
 ---
 
-# Level 4 — Advanced Greedy
+## LEVEL 4 — Interval Problems
 
-Now move to problems where the Greedy decision is less obvious.
-
-1. Jump Game
-2. Jump Game II
-3. Gas Station
-4. Task Scheduler
-5. Partition Labels
-6. Merge Triplets
-7. Huffman Coding
+- Merge Intervals ⭐⭐⭐⭐⭐
+- Insert Interval ⭐⭐⭐⭐⭐
+- Meeting Rooms ⭐⭐⭐⭐
+- Range Covering / Minimum Taps ⭐⭐⭐⭐⭐
 
 ---
 
-# Level 5 — Greedy + Heap
+## LEVEL 5 — Reachability / Running Greedy
 
-Combine **Greedy + Priority Queue / Heap**.
-
-1. Meeting Rooms
-2. Meeting Rooms II
-3. IPO
-4. Minimum Cost to Connect Sticks
-5. Huffman Coding
-
-
+- Jump Game ⭐⭐⭐⭐⭐
+- Jump Game II ⭐⭐⭐⭐⭐
+- Gas Station ⭐⭐⭐⭐⭐
 
 ---
 
-# Complete Learning Path
+## LEVEL 6 — Greedy + Heap
 
-```text
-LEVEL 1
-Greedy Intuition
-    ↓
-Understand Greedy
-    ↓
-Greedy vs DP
-    ↓
-When Greedy Works
-    ↓
-Identify Greedy Problems
-    ↓
-Prove Greedy Choice
-    ↓
+- Meeting Rooms II ⭐⭐⭐⭐⭐
+- Connect Sticks / Connect Ropes ⭐⭐⭐⭐⭐
+- IPO ⭐⭐⭐⭐⭐
+- Furthest Building You Can Reach ⭐⭐⭐⭐⭐
 
-LEVEL 2
-Basic Greedy Problems
-    ↓
-Activity Selection
-    ↓
-Assign Cookies
-    ↓
-Lemonade Change
-    ↓
-Best Time to Buy and Sell Stock
-    ↓
-Can Place Flowers
-    ↓
+---
 
-LEVEL 3
-Sorting + Greedy
-    ↓
-Fractional Knapsack
-    ↓
-Maximum Units on a Truck
-    ↓
-Minimum Arrows
-    ↓
-Non-overlapping Intervals
-    ↓
-Minimum Platforms
-    ↓
+## LEVEL 7 — Scheduling + Frequency
 
-LEVEL 4
-Advanced Greedy
-    ↓
-Jump Game
-    ↓
-Jump Game II
-    ↓
-Gas Station
-    ↓
-Task Scheduler
-    ↓
-Partition Labels
-    ↓
-Merge Triplets
-    ↓
-Huffman Coding
-    ↓
+- Task Scheduler ⭐⭐⭐⭐⭐
+- Job Sequencing with Deadlines ⭐⭐⭐⭐⭐
+- Hand of Straights ⭐⭐⭐⭐
+- Partition Labels ⭐⭐⭐⭐⭐
 
-LEVEL 5
-Greedy + Heap
-    ↓
-Meeting Rooms
-    ↓
-Meeting Rooms II
-    ↓
-IPO
-    ↓
-Minimum Cost to Connect Sticks
-    ↓
-Huffman Coding
+---
+
+## LEVEL 8 — Advanced Greedy
+
+- Huffman Coding ⭐⭐⭐⭐⭐
+- Candy ⭐⭐⭐⭐⭐
+- Remove K Digits ⭐⭐⭐⭐⭐
+- Queue Reconstruction by Height ⭐⭐⭐⭐⭐
+- Maximum Length of Pair Chain ⭐⭐⭐⭐
+- Reorganize String ⭐⭐⭐⭐⭐
+
+---
+
+## LEVEL 9 — Greedy vs DP / Recognition
+
+- Coin Change — why greedy fails
+- 0/1 Knapsack — why greedy fails
+- Fractional Knapsack — why greedy works
+- Jump Game — why greedy works
+- House Robber — why greedy is not enough
+
+---
+
+## LEVEL 10 — Interview Revision
+
+- Sorting + Greedy
+- Interval Greedy
+- Two Pointer Greedy
+- Heap + Greedy
+- Scheduling Greedy
+- Range Greedy
+- Stack + Greedy
+- Greedy vs DP

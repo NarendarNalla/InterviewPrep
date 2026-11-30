@@ -1,1087 +1,320 @@
 
-# Angular 18 + RxJS — Complete Learning & Interview Preparation Guide
+# Angular 18 + RxJS — Interview Preparation Guide
 
-**Target:** 5+ Years Experience | Senior Full Stack Developer
-**Framework:** Angular 18
-**Reactive Library:** RxJS 7+
-**Example Application:** Employee Management Portal
+**Target:** 5+ Years Experience | Senior Full Stack Developer  
+**Framework:** Angular 18 | **RxJS:** 7+  
+**Example Domain:** Employee Management Portal
 
----
+> Scope: Core RxJS concepts, important operators, Angular integration, and interview Q&A. Lower-priority operator details and repetitive examples have been omitted.
 
-# TABLE OF CONTENTS
+## Table of Contents
 
-1. Introduction to Reactive Programming
-2. What is RxJS?
-3. Why RxJS in Angular?
-4. Synchronous vs Asynchronous Programming
-5. Push vs Pull Model
-6. Observable Fundamentals
-7. Observable Creation
-8. Observable Execution and Subscription
-9. Observer
-10. Subscription
-11. Observable vs Promise
-12. Cold vs Hot Observables
-13. Observable Lifecycle
-14. Operators Fundamentals
-15. Creation Operators
-16. Transformation Operators
-17. Filtering Operators
-18. Combination Operators
-19. Higher-Order Observables
-20. Higher-Order Mapping Operators
-21. switchMap
-22. mergeMap
-23. concatMap
-24. exhaustMap
-25. switchMap vs mergeMap vs concatMap vs exhaustMap
-26. Error Handling Operators
-27. Utility Operators
-28. Multicasting
-29. Subjects
-30. BehaviorSubject
-31. ReplaySubject
-32. AsyncSubject
-33. Subject vs BehaviorSubject vs ReplaySubject
-34. Sharing and shareReplay
-35. forkJoin
-36. combineLatest
-37. zip
-38. merge
-39. concat
-40. race
-41. startWith and withLatestFrom
-42. debounceTime and distinctUntilChanged
-43. retry and retryWhen
-44. catchError and finalize
-45. take, takeUntil and takeUntilDestroyed
-46. RxJS Schedulers
-47. Marble Diagrams
-48. RxJS with Angular Components
-49. RxJS with HttpClient
-50. Reactive Forms with RxJS
-51. Search Autocomplete Implementation
-52. State Management Using RxJS
-53. Memory Leaks and Subscription Management
-54. Async Pipe
-55. Signals vs RxJS
-56. RxJS Performance Optimization
-57. Real-World Employee Management Implementation
-58. Common RxJS Mistakes
-59. Senior-Level Interview Questions
-60. Scenario-Based Interview Questions
-61. Practical Coding Problems
-62. Final Revision Checklist
+1. [Reactive Programming and RxJS](#1-reactive-programming-and-rxjs)
+2. [Observable Fundamentals](#2-observable-fundamentals)
+3. [Observable vs Promise](#3-observable-vs-promise)
+4. [Cold vs Hot Observables](#4-cold-vs-hot-observables)
+5. [Operators and `pipe`](#5-operators-and-pipe)
+6. [Essential Operators](#6-essential-operators)
+7. [Higher-Order Mapping Operators](#7-higher-order-mapping-operators)
+8. [Combining Streams](#8-combining-streams)
+9. [Subjects and Multicasting](#9-subjects-and-multicasting)
+10. [Error Handling and Cleanup](#10-error-handling-and-cleanup)
+11. [RxJS in Angular](#11-rxjs-in-angular)
+12. [Search Autocomplete Example](#12-search-autocomplete-example)
+13. [Signals vs RxJS](#13-signals-vs-rxjs)
+14. [Senior-Level Interview Questions and Answers](#14-senior-level-interview-questions-and-answers)
+15. [Scenario-Based Questions and Answers](#15-scenario-based-questions-and-answers)
+16. [Practical Coding Questions](#16-practical-coding-questions)
+17. [Revision Checklist](#17-revision-checklist)
 
 ---
 
-# 1. INTRODUCTION TO REACTIVE PROGRAMMING
+## 1. Reactive Programming and RxJS
 
-## 1.1 What is Reactive Programming?
+### What is reactive programming?
 
-Reactive programming is a programming paradigm focused on handling asynchronous data streams and reacting to changes over time.
+Reactive programming is a programming approach in which code responds to values or events as they occur over time. Instead of repeatedly checking whether something changed, a consumer subscribes to a source and reacts to its notifications.
 
-Instead of manually checking whether data has changed, we subscribe to a stream and react whenever new data is emitted.
+Typical examples include:
 
-Examples:
-
-- HTTP API responses
-- Button clicks
+- HTTP responses
 - Search input changes
+- Reactive form value changes
+- Button clicks
 - WebSocket messages
-- Form value changes
-- Real-time notifications
-- File upload progress
+- Router events
 
-### Traditional Approach
+For example, an employee search field can react to every input change, wait until typing pauses, and request the latest matching employees.
 
-```typescript
-const employees = getEmployees();
+### What is RxJS?
 
-console.log(employees);
-```
+RxJS (Reactive Extensions for JavaScript) is a library for composing asynchronous and event-based operations using Observables and operators.
 
-### Reactive Approach
+Its key concepts are:
 
-```typescript
-employeeService.getEmployees().subscribe({
-  next: employees => console.log(employees),
-  error: error => console.error(error)
-});
-```
+- **Observable:** Produces notifications over time.
+- **Observer:** Receives those notifications.
+- **Subscription:** Represents an active execution and allows unsubscription.
+- **Operator:** Transforms, filters, combines, or controls a stream.
+- **Subject:** Acts as both an Observable and an Observer.
+- **Scheduler:** Controls when scheduled work executes.
 
-## 1.2 Real-World Example
+### Why is RxJS important in Angular?
 
-Consider an employee search box.
+Angular uses RxJS in several areas:
 
-Whenever the user types:
-
-1. Capture the input.
-2. Wait for the user to stop typing.
-3. Ignore duplicate search terms.
-4. Cancel the previous search request if necessary.
-5. Send the latest HTTP request.
-6. Display the result.
-
-RxJS makes this workflow easier to implement.
-
----
-
-# 2. WHAT IS RxJS?
-
-RxJS stands for Reactive Extensions for JavaScript.
-
-It is a library used to work with asynchronous and event-based data streams.
-
-Core concepts:
-
-1. Observable
-2. Observer
-3. Subscription
-4. Operators
-5. Subject
-6. Scheduler
-
-Install:
-
-```bash
-npm install rxjs
-```
-
-Import:
-
-```typescript
-import { Observable, Subject, BehaviorSubject } from 'rxjs';
-
-import {
-  map,
-  filter,
-  switchMap,
-  debounceTime,
-  catchError
-} from 'rxjs/operators';
-```
-
-Note: RxJS operators can also be imported directly from `rxjs` in modern RxJS versions.
-
----
-
-# 3. WHY RxJS IN ANGULAR?
-
-Angular uses RxJS extensively.
-
-| Angular Feature | RxJS Usage |
+| Angular feature | Typical RxJS use |
 |---|---|
-| HttpClient | HTTP responses |
-| Reactive Forms | valueChanges |
-| Router | Router events |
-| Search | debounceTime and switchMap |
-| Event Handling | fromEvent |
-| Component Communication | Subject |
-| State Management | BehaviorSubject |
-| WebSockets | WebSocketSubject |
-| Async Pipe | Observable subscription |
+| `HttpClient` | HTTP request and response streams |
+| Reactive Forms | `valueChanges` and `statusChanges` |
+| Router | Navigation and router event streams |
+| Search | Debouncing and switching requests |
+| Async Pipe | Subscribing to and displaying Observable values |
+| WebSockets | Receiving ongoing event streams |
 
-Example:
-
-```typescript
-this.http.get<Employee[]>('/api/employees')
-  .subscribe(employees => {
-    console.log(employees);
-  });
-```
+RxJS is especially useful when multiple asynchronous events must be combined or coordinated.
 
 ---
 
-# 4. SYNCHRONOUS VS ASYNCHRONOUS PROGRAMMING
+## 2. Observable Fundamentals
 
-## 4.1 Synchronous
+### What is an Observable?
 
-Operations execute one after another.
-
-```typescript
-console.log('Start');
-
-console.log('Middle');
-
-console.log('End');
-```
-
-Output:
-
-```text
-Start
-Middle
-End
-```
-
-## 4.2 Asynchronous
-
-Operations can complete later without blocking the current execution.
-
-```typescript
-console.log('Start');
-
-setTimeout(() => {
-  console.log('Middle');
-}, 1000);
-
-console.log('End');
-```
-
-Output:
-
-```text
-Start
-End
-Middle
-```
-
-RxJS helps manage asynchronous operations and event streams.
-
----
-
-# 5. PUSH VS PULL MODEL
-
-## Pull Model
-
-The consumer requests data when required.
-
-Examples:
-
-- Function calls
-- Iterator.next()
-
-## Push Model
-
-The producer notifies the consumer when data becomes available.
-
-Examples:
-
-- Observable
-- Event listeners
-- Promise resolution
-
-Important:
-
-An Observable is a lazy push-based collection of multiple values over time.
-
-A Promise is an eager computation that settles once with a value or error.
-
----
-
-# 6. OBSERVABLE FUNDAMENTALS
-
-## 6.1 What is an Observable?
-
-An Observable represents a stream of data that can emit:
-
-1. Zero or more values.
-2. An error.
-3. A completion notification.
-
-Example:
+An Observable represents a potentially asynchronous stream that can emit zero or more values over time, followed by either completion or an error.
 
 ```typescript
 import { Observable } from 'rxjs';
 
-const employeeObservable = new Observable<number>(
-  subscriber => {
+const employeeIds$ = new Observable<number>(subscriber => {
+  subscriber.next(101);
+  subscriber.next(102);
+  subscriber.next(103);
+  subscriber.complete();
+});
 
-    subscriber.next(101);
-
-    subscriber.next(102);
-
-    subscriber.next(103);
-
-    subscriber.complete();
-
-  }
-);
-```
-
-Subscribe:
-
-```typescript
-employeeObservable.subscribe({
-  next: value => console.log(value),
+employeeIds$.subscribe({
+  next: id => console.log(id),
   error: error => console.error(error),
   complete: () => console.log('Completed')
 });
 ```
 
-Output:
+An Observable can emit:
 
-```text
-101
-102
-103
-Completed
-```
+1. **`next(value)`** — delivers a value.
+2. **`error(error)`** — terminates the stream with an error.
+3. **`complete()`** — terminates the stream successfully.
 
-## 6.2 Observable Notification Types
+After an Observable errors or completes, it cannot emit further notifications.
 
-| Notification | Purpose |
-|---|---|
-| next() | Emit a value |
-| error() | Emit an error and terminate |
-| complete() | Complete the stream |
+### What is an Observer?
 
-Important:
-
-After error or complete, an Observable cannot emit further notifications.
-
-## 6.3 Creating an Observable
+An Observer is the object that receives an Observable’s notifications. It can define `next`, `error`, and `complete` callbacks.
 
 ```typescript
-const observable = new Observable<number>(subscriber => {
+const observer = {
+  next: (value: number) => console.log(value),
+  error: (error: unknown) => console.error(error),
+  complete: () => console.log('Completed')
+};
 
-  subscriber.next(10);
-
-  subscriber.next(20);
-
-  subscriber.next(30);
-
-  subscriber.complete();
-
-});
+employeeIds$.subscribe(observer);
 ```
 
-## 6.4 Lazy Execution
+### What is a Subscription?
 
-Observable execution starts when someone subscribes.
-
-```typescript
-const observable = new Observable<number>(subscriber => {
-
-  console.log('Observable executed');
-
-  subscriber.next(100);
-
-});
-
-console.log('Before subscription');
-
-observable.subscribe(value => console.log(value));
-```
-
-Output:
-
-```text
-Before subscription
-Observable executed
-100
-```
-
-Each subscription to a normal cold Observable generally starts an independent execution.
-
----
-
-# 7. OBSERVABLE CREATION OPERATORS
-
-Creation operators create Observables from different data sources.
-
-## 7.1 of()
-
-Creates an Observable from supplied values.
-
-```typescript
-import { of } from 'rxjs';
-
-of(10, 20, 30).subscribe(value => {
-  console.log(value);
-});
-```
-
-Output:
-
-```text
-10
-20
-30
-```
-
-## 7.2 from()
-
-Converts an iterable, Promise, or other supported input into an Observable.
-
-```typescript
-import { from } from 'rxjs';
-
-const numbers = [10, 20, 30];
-
-from(numbers).subscribe(value => {
-  console.log(value);
-});
-```
-
-Promise:
-
-```typescript
-const promise = Promise.resolve('Success');
-
-from(promise).subscribe(value => {
-  console.log(value);
-});
-```
-
-## 7.3 interval()
-
-Emits sequential numbers at a specified interval.
+A Subscription represents an active Observable execution. Calling `unsubscribe()` stops that subscriber from receiving further notifications and runs applicable teardown logic.
 
 ```typescript
 import { interval } from 'rxjs';
 
-interval(1000).subscribe(value => {
+const subscription = interval(1000).subscribe(value => {
   console.log(value);
 });
+
+setTimeout(() => subscription.unsubscribe(), 5000);
 ```
 
-Output:
+Unsubscription does not guarantee that every underlying operation is cancelled. Cancellation depends on the Observable’s implementation and its teardown behavior.
 
-```text
-0
-1
-2
-3
-...
-```
+### Why are Observables described as lazy?
 
-## 7.4 timer()
-
-Emits after a specified delay.
+A normal Observable does not begin its execution until it is subscribed to. Each subscription to a cold Observable generally starts a separate execution.
 
 ```typescript
-import { timer } from 'rxjs';
+import { Observable } from 'rxjs';
 
-timer(3000).subscribe(() => {
-  console.log('Executed after 3 seconds');
+const source$ = new Observable<number>(subscriber => {
+  console.log('Execution started');
+  subscriber.next(Math.random());
 });
+
+console.log('Before subscribe');
+
+source$.subscribe(console.log);
+source$.subscribe(console.log);
 ```
 
-## 7.5 fromEvent()
+The producer runs once for each subscription, so the two subscriptions can receive different random values.
 
-Creates an Observable from DOM events.
+### What does “push-based” mean?
 
-```typescript
-import { fromEvent } from 'rxjs';
+In a push model, the producer notifies the consumer when a value is available. The consumer does not need to request each value individually.
 
-const button = document.querySelector('button')!;
+An Observable is commonly described as a lazy, push-based stream. A function call, by comparison, usually returns a value when the consumer calls it.
 
-fromEvent(button, 'click').subscribe(() => {
-  console.log('Button clicked');
-});
-```
+---
 
-## 7.6 range()
+## 3. Observable vs Promise
 
-```typescript
-import { range } from 'rxjs';
+| Observable | Promise |
+|---|---|
+| Can emit multiple values over time | Settles once with a value or rejection |
+| Usually lazy until subscribed | Starts when the Promise is created |
+| Supports operators for stream composition | Uses methods such as `then` and `catch` |
+| Supports unsubscription | Native Promise has no built-in cancellation |
+| Can represent events and ongoing streams | Best suited to one eventual result |
 
-range(1, 5).subscribe(value => {
-  console.log(value);
-});
-```
+**Use a Promise** when one eventual result is needed.
 
-Output:
+**Use an Observable** when handling multiple values, event streams, cancellation, or stream composition.
 
-```text
-1
-2
-3
-4
-5
-```
+An Observable can emit synchronously or asynchronously. Do not assume every Observable is asynchronous.
 
-## 7.7 defer()
+---
 
-Creates an Observable lazily for each subscription.
+## 4. Cold vs Hot Observables
+
+### Cold Observable
+
+A cold Observable generally starts its producer separately for each subscriber.
+
+Examples include `of()` and typical `HttpClient` request Observables.
 
 ```typescript
 import { defer, of } from 'rxjs';
 
-const observable = defer(() => {
-
-  console.log('Observable created');
-
+const employee$ = defer(() => {
+  console.log('Request-like execution');
   return of(Math.random());
-
-});
-```
-
-Useful when a value or request must be generated separately for each subscription.
-
-## 7.8 throwError()
-
-Creates an Observable that immediately errors when subscribed.
-
-```typescript
-import { throwError } from 'rxjs';
-
-throwError(() => new Error('Something went wrong'))
-  .subscribe({
-    error: error => console.error(error.message)
-  });
-```
-
-## 7.9 EMPTY
-
-Returns an Observable that completes immediately without emitting values.
-
-```typescript
-import { EMPTY } from 'rxjs';
-
-EMPTY.subscribe({
-  next: value => console.log(value),
-  complete: () => console.log('Completed')
-});
-```
-
-## 7.10 NEVER
-
-Creates an Observable that never emits and never completes.
-
-```typescript
-import { NEVER } from 'rxjs';
-```
-
----
-
-# 8. OBSERVABLE EXECUTION AND SUBSCRIPTION
-
-## 8.1 Subscribe()
-
-Subscribe activates the Observable execution.
-
-```typescript
-observable.subscribe({
-  next: value => console.log(value),
-  error: error => console.error(error),
-  complete: () => console.log('Done')
-});
-```
-
-Short form:
-
-```typescript
-observable.subscribe(value => {
-  console.log(value);
-});
-```
-
-Use the object form when you need to handle error and completion notifications.
-
-## 8.2 Multiple Subscriptions
-
-```typescript
-const observable = new Observable<number>(subscriber => {
-
-  console.log('Execution started');
-
-  subscriber.next(Math.random());
-
 });
 
-observable.subscribe(value => console.log(value));
-
-observable.subscribe(value => console.log(value));
+employee$.subscribe(console.log);
+employee$.subscribe(console.log);
 ```
 
-A normal cold Observable executes separately for each subscription.
+Each subscription invokes the producer independently.
 
----
+### Hot Observable
 
-# 9. OBSERVER
+A hot Observable can emit independently of an individual subscriber. Subscribers observe emissions that occur while they are subscribed.
 
-An Observer defines callbacks for handling Observable notifications.
+Examples include Subjects and DOM event streams.
 
-Structure:
-
-```typescript
-const observer = {
-
-  next: (value: number) => {
-    console.log(value);
-  },
-
-  error: (error: unknown) => {
-    console.error(error);
-  },
-
-  complete: () => {
-    console.log('Completed');
-  }
-
-};
-```
-
-Subscribe:
-
-```typescript
-observable.subscribe(observer);
-```
-
-Observer methods:
-
-- next
-- error
-- complete
-
----
-
-# 10. SUBSCRIPTION
-
-A Subscription represents an active Observable execution and provides a way to dispose of it.
-
-Example:
-
-```typescript
-const subscription = interval(1000).subscribe(value => {
-
-  console.log(value);
-
-});
-
-setTimeout(() => {
-
-  subscription.unsubscribe();
-
-}, 5000);
-```
-
-Important:
-
-Unsubscribing stops delivery to that subscriber and executes registered teardown logic where applicable.
-
-It does not necessarily cancel every underlying operation. Cancellation depends on the Observable implementation.
-
----
-
-# 11. OBSERVABLE VS PROMISE
-
-| Observable | Promise |
-|---|---|
-| Can emit multiple values | Settles once |
-| Lazy by default | Eager once created |
-| Can unsubscribe | No native unsubscribe |
-| Supports operators | Supports then/catch/finally |
-| Supports cancellation through teardown when implemented | Native Promise cannot be cancelled |
-| Can be synchronous or asynchronous | Resolution is asynchronous in its notification behavior |
-| Supports multiple subscriptions | Shares one settled result |
-
-Example Observable:
-
-```typescript
-of(10, 20, 30).subscribe(console.log);
-```
-
-Example Promise:
-
-```typescript
-Promise.resolve(10).then(console.log);
-```
-
-When to use:
-
-- Promise: One eventual result.
-- Observable: Multiple values, event streams, cancellation, or stream composition.
-
----
-
-# 12. COLD VS HOT OBSERVABLES
-
-## 12.1 Cold Observable
-
-Each subscriber receives an independent execution.
-
-Example:
-
-```typescript
-const observable = new Observable<number>(subscriber => {
-
-  console.log('Producer started');
-
-  subscriber.next(Math.random());
-
-});
-
-observable.subscribe(console.log);
-
-observable.subscribe(console.log);
-```
-
-The producer executes twice.
-
-Examples:
-
-- of()
-- from()
-- Typical HttpClient requests
-
-## 12.2 Hot Observable
-
-The producer can emit independently of individual subscriptions.
-
-Subscribers observe emissions occurring while they are subscribed.
-
-Examples:
-
-- Subject
-- DOM events
-- Shared event streams
-
-## 12.3 Comparison
+### Main difference
 
 | Cold | Hot |
 |---|---|
-| Producer starts per subscription | Producer can exist independently |
-| Independent execution | Shared producer |
-| Subscriber may trigger production | Subscriber observes ongoing production |
-| Example: HTTP Observable | Example: Subject |
+| Execution is typically started per subscriber | Producer may already be active |
+| Subscribers can have independent executions | Subscribers may share one producer |
+| Example: typical HTTP Observable | Example: Subject |
 
 ---
 
-# 13. OBSERVABLE LIFECYCLE
+## 5. Operators and `pipe`
 
-```text
-Create Observable
-       |
-       v
-   Subscribe
-       |
-       v
-   Execution
-       |
-       v
-  Emit next()
-       |
-       v
- More Values?
-    /       \
-  Yes        No
-   |          |
-   v          v
- Emit      Complete
-   |
-   v
- Error?
-   |
-   v
- Terminate
-```
+### What is an RxJS operator?
 
-An Observable terminates through either completion or error.
-
-Unsubscription is another way to stop observing an execution.
-
----
-
-# 14. RXJS OPERATORS FUNDAMENTALS
-
-## 14.1 What is an Operator?
-
-An operator is a function used to transform, filter, combine, or control Observable streams.
-
-Example:
+An operator is a function that works with an Observable to transform values, filter emissions, combine streams, or control subscription behavior.
 
 ```typescript
-import { of, map, filter } from 'rxjs';
+import { of, filter, map } from 'rxjs';
 
-of(1, 2, 3, 4, 5)
-  .pipe(
-    filter(value => value % 2 === 0),
-    map(value => value * 10)
-  )
-  .subscribe(console.log);
+of(1, 2, 3, 4, 5).pipe(
+  filter(value => value % 2 === 0),
+  map(value => value * 10)
+).subscribe(console.log);
+
+// 20
+// 40
 ```
 
-Output:
+### What does `pipe()` do?
 
-```text
-20
-40
-```
-
-## 14.2 pipe()
-
-pipe() combines operators into an Observable processing pipeline.
+`pipe()` applies operators in order and returns a new Observable representing the resulting pipeline.
 
 ```typescript
-observable.pipe(
-  operator1(),
-  operator2(),
-  operator3()
+source$.pipe(
+  operatorOne(),
+  operatorTwo(),
+  operatorThree()
 );
 ```
 
-Operators are applied in order.
+The order matters: each operator receives the output of the operator before it.
 
 ---
 
-# 15. TRANSFORMATION OPERATORS
+## 6. Essential Operators
 
-## 15.1 map()
+### `map()`
 
 Transforms each emitted value.
 
 ```typescript
-import { of, map } from 'rxjs';
-
-of(1, 2, 3)
-  .pipe(
-    map(value => value * 10)
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-10
-20
-30
-```
-
-Employee example:
-
-```typescript
 employees$.pipe(
-  map(employees =>
-    employees.map(employee => employee.name)
-  )
+  map(employees => employees.map(employee => employee.name))
 );
 ```
 
-Use cases:
+Use it to extract fields, reshape API responses, or calculate derived values.
 
-- Extract properties.
-- Transform API responses.
-- Convert data structures.
-- Calculate derived values.
+### `filter()`
 
-## 15.2 pluck()
-
-Historically used to extract nested properties.
-
-Prefer map() in modern RxJS code.
+Emits only values that satisfy a condition.
 
 ```typescript
-employees$.pipe(
-  map(response => response.employee.name)
+employeeIds$.pipe(
+  filter(id => id > 100)
 );
 ```
 
-## 15.3 scan()
+### `tap()`
 
-Maintains an accumulated value over time.
-
-```typescript
-import { of, scan } from 'rxjs';
-
-of(1, 2, 3, 4)
-  .pipe(
-    scan((total, value) => total + value, 0)
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-1
-3
-6
-10
-```
-
-Use cases:
-
-- Running totals.
-- Counters.
-- Stateful stream transformations.
-- Event-driven state management.
-
-## 15.4 reduce()
-
-Accumulates values and emits only the final accumulated result when the source completes.
+Performs a side effect without changing the emitted value. It is useful for logging, diagnostics, or observing a pipeline.
 
 ```typescript
-of(1, 2, 3, 4)
-  .pipe(
-    reduce((total, value) => total + value, 0)
-  )
-  .subscribe(console.log);
+employees$.pipe(
+  tap(employees => console.log('Received:', employees)),
+  map(employees => employees.length)
+);
 ```
 
-Output:
+Avoid putting essential business transformations inside `tap()`.
 
-```text
-10
-```
+### `debounceTime()`
 
-Difference:
+Waits for a period of silence before emitting the latest value. If another value arrives during the wait, the timer restarts.
 
-| scan | reduce |
-|---|---|
-| Emits every accumulated result | Emits final result only |
-| Useful for ongoing streams | Useful for finite streams |
-
-## 15.5 switchAll()
-
-Subscribes to the latest inner Observable and unsubscribes from the previous one.
+Common use: search input, where an API call should happen after the user pauses typing.
 
 ```typescript
-import { of, interval, switchAll, map, take } from 'rxjs';
-
-of(1, 2)
-  .pipe(
-    map(() => interval(500).pipe(take(3))),
-    switchAll()
-  )
-  .subscribe(console.log);
+searchControl.valueChanges.pipe(
+  debounceTime(300)
+);
 ```
 
----
+### `distinctUntilChanged()`
 
-# 16. FILTERING OPERATORS
-
-## 16.1 filter()
-
-Emits values satisfying a condition.
+Suppresses a value when it is equal to the immediately previous emitted value.
 
 ```typescript
-of(1, 2, 3, 4, 5)
-  .pipe(
-    filter(value => value > 2)
-  )
-  .subscribe(console.log);
+searchControl.valueChanges.pipe(
+  distinctUntilChanged()
+);
 ```
 
-Output:
-
-```text
-3
-4
-5
-```
-
-## 16.2 take()
-
-Takes the first N emissions and completes.
-
-```typescript
-interval(1000)
-  .pipe(
-    take(3)
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-0
-1
-2
-```
-
-## 16.3 takeLast()
-
-Emits the last N values when the source completes.
-
-```typescript
-of(1, 2, 3, 4, 5)
-  .pipe(
-    takeLast(2)
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-4
-5
-```
-
-## 16.4 first()
-
-Emits the first matching value and completes.
-
-```typescript
-of(10, 20, 30)
-  .pipe(
-    first(value => value > 15)
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-20
-```
-
-## 16.5 last()
-
-Emits the last value when the source completes.
-
-```typescript
-of(10, 20, 30)
-  .pipe(
-    last()
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-30
-```
-
-## 16.6 distinct()
-
-Prevents previously emitted values from being emitted again.
-
-```typescript
-of(1, 2, 1, 3, 2)
-  .pipe(
-    distinct()
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-1
-2
-3
-```
-
-## 16.7 distinctUntilChanged()
-
-Emits a value only when it differs from the immediately previous value.
-
-```typescript
-of(1, 1, 2, 2, 3, 1)
-  .pipe(
-    distinctUntilChanged()
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-1
-2
-3
-1
-```
-
-For objects:
+For objects, the default comparison is reference-based. Supply a comparator when equality should be based on a property:
 
 ```typescript
 employees$.pipe(
@@ -1091,1757 +324,507 @@ employees$.pipe(
 );
 ```
 
-## 16.8 skip()
+### `take()`
 
-Skips the first N values.
-
-```typescript
-of(1, 2, 3, 4)
-  .pipe(
-    skip(2)
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-3
-4
-```
-
-## 16.9 skipWhile()
-
-Skips values while a condition is true.
+Emits a specified number of values and then completes.
 
 ```typescript
-of(1, 2, 3, 4, 5)
-  .pipe(
-    skipWhile(value => value < 3)
-  )
-  .subscribe(console.log);
+source$.pipe(take(3));
 ```
 
-## 16.10 takeWhile()
+### `takeUntil()`
 
-Emits values while a condition is true.
-
-```typescript
-of(1, 2, 3, 4, 5)
-  .pipe(
-    takeWhile(value => value < 4)
-  )
-  .subscribe(console.log);
-```
-
-## 16.11 ignoreElements()
-
-Ignores next notifications but passes error and completion notifications.
+Completes the source when another Observable emits. It has historically been used for component teardown.
 
 ```typescript
-of(1, 2, 3)
-  .pipe(
-    ignoreElements()
-  )
-  .subscribe({
-    complete: () => console.log('Completed')
-  });
-```
+private destroy$ = new Subject<void>();
 
----
-
-# 17. HIGHER-ORDER OBSERVABLES
-
-## 17.1 What is a Higher-Order Observable?
-
-An Observable that emits other Observables.
-
-Example:
-
-```typescript
-const higherOrderObservable = of(
-  of(1, 2),
-  of(3, 4)
-);
-```
-
-To work with inner Observables, use flattening operators.
-
-Important operators:
-
-1. switchMap
-2. mergeMap
-3. concatMap
-4. exhaustMap
-5. switchAll
-6. mergeAll
-7. concatAll
-
----
-
-# 18. SWITCHMAP
-
-switchMap maps each source emission to an inner Observable and switches to the latest inner Observable.
-
-It unsubscribes from the previous inner Observable.
-
-Example:
-
-```typescript
-import { of, switchMap } from 'rxjs';
-
-of(1, 2, 3)
-  .pipe(
-    switchMap(id =>
-      of(`Employee ${id}`)
-    )
-  )
-  .subscribe(console.log);
-```
-
-Real-world HTTP example:
-
-```typescript
-searchControl.valueChanges.pipe(
-
-  debounceTime(300),
-
-  distinctUntilChanged(),
-
-  switchMap(searchTerm =>
-    this.employeeService.searchEmployees(searchTerm)
-  )
-
-).subscribe(employees => {
-
-  this.employees = employees;
-
-});
-```
-
-Use cases:
-
-- Search autocomplete.
-- Latest filter request.
-- Route parameter-based API calls.
-- Latest user selection.
-
-Important:
-
-Unsubscribing from an Angular HttpClient request generally aborts the in-progress client-side request where supported.
-
-However, it does not guarantee that a server-side operation already started has been rolled back.
-
----
-
-# 19. MERGEMAP
-
-mergeMap subscribes to inner Observables concurrently.
-
-```typescript
-import { of, mergeMap, delay } from 'rxjs';
-
-of(1, 2, 3)
-  .pipe(
-    mergeMap(value =>
-      of(value * 10).pipe(delay(1000))
-    )
-  )
-  .subscribe(console.log);
-```
-
-Use cases:
-
-- Independent API calls.
-- Parallel file processing.
-- Concurrent background operations.
-
-Limit concurrency:
-
-```typescript
-from(employeeIds).pipe(
-
-  mergeMap(
-    id => this.employeeService.getEmployee(id),
-    3
-  )
-
-);
-```
-
-The second argument limits concurrent inner subscriptions to 3.
-
----
-
-# 20. CONCATMAP
-
-concatMap processes inner Observables sequentially.
-
-It waits for the previous inner Observable to complete before subscribing to the next one.
-
-```typescript
-of(1, 2, 3)
-  .pipe(
-    concatMap(value =>
-      of(value * 10).pipe(delay(1000))
-    )
-  )
-  .subscribe(console.log);
-```
-
-Use cases:
-
-- Sequential API requests.
-- Ordered data processing.
-- Saving multiple records.
-- Operations where order matters.
-
----
-
-# 21. EXHAUSTMAP
-
-exhaustMap ignores new source emissions while the current inner Observable is active.
-
-```typescript
-submitButtonClicks$.pipe(
-
-  exhaustMap(() =>
-    this.employeeService.saveEmployee(this.employee)
-  )
-
+source$.pipe(
+  takeUntil(this.destroy$)
 ).subscribe();
-```
 
-Use cases:
-
-- Prevent duplicate form submissions.
-- Avoid repeated payment requests from rapid clicks.
-- Ignore repeated actions while processing.
-
-Important: It ignores new emissions, not queues them.
-
----
-
-# 22. SWITCHMAP VS MERGEMAP VS CONCATMAP VS EXHAUSTMAP
-
-| Operator | Behavior | Previous Request | New Emission |
-|---|---|---|---|
-| switchMap | Latest only | Unsubscribed | Switches |
-| mergeMap | Concurrent | Continues | Runs concurrently |
-| concatMap | Sequential | Continues until complete | Queued |
-| exhaustMap | First active only | Continues | Ignored |
-
-### Visual Understanding
-
-```text
-switchMap:
-
-Request 1 --------X
-Request 2             --------X
-Request 3                    -------- Result 3
-
-mergeMap:
-
-Request 1 -------- Result 1
-Request 2    -------- Result 2
-Request 3       -------- Result 3
-
-concatMap:
-
-Request 1 -------- Result 1
-                         Request 2 -------- Result 2
-                                                  Request 3
-
-exhaustMap:
-
-Request 1 -------- Result 1
-Request 2 (ignored)
-Request 3 (ignored)
-```
-
-### Interview Scenarios
-
-| Scenario | Operator |
-|---|---|
-| Search autocomplete | switchMap |
-| Parallel API calls | mergeMap |
-| Sequential updates | concatMap |
-| Prevent duplicate submissions | exhaustMap |
-
----
-
-# 23. ERROR HANDLING OPERATORS
-
-## 23.1 catchError()
-
-Handles errors and returns another Observable.
-
-```typescript
-import { of, throwError, catchError } from 'rxjs';
-
-throwError(() => new Error('API failed'))
-  .pipe(
-    catchError(error => {
-
-      console.error(error);
-
-      return of('Fallback Data');
-
-    })
-  )
-  .subscribe(console.log);
-```
-
-Output:
-
-```text
-Fallback Data
-```
-
-HTTP example:
-
-```typescript
-getEmployees() {
-
-  return this.http.get<Employee[]>('/api/employees')
-    .pipe(
-      catchError(error => {
-
-        console.error(error);
-
-        return throwError(() => error);
-
-      })
-    );
-
+ngOnDestroy(): void {
+  this.destroy$.next();
+  this.destroy$.complete();
 }
 ```
 
-## 23.2 retry()
+In modern Angular, prefer `takeUntilDestroyed()` for component-owned subscriptions where appropriate.
 
-Retries the source Observable when it errors.
+### `scan()` vs `reduce()`
+
+Both accumulate values.
+
+- **`scan()`** emits every intermediate accumulated result.
+- **`reduce()`** emits only the final accumulated result when the source completes.
 
 ```typescript
-this.http.get('/api/employees').pipe(
+import { of, scan, reduce } from 'rxjs';
+
+of(1, 2, 3, 4).pipe(
+  scan((total, value) => total + value, 0)
+).subscribe(console.log);
+
+// 1, 3, 6, 10
+```
+
+```typescript
+of(1, 2, 3, 4).pipe(
+  reduce((total, value) => total + value, 0)
+).subscribe(console.log);
+
+// 10
+```
+
+---
+
+## 7. Higher-Order Mapping Operators
+
+### What is a higher-order Observable?
+
+A higher-order Observable is an Observable that emits other Observables. Higher-order mapping operators map each source value to an inner Observable and determine how those inner Observables are subscribed to.
+
+The four operators most often compared are `switchMap`, `mergeMap`, `concatMap`, and `exhaustMap`.
+
+### `switchMap()`
+
+Switches to the inner Observable created from the latest source value. It unsubscribes from the previous inner Observable.
+
+Use it when only the latest result matters, such as search autocomplete or a request based on the latest route parameter.
+
+```typescript
+searchTerms$.pipe(
+  switchMap(term => this.employeeService.searchEmployees(term))
+);
+```
+
+### `mergeMap()`
+
+Subscribes to inner Observables concurrently. Results can arrive in a different order from the source values.
+
+Use it for independent operations that can run at the same time.
+
+```typescript
+employeeIds$.pipe(
+  mergeMap(id => this.employeeService.getEmployee(id))
+);
+```
+
+A concurrency limit can be supplied:
+
+```typescript
+employeeIds$.pipe(
+  mergeMap(id => this.employeeService.getEmployee(id), 3)
+);
+```
+
+This allows at most three active inner subscriptions at once.
+
+### `concatMap()`
+
+Processes inner Observables sequentially. It waits for one inner Observable to complete before subscribing to the next.
+
+Use it when order matters, such as sequential updates.
+
+```typescript
+employeeUpdates$.pipe(
+  concatMap(update => this.employeeService.updateEmployee(update))
+);
+```
+
+### `exhaustMap()`
+
+Ignores new source emissions while the current inner Observable is active.
+
+Use it to prevent repeated submissions while a request is in progress.
+
+```typescript
+submitClicks$.pipe(
+  exhaustMap(() => this.employeeService.saveEmployee(employee))
+);
+```
+
+### Comparison
+
+| Operator | Behavior | What happens to new source values? |
+|---|---|---|
+| `switchMap` | Latest inner Observable only | Switches to the latest |
+| `mergeMap` | Concurrent inner Observables | Runs concurrently |
+| `concatMap` | Sequential inner Observables | Queues them |
+| `exhaustMap` | One active inner Observable | Ignores them while active |
+
+### How does `switchMap` cancel a previous HTTP request?
+
+When a new source value arrives, `switchMap` unsubscribes from the previous inner Observable. Angular `HttpClient` generally aborts the in-progress client-side request when its subscription is cancelled, where supported.
+
+This does **not** guarantee that the server has rolled back or stopped work it already began.
+
+---
+
+## 8. Combining Streams
+
+### `forkJoin()`
+
+Waits for all input Observables to complete, then emits their last values together.
+
+```typescript
+forkJoin({
+  employees: this.employeeService.getEmployees(),
+  departments: this.departmentService.getDepartments(),
+  roles: this.roleService.getRoles()
+});
+```
+
+Use it for independent finite requests needed together, such as loading a dashboard.
+
+If an input never completes, `forkJoin` does not emit. If an input errors, the combined Observable errors unless the error is handled.
+
+### `combineLatest()`
+
+Waits until every source has emitted at least once. After that, it emits whenever any source emits, using the latest value from each source.
+
+Use it for reactive filters or derived state.
+
+```typescript
+combineLatest([
+  searchTerm$,
+  departmentFilter$,
+  statusFilter$
+]);
+```
+
+### `zip()`
+
+Pairs values by emission position: first with first, second with second, and so on.
+
+Use it when positional pairing is the intended behavior.
+
+### `merge()`
+
+Combines emissions from multiple sources into one stream as they arrive. It does not wait for one source to finish before listening to the others.
+
+### `concat()`
+
+Subscribes to sources sequentially. It moves to the next source after the previous one completes.
+
+### `withLatestFrom()`
+
+Emits when the primary source emits, combined with the latest values from the other sources.
+
+```typescript
+saveClicks$.pipe(
+  withLatestFrom(employeeForm.valueChanges)
+);
+```
+
+Unlike `combineLatest`, a change in the secondary stream alone does not cause an emission.
+
+### Important comparison
+
+| Operator | Emission rule |
+|---|---|
+| `forkJoin` | Once all sources complete, emits their final values |
+| `combineLatest` | After all sources emit once, emits on any source change |
+| `zip` | Pairs values by position |
+| `merge` | Emits values as any source emits |
+| `concat` | Subscribes to sources one after another |
+| `withLatestFrom` | Emits only when the primary source emits |
+
+---
+
+## 9. Subjects and Multicasting
+
+### What is a Subject?
+
+A Subject is both an Observable and an Observer. It can receive values through `next()` and multicast them to multiple subscribers.
+
+```typescript
+import { Subject } from 'rxjs';
+
+const events$ = new Subject<string>();
+
+events$.subscribe(value => console.log('Subscriber 1:', value));
+events$.subscribe(value => console.log('Subscriber 2:', value));
+
+events$.next('Employee created');
+```
+
+A regular Subject does not replay earlier values to a new subscriber.
+
+### Subject types
+
+| Type | Behavior |
+|---|---|
+| `Subject` | Emits new values to current subscribers; no replay |
+| `BehaviorSubject` | Requires an initial value and emits its latest value to new subscribers |
+| `ReplaySubject` | Replays a configured number of previous values |
+| `AsyncSubject` | Emits the final value when the source completes |
+
+### When would you use a `BehaviorSubject`?
+
+Use it when subscribers need the current state immediately, such as a shared employee list or current user state.
+
+```typescript
+private employeesSubject = new BehaviorSubject<Employee[]>([]);
+
+employees$ = this.employeesSubject.asObservable();
+
+setEmployees(employees: Employee[]): void {
+  this.employeesSubject.next(employees);
+}
+```
+
+Keep the Subject private and expose its Observable so consumers cannot call `next()` directly.
+
+### What is multicasting?
+
+Multicasting means sharing one producer or execution among multiple subscribers, rather than starting an independent execution for each subscriber.
+
+Subjects provide multicasting. Operators such as `share()` and `shareReplay()` can also share a source subscription.
+
+### `share()` vs `shareReplay()`
+
+- **`share()`** shares a source subscription among active subscribers.
+- **`shareReplay()`** shares a source and replays a configured number of previous values to later subscribers.
+
+```typescript
+const employees$ = this.http.get<Employee[]>('/api/employees').pipe(
+  shareReplay({
+    bufferSize: 1,
+    refCount: true
+  })
+);
+```
+
+`shareReplay()` should not be treated as an automatic permanent cache. Consider its buffer size, `refCount`, source completion, error behavior, and when the shared Observable is created.
+
+---
+
+## 10. Error Handling and Cleanup
+
+### `catchError()`
+
+Catches an error and replaces the failed Observable with another Observable.
+
+```typescript
+this.employeeService.getEmployees().pipe(
+  catchError(error => {
+    console.error(error);
+    return of([]);
+  })
+);
+```
+
+The replacement determines what downstream subscribers receive.
+
+### Why does `catchError` placement matter with `switchMap`?
+
+Handling an error inside the inner request allows the outer search stream to remain available for later searches:
+
+```typescript
+searchTerms$.pipe(
+  switchMap(term =>
+    this.employeeService.searchEmployees(term).pipe(
+      catchError(() => of([]))
+    )
+  )
+);
+```
+
+If `catchError` is placed after `switchMap`, the error can replace the entire outer pipeline. If that replacement completes, later search terms will no longer be processed.
+
+### `retry()`
+
+Resubscribes to a source after an error, up to the configured retry count.
+
+```typescript
+this.http.get<Employee[]>('/api/employees').pipe(
   retry(3)
 );
 ```
 
-This means up to three retries after the initial attempt.
+This means three retries after the initial attempt. Retry only when repeating the operation is appropriate; retrying a non-idempotent operation can have unintended effects.
 
-## 23.3 retry with Delay
+### `finalize()`
 
-```typescript
-this.http.get('/api/employees').pipe(
-
-  retry({
-    count: 3,
-    delay: 1000
-  })
-
-);
-```
-
-## 23.4 retryWhen()
-
-Older retry strategy that allows custom retry logic through an error Observable.
-
-In modern RxJS, prefer the configurable retry() operator for most retry scenarios.
-
-## 23.5 finalize()
-
-Executes cleanup logic when the Observable terminates or is unsubscribed.
+Runs cleanup logic when the Observable completes, errors, or is unsubscribed.
 
 ```typescript
 this.loading = true;
 
 this.employeeService.getEmployees().pipe(
-
-  finalize(() => {
-
-    this.loading = false;
-
-  })
-
+  finalize(() => this.loading = false)
 ).subscribe();
 ```
 
-Use cases:
-
-- Stop loading indicators.
-- Cleanup.
-- Release resources.
-- Track request completion.
+It is useful for loading indicators and cleanup that must happen regardless of how the stream ends.
 
 ---
 
-# 24. COMBINATION OPERATORS
+## 11. RxJS in Angular
 
-## 24.1 forkJoin()
+### How does `HttpClient` use RxJS?
 
-Waits for all input Observables to complete and emits their last values together.
-
-Example:
-
-```typescript
-forkJoin({
-
-  employees: this.employeeService.getEmployees(),
-
-  departments: this.departmentService.getDepartments(),
-
-  roles: this.roleService.getRoles()
-
-}).subscribe(result => {
-
-  console.log(result.employees);
-
-  console.log(result.departments);
-
-  console.log(result.roles);
-
-});
-```
-
-Use cases:
-
-- Initial dashboard loading.
-- Multiple independent HTTP requests.
-- Fetching related reference data.
-
-Important:
-
-If an input Observable never completes, forkJoin never emits.
-
-If an input errors, forkJoin errors unless that error is handled.
-
-## 24.2 combineLatest()
-
-Waits until every source has emitted at least once, then emits whenever any source emits.
-
-```typescript
-combineLatest([
-
-  employeeSearch$,
-
-  departmentFilter$,
-
-  statusFilter$
-
-]).subscribe(([search, department, status]) => {
-
-  console.log(search, department, status);
-
-});
-```
-
-Use cases:
-
-- Multiple filters.
-- Reactive dashboards.
-- Derived form state.
-
-## 24.3 zip()
-
-Combines emissions by their position.
-
-```typescript
-zip(
-
-  of(1, 2, 3),
-
-  of('A', 'B', 'C')
-
-).subscribe(console.log);
-```
-
-Output:
-
-```text
-[1, 'A']
-[2, 'B']
-[3, 'C']
-```
-
-## 24.4 merge()
-
-Combines multiple Observables into one stream.
-
-```typescript
-merge(
-
-  of('Employee Created'),
-
-  of('Employee Updated')
-
-).subscribe(console.log);
-```
-
-Values are emitted as their source streams emit.
-
-## 24.5 concat()
-
-Subscribes to source Observables sequentially.
-
-```typescript
-concat(
-
-  of(1, 2),
-
-  of(3, 4)
-
-).subscribe(console.log);
-```
-
-Output:
-
-```text
-1
-2
-3
-4
-```
-
-## 24.6 race()
-
-Mirrors the first source Observable to emit.
-
-```typescript
-race(
-
-  timer(1000),
-
-  timer(2000)
-
-).subscribe(() => {
-
-  console.log('First source won');
-
-});
-```
-
----
-
-# 25. STARTWITH AND WITHLATESTFROM
-
-## 25.1 startWith()
-
-Emits specified initial values before source values.
-
-```typescript
-of(1, 2, 3).pipe(
-  startWith(0)
-).subscribe(console.log);
-```
-
-Output:
-
-```text
-0
-1
-2
-3
-```
-
-## 25.2 withLatestFrom()
-
-Combines source emissions with the latest values from other Observables.
-
-```typescript
-saveButtonClicks$.pipe(
-
-  withLatestFrom(employeeForm.valueChanges)
-
-).subscribe(([click, formValue]) => {
-
-  console.log(formValue);
-
-});
-```
-
-Important:
-
-Unlike combineLatest, withLatestFrom emits only when the primary source emits.
-
----
-
-# 26. SUBJECTS
-
-## 26.1 What is a Subject?
-
-A Subject is both:
-
-- An Observable.
-- An Observer.
-
-It allows multiple subscribers to receive values emitted through next().
-
-Example:
-
-```typescript
-import { Subject } from 'rxjs';
-
-const subject = new Subject<number>();
-
-subject.subscribe(value => {
-  console.log('Subscriber 1:', value);
-});
-
-subject.subscribe(value => {
-  console.log('Subscriber 2:', value);
-});
-
-subject.next(100);
-```
-
-Output:
-
-```text
-Subscriber 1: 100
-Subscriber 2: 100
-```
-
-## 26.2 Subject Characteristics
-
-- Multicasts values.
-- Can have multiple subscribers.
-- Supports next(), error(), complete().
-- Does not replay old values to new subscribers.
-
----
-
-# 27. BEHAVIORSUBJECT
-
-BehaviorSubject stores the latest value and immediately emits it to new subscribers.
-
-Example:
-
-```typescript
-import { BehaviorSubject } from 'rxjs';
-
-const employeeSubject =
-  new BehaviorSubject<number>(101);
-
-employeeSubject.subscribe(console.log);
-
-employeeSubject.next(102);
-
-employeeSubject.subscribe(console.log);
-```
-
-Output:
-
-```text
-101
-102
-102
-```
-
-Important:
-
-BehaviorSubject requires an initial value.
-
-## 27.1 State Management Example
-
-Service:
-
-```typescript
-@Injectable({
-  providedIn: 'root'
-})
-export class EmployeeStateService {
-
-  private employeesSubject =
-    new BehaviorSubject<Employee[]>([]);
-
-  employees$ =
-    this.employeesSubject.asObservable();
-
-  updateEmployees(employees: Employee[]): void {
-
-    this.employeesSubject.next(employees);
-
-  }
-
-}
-```
-
-Component:
-
-```typescript
-this.employeeStateService.employees$
-  .subscribe(employees => {
-
-    this.employees = employees;
-
-  });
-```
-
----
-
-# 28. REPLAYSUBJECT
-
-ReplaySubject stores a configurable number of previous emissions and replays them to new subscribers.
-
-Example:
-
-```typescript
-import { ReplaySubject } from 'rxjs';
-
-const subject = new ReplaySubject<number>(2);
-
-subject.next(10);
-
-subject.next(20);
-
-subject.next(30);
-
-subject.subscribe(console.log);
-```
-
-Output:
-
-```text
-20
-30
-```
-
-It can also be configured with a time window.
-
-```typescript
-const subject = new ReplaySubject<number>(2, 5000);
-```
-
----
-
-# 29. ASYNCSUBJECT
-
-AsyncSubject emits only the final value when the source completes.
-
-Example:
-
-```typescript
-import { AsyncSubject } from 'rxjs';
-
-const subject = new AsyncSubject<number>();
-
-subject.subscribe(console.log);
-
-subject.next(10);
-
-subject.next(20);
-
-subject.next(30);
-
-subject.complete();
-```
-
-Output:
-
-```text
-30
-```
-
----
-
-# 30. SUBJECT VS BEHAVIORSUBJECT VS REPLAYSUBJECT
-
-| Feature | Subject | BehaviorSubject | ReplaySubject |
-|---|---|---|---|
-| Initial value | No | Required | No |
-| Latest value | No | Yes | Yes |
-| Replays previous values | No | Latest value | Configured history |
-| Multiple subscribers | Yes | Yes | Yes |
-| Typical use | Events | Application state | Event history |
-
----
-
-# 31. SHARE AND SHARE REPLAY
-
-## 31.1 share()
-
-Shares one source subscription among multiple subscribers while there are active subscribers.
-
-```typescript
-const sharedEmployees$ =
-  this.http.get<Employee[]>('/api/employees').pipe(
-    share()
-  );
-```
-
-## 31.2 shareReplay()
-
-Shares the source and replays buffered values to later subscribers.
-
-```typescript
-const employees$ =
-  this.http.get<Employee[]>('/api/employees').pipe(
-    shareReplay({
-      bufferSize: 1,
-      refCount: true
-    })
-  );
-```
-
-Use cases:
-
-- Cache API responses.
-- Share expensive computations.
-- Avoid duplicate subscriptions to a source.
-- Reuse the latest result.
-
-Important:
-
-shareReplay is not automatically a permanent cache policy.
-
-Understand its buffer, refCount, source completion, error, and subscription lifecycle behavior before using it.
-
----
-
-# 32. DEBOUNCETIME AND DISTINCTUNTILCHANGED
-
-## 32.1 debounceTime()
-
-Waits until a specified time passes without another emission.
-
-```typescript
-searchControl.valueChanges.pipe(
-  debounceTime(300)
-);
-```
-
-Use cases:
-
-- Search input.
-- Auto-save.
-- Resize events.
-
-## 32.2 distinctUntilChanged()
-
-Ignores consecutive duplicate values.
-
-```typescript
-searchControl.valueChanges.pipe(
-  distinctUntilChanged()
-);
-```
-
-Combined:
-
-```typescript
-searchControl.valueChanges.pipe(
-
-  debounceTime(300),
-
-  distinctUntilChanged(),
-
-  switchMap(value =>
-    this.employeeService.searchEmployees(value)
-  )
-
-);
-```
-
----
-
-# 33. TAKE, TAKENUNTIL AND TAKENUNTILDESTROYED
-
-## 33.1 take()
-
-```typescript
-interval(1000).pipe(
-  take(5)
-);
-```
-
-Automatically completes after five values.
-
-## 33.2 takeUntil()
-
-Completes when another Observable emits.
-
-```typescript
-private destroy$ = new Subject<void>();
-
-ngOnInit(): void {
-
-  interval(1000).pipe(
-
-    takeUntil(this.destroy$)
-
-  ).subscribe(console.log);
-
-}
-
-ngOnDestroy(): void {
-
-  this.destroy$.next();
-
-  this.destroy$.complete();
-
-}
-```
-
-## 33.3 takeUntilDestroyed()
-
-Angular provides takeUntilDestroyed through @angular/core/rxjs-interop.
-
-```typescript
-import {
-  Component,
-  DestroyRef,
-  inject
-} from '@angular/core';
-
-import {
-  takeUntilDestroyed
-} from '@angular/core/rxjs-interop';
-
-@Component({
-  selector: 'app-employee',
-  standalone: true,
-  template: `Employee`
-})
-export class EmployeeComponent {
-
-  private destroyRef = inject(DestroyRef);
-
-  constructor(
-    private employeeService: EmployeeService
-  ) {
-
-    this.employeeService.getEmployees()
-      .pipe(
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(employees => {
-
-        console.log(employees);
-
-      });
-
-  }
-
-}
-```
-
-When used inside a valid injection context, the DestroyRef argument can be omitted.
-
-```typescript
-source$.pipe(
-  takeUntilDestroyed()
-);
-```
-
----
-
-# 34. RXJS UTILITY OPERATORS
-
-## delay()
-
-Delays emissions.
-
-```typescript
-of('Success').pipe(
-  delay(1000)
-);
-```
-
-## timeout()
-
-Errors if the source does not emit within the specified time.
-
-```typescript
-this.http.get('/api/employees').pipe(
-  timeout(5000)
-);
-```
-
-## tap()
-
-Performs side effects without modifying emitted values.
-
-```typescript
-employees$.pipe(
-
-  tap(employees => {
-    console.log('API Response:', employees);
-  }),
-
-  map(employees => employees.length)
-
-);
-```
-
-Use cases:
-
-- Logging.
-- Debugging.
-- Analytics.
-- Side effects.
-
-## pairwise()
-
-Emits the previous and current values together.
-
-```typescript
-of(10, 20, 30).pipe(
-  pairwise()
-);
-```
-
-Output:
-
-```text
-[10, 20]
-[20, 30]
-```
-
-## bufferCount()
-
-Groups emissions into arrays of a specified size.
-
-```typescript
-of(1, 2, 3, 4, 5, 6).pipe(
-  bufferCount(2)
-);
-```
-
-Output:
-
-```text
-[1, 2]
-[3, 4]
-[5, 6]
-```
-
-## bufferTime()
-
-Groups values emitted during a time window.
-
-```typescript
-interval(100).pipe(
-  bufferTime(500)
-);
-```
-
-## auditTime()
-
-Emits the most recent value after a time window.
-
-## throttleTime()
-
-Emits the first value and suppresses subsequent values during the time window by default.
-
-## sampleTime()
-
-Periodically emits the most recent source value.
-
----
-
-# 35. RXJS SCHEDULERS
-
-Schedulers control when and how Observable notifications are scheduled.
-
-Important schedulers:
-
-- queueScheduler
-- asapScheduler
-- asyncScheduler
-- animationFrameScheduler
-
-Examples:
-
-```typescript
-import {
-  asyncScheduler,
-  asapScheduler,
-  animationFrameScheduler,
-  queueScheduler
-} from 'rxjs';
-```
-
-Use cases:
-
-- Controlling execution timing.
-- Managing synchronous task scheduling.
-- Animation-related updates.
-- Testing asynchronous streams.
-
-Important:
-
-Modern JavaScript event loop behavior and RxJS scheduling are separate concepts. Do not assume every Observable uses a scheduler explicitly.
-
----
-
-# 36. MARBLE DIAGRAMS
-
-Marble diagrams visually represent Observable streams.
-
-Example:
-
-```text
-Source:
-
----1---2---3---|
-
-map(x => x * 10):
-
----10--20--30--|
-
-filter(x => x > 10):
-
--------20--30--|
-```
-
-Symbols:
-
-| Symbol | Meaning |
-|---|---|
-| - | Time |
-| A | Emitted value |
-| # | Error |
-| \| | Completion |
-| () | Synchronous emissions |
-| ^ | Subscription point |
-| ! | Unsubscription point |
-
-Example:
-
-switchMap:
-
-```text
-Outer:  ---A-----B------|
-A:         -----1---2---|
-B:                --3---4--|
-
-Result: --- ... --3---4--|
-```
-
----
-
-# 37. RXJS WITH ANGULAR COMPONENTS
-
-## 37.1 Component Subscription
-
-```typescript
-@Component({
-  selector: 'app-employee',
-  standalone: true,
-  template: `
-    <div *ngFor="let employee of employees">
-      {{ employee.name }}
-    </div>
-  `
-})
-export class EmployeeComponent implements OnInit {
-
-  employees: Employee[] = [];
-
-  constructor(
-    private employeeService: EmployeeService
-  ) {}
-
-  ngOnInit(): void {
-
-    this.employeeService.getEmployees()
-      .subscribe(employees => {
-
-        this.employees = employees;
-
-      });
-
-  }
-
-}
-```
-
-## 37.2 Using Async Pipe
-
-```typescript
-@Component({
-  selector: 'app-employee',
-  standalone: true,
-  imports: [AsyncPipe, NgFor],
-  template: `
-    @if (employees$ | async; as employees) {
-
-      @for (employee of employees; track employee.id) {
-
-        <p>{{ employee.name }}</p>
-
-      }
-
-    }
-  `
-})
-export class EmployeeComponent {
-
-  employees$ = this.employeeService.getEmployees();
-
-  constructor(
-    private employeeService: EmployeeService
-  ) {}
-
-}
-```
-
-Benefits:
-
-- Automatic subscription.
-- Automatic unsubscription when the view is destroyed.
-- Less manual subscription code.
-
----
-
-# 38. RXJS WITH HTTPCLIENT
-
-## 38.1 GET Request
+Angular `HttpClient` methods return Observables. These Observables are typically cold: each independent subscription generally triggers a new HTTP request.
 
 ```typescript
 getEmployees(): Observable<Employee[]> {
-
   return this.http.get<Employee[]>('/api/employees');
-
 }
 ```
 
-## 38.2 POST Request
+### Why might two subscriptions create two HTTP requests?
+
+Because the returned Observable is normally cold. Each subscription starts its own request.
+
+To share a request or result, use a suitable sharing strategy such as `shareReplay()`, while considering cache lifetime and invalidation.
+
+### What is the Async Pipe?
+
+The Async Pipe subscribes to an Observable or Promise in the template, exposes its latest value, and automatically unsubscribes when the view is destroyed or the bound source changes.
 
 ```typescript
-createEmployee(employee: Employee): Observable<Employee> {
-
-  return this.http.post<Employee>(
-    '/api/employees',
-    employee
-  );
-
-}
+employees$ = this.employeeService.getEmployees();
 ```
 
-## 38.3 PUT Request
-
-```typescript
-updateEmployee(
-  id: number,
-  employee: Employee
-): Observable<Employee> {
-
-  return this.http.put<Employee>(
-    `/api/employees/${id}`,
-    employee
-  );
-
-}
-```
-
-## 38.4 DELETE Request
-
-```typescript
-deleteEmployee(id: number): Observable<void> {
-
-  return this.http.delete<void>(
-    `/api/employees/${id}`
-  );
-
-}
-```
-
-## 38.5 HTTP Request Pipeline
-
-```typescript
-this.http.get<Employee[]>('/api/employees').pipe(
-
-  retry(2),
-
-  map(employees =>
-    employees.filter(employee => employee.active)
-  ),
-
-  catchError(error => {
-
-    console.error(error);
-
-    return of([]);
-
-  }),
-
-  finalize(() => {
-
-    console.log('Request completed');
-
-  })
-
-);
-```
-
-Important:
-
-HttpClient Observables are cold. Each independent subscription generally triggers a new HTTP request.
-
----
-
-# 39. REACTIVE FORMS WITH RXJS
-
-Reactive Forms expose Observable streams.
-
-Important properties:
-
-- valueChanges
-- statusChanges
-
-Example:
-
-```typescript
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule
-} from '@angular/forms';
-
-@Component({
-  selector: 'app-employee-form',
-  standalone: true,
-  imports: [ReactiveFormsModule],
-  template: `
-    <form [formGroup]="employeeForm">
-
-      <input formControlName="name" />
-
-      <input formControlName="email" />
-
-    </form>
-  `
-})
-export class EmployeeFormComponent {
-
-  employeeForm = new FormGroup({
-
-    name: new FormControl(''),
-
-    email: new FormControl('')
-
-  });
-
-  ngOnInit(): void {
-
-    this.employeeForm.valueChanges.subscribe(value => {
-
-      console.log(value);
-
-    });
-
-    this.employeeForm.statusChanges.subscribe(status => {
-
-      console.log(status);
-
-    });
-
+```html
+@if (employees$ | async; as employees) {
+  @for (employee of employees; track employee.id) {
+    <p>{{ employee.name }}</p>
   }
-
 }
 ```
 
-Search example:
+It reduces manual subscription code and helps manage the view’s subscription lifecycle.
+
+### How do Reactive Forms integrate with RxJS?
+
+Reactive Forms expose `valueChanges` and `statusChanges` as Observables.
 
 ```typescript
-this.employeeForm.controls.name.valueChanges.pipe(
-
-  debounceTime(300),
-
-  distinctUntilChanged(),
-
-  filter(value => !!value),
-
-  switchMap(name =>
-    this.employeeService.searchEmployees(name)
-  )
-
-);
+this.employeeForm.valueChanges.subscribe(value => {
+  console.log(value);
+});
 ```
+
+These streams can be debounced, filtered, combined, or used to trigger API calls.
+
+### How do you prevent subscription-related memory leaks in Angular?
+
+Prefer:
+
+1. **Async Pipe** for template consumption.
+2. **`takeUntilDestroyed()`** for component-owned subscriptions.
+3. Explicit unsubscription when necessary for manually managed subscriptions.
+
+Not every Observable requires manual unsubscription. For example, finite HTTP Observables normally complete after their response. Long-lived streams such as intervals, event streams, and Subjects need lifecycle consideration.
+
+### `takeUntil()` vs `takeUntilDestroyed()`
+
+`takeUntil()` is a general RxJS operator that completes a source when another Observable emits.
+
+`takeUntilDestroyed()` is Angular’s lifecycle-aware utility. It uses a `DestroyRef` to complete the stream when the associated Angular context is destroyed.
+
+```typescript
+import { DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+private destroyRef = inject(DestroyRef);
+
+source$.pipe(
+  takeUntilDestroyed(this.destroyRef)
+).subscribe();
+```
+
+When called inside a valid injection context, the `DestroyRef` can be omitted.
 
 ---
 
-# 40. SEARCH AUTOCOMPLETE IMPLEMENTATION
+## 12. Search Autocomplete Example
 
-This is one of the most important practical RxJS interview scenarios.
-
-## Component
+This combines several important RxJS concepts.
 
 ```typescript
-import {
-  Component,
-  DestroyRef,
-  inject
-} from '@angular/core';
-
-import {
-  FormControl,
-  ReactiveFormsModule
-} from '@angular/forms';
-
-import {
-  debounceTime,
-  distinctUntilChanged,
-  switchMap,
-  catchError,
-  of
-} from 'rxjs';
-
-import {
-  takeUntilDestroyed
-} from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-employee-search',
   standalone: true,
   imports: [ReactiveFormsModule],
   template: `
-    <input
-      [formControl]="searchControl"
-      placeholder="Search employees"
-    />
+    <input [formControl]="searchControl" placeholder="Search employees" />
 
     @for (employee of employees; track employee.id) {
-
       <p>{{ employee.name }}</p>
-
     }
   `
 })
 export class EmployeeSearchComponent {
-
   private destroyRef = inject(DestroyRef);
 
-  searchControl = new FormControl('', {
-    nonNullable: true
-  });
-
+  searchControl = new FormControl('', { nonNullable: true });
   employees: Employee[] = [];
 
-  constructor(
-    private employeeService: EmployeeService
-  ) {
-
+  constructor(private employeeService: EmployeeService) {
     this.searchControl.valueChanges.pipe(
-
       debounceTime(300),
-
       distinctUntilChanged(),
-
-      switchMap(searchTerm =>
-
-        this.employeeService
-          .searchEmployees(searchTerm)
-          .pipe(
-            catchError(() => of([]))
-          )
-
+      switchMap(term =>
+        this.employeeService.searchEmployees(term).pipe(
+          catchError(() => of([]))
+        )
       ),
-
       takeUntilDestroyed(this.destroyRef)
-
     ).subscribe(employees => {
-
       this.employees = employees;
-
     });
-
   }
-
 }
 ```
 
-## Why these operators?
+### Why these operators?
 
 | Operator | Purpose |
 |---|---|
-| debounceTime | Avoid requests for every keystroke |
-| distinctUntilChanged | Ignore duplicate search values |
-| switchMap | Switch to latest search request |
-| catchError | Handle API failures |
-| takeUntilDestroyed | Automatically stop subscription |
+| `debounceTime(300)` | Waits until typing pauses |
+| `distinctUntilChanged()` | Avoids consecutive duplicate terms |
+| `switchMap()` | Uses the latest search request |
+| Inner `catchError()` | Handles a failed request without ending future searches |
+| `takeUntilDestroyed()` | Ends the component-owned subscription when the component is destroyed |
 
 ---
 
-# 41. STATE MANAGEMENT USING RXJS
+## 13. Signals vs RxJS
 
-RxJS can be used to create lightweight application state management.
-
-## Service
-
-```typescript
-import { Injectable } from '@angular/core';
-
-import {
-  BehaviorSubject
-} from 'rxjs';
-
-@Injectable({
-  providedIn: 'root'
-})
-export class EmployeeStore {
-
-  private employeesSubject =
-    new BehaviorSubject<Employee[]>([]);
-
-  employees$ =
-    this.employeesSubject.asObservable();
-
-  getEmployees(): void {
-
-    // Load initial data from API.
-
-  }
-
-  setEmployees(employees: Employee[]): void {
-
-    this.employeesSubject.next(employees);
-
-  }
-
-  addEmployee(employee: Employee): void {
-
-    const currentEmployees =
-      this.employeesSubject.value;
-
-    this.employeesSubject.next([
-      ...currentEmployees,
-      employee
-    ]);
-
-  }
-
-  removeEmployee(id: number): void {
-
-    const updatedEmployees =
-      this.employeesSubject.value.filter(
-        employee => employee.id !== id
-      );
-
-    this.employeesSubject.next(updatedEmployees);
-
-  }
-
-}
-```
-
-## Component
-
-```typescript
-employees$ = this.employeeStore.employees$;
-
-constructor(
-  private employeeStore: EmployeeStore
-) {}
-```
-
-Template:
-
-```html
-@if (employees$ | async; as employees) {
-
-  @for (employee of employees; track employee.id) {
-
-    <p>{{ employee.name }}</p>
-
-  }
-
-}
-```
-
-Best practices:
-
-- Keep Subjects private.
-- Expose Observable streams.
-- Use immutable updates.
-- Keep business logic in services.
-- Avoid direct state mutation.
-
----
-
-# 42. MEMORY LEAKS AND SUBSCRIPTION MANAGEMENT
-
-## 42.1 What is a Memory Leak?
-
-A memory leak occurs when resources that are no longer needed remain retained.
-
-Common causes:
-
-- Long-lived subscriptions.
-- Manual DOM event listeners.
-- Timers that are not cleared.
-- References to destroyed components.
-- Unmanaged WebSocket connections.
-
-## 42.2 Manual Unsubscription
-
-```typescript
-private subscription!: Subscription;
-
-ngOnInit(): void {
-
-  this.subscription = interval(1000)
-    .subscribe(console.log);
-
-}
-
-ngOnDestroy(): void {
-
-  this.subscription.unsubscribe();
-
-}
-```
-
-## 42.3 Multiple Subscriptions
-
-```typescript
-private subscriptions = new Subscription();
-
-ngOnInit(): void {
-
-  this.subscriptions.add(
-    interval(1000).subscribe(console.log)
-  );
-
-  this.subscriptions.add(
-    interval(2000).subscribe(console.log)
-  );
-
-}
-
-ngOnDestroy(): void {
-
-  this.subscriptions.unsubscribe();
-
-}
-```
-
-## 42.4 takeUntil
-
-```typescript
-private destroy$ = new Subject<void>();
-
-ngOnInit(): void {
-
-  source$.pipe(
-    takeUntil(this.destroy$)
-  ).subscribe();
-
-}
-
-ngOnDestroy(): void {
-
-  this.destroy$.next();
-
-  this.destroy$.complete();
-
-}
-```
-
-## 42.5 takeUntilDestroyed
-
-Preferred modern Angular integration:
-
-```typescript
-source$.pipe(
-  takeUntilDestroyed()
-).subscribe();
-```
-
-Use inside a valid injection context, or pass an explicitly injected DestroyRef.
-
-## 42.6 Async Pipe
-
-```html
-<div>{{ employees$ | async | json }}</div>
-```
-
-Async pipe automatically manages its subscription lifecycle.
-
----
-
-# 43. SIGNALS VS RXJS
-
-Angular signals and RxJS solve related but different problems.
+Signals and RxJS are complementary, not direct replacements for each other.
 
 | Signals | RxJS |
 |---|---|
-| Reactive state primitives | Asynchronous stream library |
-| Synchronous value access | Stream-based value access |
-| Latest value-oriented | Multiple emissions over time |
-| Computed dependencies | Operators for stream transformations |
-| Excellent for UI state | Excellent for async workflows |
-| No subscription required for template usage | Subscription or async pipe required |
+| Reactive state primitives | Library for streams and asynchronous workflows |
+| Convenient synchronous value access | Represents values emitted over time |
+| `computed()` derives state | Operators transform and combine streams |
+| Useful for UI state | Useful for HTTP, events, cancellation, and stream composition |
 
-## Signal Example
+### Use Signals for
 
-```typescript
-import {
-  signal,
-  computed
-} from '@angular/core';
+- Component state
+- Derived synchronous state
+- Template-facing values
+- Simple shared reactive state
 
-export class EmployeeComponent {
+### Use RxJS for
 
-  employeeCount = signal(0);
+- HTTP workflows
+- Search autocomplete
+- WebSocket streams
+- Combining events
+- Cancellation and timing behavior
+- Complex asynchronous workflows
 
-  doubleCount = computed(
-    () => this.employeeCount() * 2
-  );
-
-  increment(): void {
-
-    this.employeeCount.update(
-      count => count + 1
-    );
-
-  }
-
-}
-```
-
-## RxJS Example
-
-```typescript
-import {
-  BehaviorSubject,
-  map
-} from 'rxjs';
-
-export class EmployeeStore {
-
-  private countSubject =
-    new BehaviorSubject(0);
-
-  count$ = this.countSubject.asObservable();
-
-  doubleCount$ = this.count$.pipe(
-    map(count => count * 2)
-  );
-
-}
-```
-
-## When to Use Which?
-
-| Requirement | Recommendation |
-|---|---|
-| Component UI state | Signals |
-| Derived synchronous state | computed() |
-| HTTP workflows | RxJS |
-| Search autocomplete | RxJS |
-| WebSocket streams | RxJS |
-| Event composition | RxJS |
-| Shared reactive UI state | Signals or RxJS |
-| Complex asynchronous workflows | RxJS |
-
-Angular also provides interop utilities:
-
-- toSignal()
-- toObservable()
-
-Example:
+Angular provides interop utilities such as `toSignal()` and `toObservable()`.
 
 ```typescript
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -2852,541 +835,342 @@ employees = toSignal(
 );
 ```
 
-Convert a signal to an Observable:
+---
 
-```typescript
-import {
-  signal
-} from '@angular/core';
+## 14. Senior-Level Interview Questions and Answers
 
-import {
-  toObservable
-} from '@angular/core/rxjs-interop';
+### Q1. What is the difference between an Observable and an Observer?
 
-searchTerm = signal('');
+An **Observable** is the producer of notifications. An **Observer** is the consumer that defines how to handle those notifications through `next`, `error`, and `complete` callbacks.
 
-searchTerm$ = toObservable(this.searchTerm);
-```
+Calling `subscribe()` connects an Observer to an Observable and starts the execution for a typical cold Observable.
+
+### Q2. Can an Observable emit multiple values?
+
+Yes. An Observable can emit zero or more `next` notifications, followed by either completion or an error. This makes it suitable for event streams, form changes, and WebSocket messages, unlike a Promise, which settles once.
+
+### Q3. What happens when an Observable completes?
+
+The Observable sends a completion notification to its subscribers and cannot send further notifications. Completion is a terminal event. Unsubscription is different: it stops a subscriber from observing the execution, but does not itself mean the source completed successfully.
+
+### Q4. Can an Observable emit values after an error?
+
+No. An error is terminal. Once an Observable sends an error notification, it cannot send further `next` or `complete` notifications.
+
+### Q5. What happens when multiple subscribers subscribe to a cold Observable?
+
+Each subscription generally starts an independent execution. For example, subscribing twice to a typical `HttpClient` Observable generally causes two HTTP requests. Sharing operators can be used when one execution should serve multiple subscribers.
+
+### Q6. What is the difference between `map()` and `filter()`?
+
+`map()` transforms every emitted value into another value. `filter()` decides whether a value should be emitted at all.
+
+For example, `map(employee => employee.name)` changes an employee into a name, while `filter(employee => employee.active)` removes inactive employees from the stream.
+
+### Q7. What is the difference between `scan()` and `reduce()`?
+
+Both maintain an accumulated result. `scan()` emits every intermediate result, making it useful for ongoing state updates. `reduce()` waits for the source to complete and emits only the final accumulated result, making it suitable for finite streams.
+
+### Q8. What is the difference between `debounceTime()` and `throttleTime()`?
+
+`debounceTime()` emits after a period of silence, restarting its timer whenever another value arrives. It is useful for search input.
+
+`throttleTime()` emits the first value and suppresses subsequent values during a time window by default. It is useful when limiting how frequently an event is processed, such as repeated clicks or scroll events.
+
+### Q9. What is the difference between `switchMap()` and `mergeMap()`?
+
+`switchMap()` keeps the latest inner Observable and unsubscribes from the previous one. It is appropriate when older results are no longer relevant.
+
+`mergeMap()` subscribes to inner Observables concurrently. It is appropriate when all operations matter, even if they complete out of order.
+
+### Q10. What is the difference between `concatMap()` and `exhaustMap()`?
+
+`concatMap()` queues source values and processes their inner Observables sequentially.
+
+`exhaustMap()` ignores new source values while an inner Observable is active.
+
+Use `concatMap()` when every operation must run in order. Use `exhaustMap()` when repeated actions during an active operation should be ignored.
+
+### Q11. How does `switchMap()` help with autocomplete?
+
+Every search term creates a new request Observable. When a newer term arrives, `switchMap()` unsubscribes from the previous request and switches to the new one. This prevents older responses from being delivered to the current subscriber after the newer search has taken over.
+
+### Q12. Does `switchMap()` guarantee that the server cancels the previous operation?
+
+No. It cancels the previous inner subscription. Angular `HttpClient` generally aborts the client-side request when unsubscribed, where supported, but the server may already have received and started processing it.
+
+### Q13. What is the difference between `forkJoin()` and `combineLatest()`?
+
+`forkJoin()` waits for every input to complete and then emits each input’s final value once. It is useful for finite requests that must all finish before rendering.
+
+`combineLatest()` emits whenever any source changes after every source has emitted at least once. It is useful for ongoing filters and derived state.
+
+### Q14. What is the difference between `zip()` and `combineLatest()`?
+
+`zip()` pairs values by their emission positions. `combineLatest()` combines the latest value from each source whenever any source emits, after all sources have emitted at least once.
+
+Use `zip()` for positional pairing and `combineLatest()` for reactive state derived from several changing sources.
+
+### Q15. What is a Subject, and when would you use one?
+
+A Subject is both an Observable and an Observer. It can receive values and multicast them to multiple subscribers.
+
+It is useful for event broadcasting or a simple shared state service. For state, a `BehaviorSubject` is often more appropriate because new subscribers immediately receive the latest value.
+
+### Q16. Why should a service keep its Subject private?
+
+Keeping the Subject private prevents consumers from calling `next()`, `error()`, or `complete()` and changing the service’s state arbitrarily. Exposing `subject.asObservable()` gives consumers read-only access to the stream while the service controls state updates.
+
+### Q17. What is the difference between `Subject`, `BehaviorSubject`, and `ReplaySubject`?
+
+A regular Subject emits only new values to current subscribers.
+
+A BehaviorSubject requires an initial value and sends its latest value to each new subscriber.
+
+A ReplaySubject stores a configured history and replays that history to new subscribers.
+
+Choose based on whether subscribers need no history, the current value, or multiple previous values.
+
+### Q18. What is `shareReplay()` used for?
+
+`shareReplay()` shares a source subscription and replays a configured number of values to later subscribers. It can prevent duplicate requests or repeated work when several consumers need the same result.
+
+It is not automatically a permanent cache. The developer must consider where the Observable is created, the buffer size, `refCount`, source completion, error behavior, and cache invalidation.
+
+### Q19. Why does `HttpClient` return an Observable?
+
+An Observable allows Angular to compose request behavior with RxJS operators, manage cancellation through unsubscription, and integrate naturally with reactive forms and templates.
+
+The returned request Observable is typically cold, so each independent subscription generally triggers a request.
+
+### Q20. How does the Async Pipe help prevent memory leaks?
+
+The Async Pipe manages the subscription associated with a template binding. It unsubscribes when the view is destroyed and handles source changes. This reduces the need for manual subscription management in components.
+
+### Q21. What is the difference between `takeUntil()` and `takeUntilDestroyed()`?
+
+`takeUntil()` is a general RxJS operator that completes a source when a notifier emits.
+
+`takeUntilDestroyed()` is Angular-specific and ties completion to an Angular destruction lifecycle through `DestroyRef`. It avoids manually creating and emitting through a destroy Subject for common component subscription cases.
+
+### Q22. Where should `catchError()` be placed in a search pipeline?
+
+Often inside the inner Observable created by `switchMap()`. This handles an individual request failure while keeping the outer search stream available for future terms.
+
+If error handling is placed outside `switchMap()`, the outer stream may be replaced by a fallback Observable and complete, preventing later search terms from being processed.
+
+### Q23. What does `finalize()` do?
+
+`finalize()` runs when the Observable completes, errors, or is unsubscribed. It is useful for cleanup that must occur regardless of how the stream ends, such as resetting a loading flag.
+
+### Q24. How would you avoid nested subscriptions?
+
+Use higher-order mapping operators for dependent operations and combination operators for independent ones.
+
+For example, use `switchMap()` when the second request depends on the first response, and `forkJoin()` when several independent finite requests must complete together. This keeps the workflow in one composable pipeline and makes cancellation and error behavior easier to reason about.
+
+### Q25. How do Signals and RxJS differ in Angular?
+
+Signals are convenient for synchronous reactive state and derived values. RxJS is designed for streams over time and asynchronous composition.
+
+Use Signals for UI state and computed values. Use RxJS for HTTP workflows, events, cancellation, timing, and combining asynchronous streams. Angular’s interop utilities allow them to work together.
 
 ---
 
-# 44. RXJS PERFORMANCE OPTIMIZATION
+## 15. Scenario-Based Questions and Answers
 
-Important techniques:
+### Q1. A user types continuously in a search box. How do you avoid an API request for every keystroke?
 
-1. Use switchMap for latest-only workflows.
-2. Use debounceTime for frequent user input.
-3. Use distinctUntilChanged to avoid duplicate processing.
-4. Avoid unnecessary nested subscriptions.
-5. Prefer flattening operators.
-6. Use shareReplay when sharing and caching are appropriate.
-7. Use takeUntilDestroyed for component subscription cleanup.
-8. Use AsyncPipe when appropriate.
-9. Handle errors at the correct stream level.
-10. Limit mergeMap concurrency when necessary.
-11. Avoid unnecessary transformations.
-12. Keep streams composable and readable.
-
-## Avoid Nested Subscriptions
-
-Bad:
+Use `debounceTime()` to wait until typing pauses, `distinctUntilChanged()` to ignore consecutive duplicate terms, and `switchMap()` to use the latest request.
 
 ```typescript
-this.employeeService.getEmployees()
-  .subscribe(employees => {
-
-    this.departmentService.getDepartments()
-      .subscribe(departments => {
-
-        console.log(employees, departments);
-
-      });
-
-  });
+searchControl.valueChanges.pipe(
+  debounceTime(300),
+  distinctUntilChanged(),
+  switchMap(term => this.employeeService.searchEmployees(term))
+);
 ```
 
-Better:
+### Q2. A user clicks Submit repeatedly. How do you prevent duplicate requests?
+
+Use `exhaustMap()` when repeated clicks should be ignored while the current request is active.
+
+```typescript
+submitClicks$.pipe(
+  exhaustMap(() => this.employeeService.saveEmployee(employee))
+);
+```
+
+If the requirement is to queue every submission, use `concatMap()` instead.
+
+### Q3. Three independent APIs must complete before displaying a dashboard. Which operator do you use?
+
+Use `forkJoin()` when all three are finite request Observables and the dashboard needs their final results together.
 
 ```typescript
 forkJoin({
-
   employees: this.employeeService.getEmployees(),
-
-  departments: this.departmentService.getDepartments()
-
-}).subscribe(result => {
-
-  console.log(result);
-
+  departments: this.departmentService.getDepartments(),
+  roles: this.roleService.getRoles()
 });
 ```
 
-For dependent requests:
+### Q4. Requests must execute one after another. Which operator do you use?
+
+Use `concatMap()`. It waits for each inner Observable to complete before starting the next, preserving processing order.
+
+### Q5. You need to run requests concurrently, with a maximum of two active requests. How?
+
+Use `mergeMap()` with a concurrency limit.
 
 ```typescript
-this.employeeService.getEmployee(101).pipe(
-
-  switchMap(employee =>
-    this.departmentService.getDepartment(
-      employee.departmentId
-    )
-  )
-
-).subscribe(department => {
-
-  console.log(department);
-
-});
-```
-
----
-
-# 45. COMMON RXJS MISTAKES
-
-## Mistake 1: Forgetting to Subscribe
-
-```typescript
-this.employeeService.getEmployees();
-```
-
-This does not execute a normal cold HttpClient request.
-
-Solution:
-
-```typescript
-this.employeeService.getEmployees().subscribe();
-```
-
-Or consume it using AsyncPipe.
-
-## Mistake 2: Nested Subscriptions
-
-Avoid nested subscribe calls.
-
-Use switchMap, mergeMap, concatMap, forkJoin, or combineLatest based on the requirement.
-
-## Mistake 3: Using mergeMap for Search
-
-Old requests can finish after newer ones.
-
-Prefer switchMap for latest-search workflows.
-
-## Mistake 4: Not Handling Errors
-
-Use catchError at an appropriate level.
-
-## Mistake 5: Memory Leaks
-
-Use AsyncPipe or takeUntilDestroyed for component-owned subscriptions.
-
-## Mistake 6: Misusing shareReplay
-
-Understand its caching and lifecycle behavior instead of assuming it is always a permanent cache.
-
-## Mistake 7: Incorrect Error Placement
-
-Compare:
-
-```typescript
-search$.pipe(
-
-  switchMap(term =>
-    api.search(term).pipe(
-      catchError(() => of([]))
-    )
-  )
-
+from(employeeIds).pipe(
+  mergeMap(id => this.employeeService.getEmployee(id), 2)
 );
 ```
 
-With:
+### Q6. A user changes a filter while a request is still running. How do you display only the latest result?
+
+Use `switchMap()` so a new filter value switches to the latest request and unsubscribes from the previous inner Observable.
+
+### Q7. How would you design a lightweight shared employee state service?
+
+Keep a private `BehaviorSubject<Employee[]>`, expose `asObservable()`, and provide controlled methods such as `setEmployees()`, `addEmployee()`, and `removeEmployee()`. Prefer immutable updates and keep business logic in the service.
+
+### Q8. Multiple components subscribe to the same HTTP Observable. How can you avoid duplicate requests?
+
+Share the source when the consumers should use the same execution or result. `shareReplay({ bufferSize: 1, refCount: true })` is one option, but define the cache lifetime and invalidation behavior deliberately.
+
+### Q9. An API failure should not stop the user from searching again. Where should `catchError()` go?
+
+Place it inside the request Observable created by `switchMap()`. This handles that request’s failure while leaving the outer search stream available for future search terms.
+
+### Q10. How do you automatically end a component-owned subscription when the component is destroyed?
+
+Use `takeUntilDestroyed()` in the pipeline, passing an injected `DestroyRef` when not in an injection context.
 
 ```typescript
-search$.pipe(
-
-  switchMap(term => api.search(term)),
-
-  catchError(() => of([]))
-
-);
+source$.pipe(
+  takeUntilDestroyed(this.destroyRef)
+).subscribe();
 ```
 
-The first approach handles an individual request failure while keeping the outer search stream available.
+### Q11. You need to combine search, department, and status filters. Which operator is suitable?
 
-In the second approach, the outer stream is replaced by the fallback Observable and then completes.
+Use `combineLatest()` when each filter can change independently and the combined latest values should drive the result.
+
+### Q12. You need the latest form values only when Save is clicked. Which operator is suitable?
+
+Use `withLatestFrom()` with the Save click stream as the primary source. It emits only when Save is clicked, paired with the latest form values.
+
+### Q13. How do you retry a failed request three times?
+
+Use `retry(3)` for three retries after the initial attempt. Add a delay strategy if required, and confirm that retrying the operation is safe.
+
+### Q14. A new subscriber needs the current application state immediately. Which Subject do you use?
+
+Use `BehaviorSubject`, because it stores and immediately emits its latest value to new subscribers.
+
+### Q15. A new subscriber needs the last five events. Which Subject do you use?
+
+Use `ReplaySubject(5)`, which replays up to five previous values to a new subscriber.
+
+### Q16. How would you implement auto-save for a form?
+
+Observe `valueChanges`, debounce rapid changes, suppress duplicate values where appropriate, and use a mapping operator selected according to the save semantics. For example, `concatMap()` can preserve save order; `switchMap()` can be suitable when only the latest state matters and cancelling the previous client request is acceptable.
+
+### Q17. How would you implement polling?
+
+Use `timer()` or `interval()` to create ticks and a mapping operator to call the API. Choose the mapping behavior carefully: `switchMap()` is often used when a new tick should replace an outstanding request. Ensure polling stops when the owning component or service no longer needs it.
+
+### Q18. How would you handle multiple concurrent requests with a loading indicator?
+
+For a single request, set loading before the request and reset it in `finalize()`. For several concurrent requests, a single Boolean can become inaccurate if one finishes while others remain active. Use a request counter or a coordinated state stream so loading remains true until all relevant requests finish.
+
+### Q19. How would you handle cancellation when a user changes routes?
+
+Use route parameter or route event streams with `switchMap()` when the latest route should determine the active request. Use `takeUntilDestroyed()` for component-owned subscriptions so they end when the component is destroyed.
+
+### Q20. How would you migrate a `BehaviorSubject`-based UI state to Signals?
+
+Identify the state and its synchronous derived values. Represent the state with `signal()` and derived values with `computed()`. Keep RxJS for asynchronous workflows and use `toSignal()` or `toObservable()` where the two models need to interoperate.
 
 ---
 
-# 46. REAL-WORLD EMPLOYEE MANAGEMENT IMPLEMENTATION
+## 16. Practical Coding Questions
 
-Suggested RxJS architecture:
+### Core
 
-```text
-EmployeeComponent
-       |
-       v
-EmployeeService
-       |
-       v
-HttpClient
-       |
-       v
-Backend REST API
-```
+1. Create an Observable that emits several values and completes.
+2. Convert an array or Promise into an Observable.
+3. Transform values with `map()` and filter them with `filter()`.
+4. Use `scan()` to maintain a running total.
+5. Use `debounceTime()` and `distinctUntilChanged()` on a search control.
+6. Demonstrate the difference between a cold Observable and a Subject.
 
-Search workflow:
+### Intermediate
 
-```text
-Search Input
-     |
-     v
-valueChanges
-     |
-     v
-debounceTime
-     |
-     v
-distinctUntilChanged
-     |
-     v
-switchMap
-     |
-     v
-Employee API
-     |
-     v
-catchError
-     |
-     v
-Employee List
-```
+7. Implement autocomplete using `switchMap()`.
+8. Combine three HTTP requests using `forkJoin()`.
+9. Implement sequential requests using `concatMap()`.
+10. Implement concurrent requests using `mergeMap()` with a limit.
+11. Prevent duplicate submissions using `exhaustMap()`.
+12. Handle an individual request error without terminating a search stream.
+13. Build a `BehaviorSubject`-based state service.
+14. Share an HTTP result using `shareReplay()` and explain its lifetime.
+15. Use `takeUntilDestroyed()` in a component.
 
-Dashboard initialization:
+### Senior-Level
 
-```text
-Employee API --------\
-                      \
-Department API -------- forkJoin
-                      /
-Role API ------------/
-                      |
-                      v
-               Dashboard Data
-```
-
-Shared state:
-
-```text
-Employee Component ----\
-                        \
-Department Component ---- EmployeeStore
-                        /
-Dashboard Component ----/
-```
+16. Implement an auto-save form with ordering and error behavior clearly defined.
+17. Implement polling with cancellation and cleanup.
+18. Design a request-deduplication strategy.
+19. Build a shared loading state for concurrent requests.
+20. Explain how you would test an RxJS pipeline with marble testing.
 
 ---
 
-# 47. SENIOR-LEVEL INTERVIEW QUESTIONS
+## 17. Revision Checklist
 
-## RxJS Fundamentals
+### Fundamentals
 
-1. What is RxJS?
-2. What is reactive programming?
-3. What is an Observable?
-4. What is an Observer?
-5. What is a Subscription?
-6. What are Observable notifications?
-7. Explain Observable execution.
-8. Why are Observables lazy?
-9. What is the difference between Observable and Promise?
-10. What is the difference between synchronous and asynchronous Observables?
-11. What is the difference between cold and hot Observables?
-12. Can an Observable emit multiple values?
-13. What happens when an Observable completes?
-14. Can an Observable emit values after an error?
-15. What happens when multiple subscribers subscribe to a cold Observable?
-
-## Operators
-
-16. What are RxJS operators?
-17. What is pipe()?
-18. Difference between map and filter?
-19. Difference between scan and reduce?
-20. Difference between take and takeLast?
-21. Difference between first and last?
-22. Difference between distinct and distinctUntilChanged?
-23. What is debounceTime?
-24. What is throttleTime?
-25. Difference between debounceTime and throttleTime?
-26. What is pairwise?
-27. What is tap?
-28. What is bufferTime?
-29. What is startWith?
-30. What is withLatestFrom?
-
-## Higher-Order Mapping
-
-31. What is a higher-order Observable?
-32. What is switchMap?
-33. What is mergeMap?
-34. What is concatMap?
-35. What is exhaustMap?
-36. Difference between switchMap and mergeMap?
-37. Difference between concatMap and exhaustMap?
-38. How does switchMap cancel the previous subscription?
-39. How do you prevent duplicate API requests?
-40. Which operator would you use for sequential API requests?
-41. Which operator would you use for parallel API calls?
-42. Which operator would you use for autocomplete?
-
-## Subjects
-
-43. What is a Subject?
-44. Difference between Observable and Subject?
-45. What is BehaviorSubject?
-46. What is ReplaySubject?
-47. What is AsyncSubject?
-48. Difference between Subject and BehaviorSubject?
-49. Why does BehaviorSubject require an initial value?
-50. How do you use BehaviorSubject for state management?
-51. Why should Subjects generally be kept private in services?
-
-## Combination and Error Handling
-
-52. What is forkJoin?
-53. Difference between forkJoin and combineLatest?
-54. Difference between zip and combineLatest?
-55. Difference between merge and concat?
-56. What is race?
-57. What is catchError?
-58. What is retry?
-59. Difference between retry and retryWhen?
-60. What is finalize?
-61. How does timeout work?
-62. Where should catchError be placed with switchMap?
-
-## Angular Integration
-
-63. How does Angular HttpClient use RxJS?
-64. Why does each HttpClient subscription trigger a new request?
-65. How do you avoid duplicate API calls?
-66. What is AsyncPipe?
-67. How does AsyncPipe manage subscriptions?
-68. How do you avoid memory leaks?
-69. Difference between takeUntil and takeUntilDestroyed?
-70. What is shareReplay?
-71. How do you implement search autocomplete?
-72. How do you combine multiple HTTP requests?
-73. How do you handle API errors globally?
-74. How do Reactive Forms integrate with RxJS?
-75. How do you integrate Angular signals with RxJS?
-
----
-
-# 48. SCENARIO-BASED INTERVIEW QUESTIONS
-
-1. A user types continuously into a search box. How do you prevent unnecessary API calls?
-
-2. A user clicks the submit button multiple times. How do you prevent duplicate requests?
-
-3. You have three independent API calls that must complete before rendering the dashboard. Which operator will you use?
-
-4. You need to execute API requests one after another. Which operator will you use?
-
-5. You need to execute five API requests concurrently but allow a maximum of two at a time. How will you implement it?
-
-6. A user changes a filter while an API request is still running. How do you ensure only the latest result is displayed?
-
-7. You need to maintain application-wide employee state. How would you design an RxJS service?
-
-8. Multiple components subscribe to the same HTTP Observable. How do you avoid duplicate HTTP calls?
-
-9. An API request fails, but the user should still be able to perform another search. Where would you put catchError?
-
-10. How would you automatically unsubscribe when an Angular component is destroyed?
-
-11. You need to combine employee search, department selection, and status filters. Which combination operator would you choose?
-
-12. You need to emit the latest form values only when the user clicks Save. Which operator would you use?
-
-13. You need to retry a failed API call three times with a delay. How would you implement it?
-
-14. A component needs the latest application state immediately when subscribing. Which Subject would you use?
-
-15. You need to remember the last five events for new subscribers. Which Subject would you use?
-
-16. How would you implement a WebSocket-based notification service?
-
-17. How would you implement an auto-save form using RxJS?
-
-18. How would you implement a loading indicator for multiple concurrent API requests?
-
-19. How would you handle cancellation when a component changes routes?
-
-20. How would you migrate a BehaviorSubject-based UI state to Angular signals?
-
----
-
-# 49. PRACTICAL CODING PROBLEMS
-
-## Beginner Level
-
-1. Create an Observable that emits five values.
-2. Convert an array into an Observable using from().
-3. Create an Observable using of().
-4. Create an interval Observable.
-5. Create an Observable from a button click.
-6. Transform numbers using map().
-7. Filter even numbers using filter().
-8. Get the first three emissions using take().
-9. Remove duplicate values using distinct().
-10. Use tap() to log emitted values.
-
-## Intermediate Level
-
-11. Implement debounceTime().
-12. Implement distinctUntilChanged().
-13. Implement a search autocomplete.
-14. Combine two streams using combineLatest().
-15. Execute three HTTP requests using forkJoin().
-16. Implement sequential API calls using concatMap().
-17. Implement parallel API calls using mergeMap().
-18. Implement latest-only API requests using switchMap().
-19. Prevent duplicate submissions using exhaustMap().
-20. Handle API errors using catchError().
-21. Implement retry logic.
-22. Implement a BehaviorSubject-based state service.
-23. Implement subscription cleanup using takeUntil().
-24. Implement cleanup using takeUntilDestroyed().
-25. Implement caching using shareReplay().
-
-## Advanced Level
-
-26. Build a reusable RxJS-based state management service.
-27. Implement a configurable API retry strategy.
-28. Implement an auto-save form.
-29. Implement a real-time notification stream.
-30. Implement a loading state for concurrent HTTP requests.
-31. Implement a search page with multiple filters.
-32. Implement a dynamic dashboard using forkJoin().
-33. Implement a polling mechanism using timer() and switchMap().
-34. Implement a sequential file upload workflow.
-35. Implement a cancellable HTTP request pipeline.
-36. Implement a WebSocket notification service.
-37. Implement an observable-based modal event service.
-38. Implement an RxJS cache with invalidation.
-39. Implement a request deduplication strategy.
-40. Convert an Observable into a Signal and vice versa.
-
----
-
-# 50. FINAL REVISION CHECKLIST
-
-## Fundamentals
-
-- [ ] Reactive programming
-- [ ] RxJS architecture
-- [ ] Observable
-- [ ] Observer
-- [ ] Subscription
+- [ ] Reactive programming and RxJS purpose
+- [ ] Observable, Observer, Subscription
+- [ ] `next`, `error`, and `complete`
+- [ ] Lazy execution and multiple subscriptions
 - [ ] Observable vs Promise
-- [ ] Cold vs Hot Observable
-- [ ] Observable lifecycle
+- [ ] Cold vs Hot Observables
 - [ ] Push vs Pull
 
-## Creation Operators
+### Essential Operators
 
-- [ ] of
-- [ ] from
-- [ ] interval
-- [ ] timer
-- [ ] fromEvent
-- [ ] range
-- [ ] defer
-- [ ] throwError
-- [ ] EMPTY
-- [ ] NEVER
+- [ ] `map`, `filter`, `tap`
+- [ ] `debounceTime`, `distinctUntilChanged`
+- [ ] `take`, `takeUntil`
+- [ ] `scan` vs `reduce`
+- [ ] `switchMap`, `mergeMap`, `concatMap`, `exhaustMap`
+- [ ] `forkJoin`, `combineLatest`, `zip`
+- [ ] `merge`, `concat`, `withLatestFrom`
+- [ ] `catchError`, `retry`, `finalize`
 
-## Transformation and Filtering
-
-- [ ] map
-- [ ] scan
-- [ ] reduce
-- [ ] filter
-- [ ] take
-- [ ] takeLast
-- [ ] first
-- [ ] last
-- [ ] distinct
-- [ ] distinctUntilChanged
-- [ ] skip
-- [ ] takeWhile
-- [ ] pairwise
-- [ ] tap
-
-## Higher-Order Operators
-
-- [ ] switchMap
-- [ ] mergeMap
-- [ ] concatMap
-- [ ] exhaustMap
-- [ ] switchAll
-- [ ] mergeAll
-- [ ] concatAll
-
-## Combination
-
-- [ ] forkJoin
-- [ ] combineLatest
-- [ ] zip
-- [ ] merge
-- [ ] concat
-- [ ] race
-- [ ] withLatestFrom
-- [ ] startWith
-
-## Subjects
+### Subjects and Sharing
 
 - [ ] Subject
 - [ ] BehaviorSubject
 - [ ] ReplaySubject
 - [ ] AsyncSubject
-- [ ] share
-- [ ] shareReplay
+- [ ] `share` vs `shareReplay`
+- [ ] Multicasting and cache lifetime
 
-## Error Handling
+### Angular Integration
 
-- [ ] catchError
-- [ ] retry
-- [ ] retryWhen
-- [ ] finalize
-- [ ] timeout
+- [ ] HttpClient cold Observable behavior
+- [ ] Reactive Forms `valueChanges`
+- [ ] Async Pipe
+- [ ] `takeUntilDestroyed`
+- [ ] Search autocomplete
+- [ ] Error handling within higher-order streams
+- [ ] Signals and RxJS interop
+- [ ] Subscription lifecycle and memory leaks
 
-## Angular Integration
-
-- [ ] HttpClient
-- [ ] Reactive Forms
-- [ ] valueChanges
-- [ ] statusChanges
-- [ ] AsyncPipe
-- [ ] takeUntil
-- [ ] takeUntilDestroyed
-- [ ] State Management
-- [ ] Signals and RxJS Interop
-- [ ] Memory Leak Prevention
-
-## Advanced Concepts
-
-- [ ] Schedulers
-- [ ] Marble Diagrams
-- [ ] Higher-Order Observables
-- [ ] Error Propagation
-- [ ] Cancellation
-- [ ] Multicasting
-- [ ] Caching
-- [ ] Concurrency Control
-- [ ] Performance Optimization
-
----
-
-END OF GUIDE
+**End of guide**

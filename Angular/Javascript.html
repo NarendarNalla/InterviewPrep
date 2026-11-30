@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript — Complete Learning &amp; Interview Notes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    section, article { scroll-margin-top: 5rem; }
+
+    /* Mermaid SVG sizing */
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* VS Code Dark+ Theme for JavaScript Snippets */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_ { color: #dcdcaa; }
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+    .vscode-editor .hljs-operator,
+    .vscode-editor .hljs-punctuation { color: #d4d4d4; }
+
+    /* Inline code */
+    .prose-inline code {
+      background: rgba(217, 119, 6, 0.12);
+      color: #b45309;
+      padding: 0.1rem 0.36rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .dark .prose-inline code {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+    }
+
+    /* Collapsible sidebar groups */
+    details.toc-group > summary { list-style: none; cursor: pointer; }
+    details.toc-group > summary::-webkit-details-marker { display: none; }
+    details.toc-group[open] .toc-chevron { transform: rotate(90deg); }
+
+    /* Interactive Event Loop Stepper */
+    .loop-box { transition: all 200ms ease; }
+    .loop-box-active {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-sm font-mono">
+            JS
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">JavaScript Notes</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">ES6+ • Async • Browser • 5+ YOE</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Mastery Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Topics Mastered</span>
+          <span id="progressText" class="font-semibold text-amber-600 dark:text-amber-400">0 / 0</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search closure, TDZ, Promise, DOM..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-amber-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="mt-2.5 grid grid-cols-3 gap-1">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-amber-600 text-white transition">All</button>
+        <button onclick="setFilter('core')" id="filter-core" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Core/Scope</button>
+        <button onclick="setFilter('objects')" id="filter-objects" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Obj/ES6+</button>
+        <button onclick="setFilter('async')" id="filter-async" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Async/Loop</button>
+        <button onclick="setFilter('browser')" id="filter-browser" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">DOM/Prep</button>
+        <button onclick="setFilter('unmastered')" id="filter-unmastered" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">To Study</button>
+      </div>
+    </div>
+
+    <!-- Dynamic TOC -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"></nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 relative">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-semibold">JavaScript ES6+</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 font-semibold">5+ YOE Full Stack</span>
+          <span id="visibleCountBadge" class="text-slate-500 dark:text-slate-400 font-medium">Showing all topics</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Live Scroll Progress Percentage Pill -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-xs font-mono font-bold text-amber-700 dark:text-amber-300" title="Page reading progress">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span id="scrollPercentText">0%</span>
+        </div>
+        <button onclick="toggleFlashcardMode()" id="flashcardBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          👁 Flashcard Mode
+        </button>
+        <a href="#sec-lab" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">⚡ Event Loop Lab</a>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+
+      <!-- Thin Reading Progress Bar along Header Bottom -->
+      <div class="absolute bottom-0 left-0 w-full h-[3px] bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+        <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 transition-[width] duration-75" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-12">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-600 via-slate-900 to-indigo-950 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10 space-y-3">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium">
+            <span>⚡ Target: 5+ Years Experience | Full Stack Developer</span>
+            <span>•</span>
+            <span>JavaScript, ES6+, Browser APIs, Async JS, Angular</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">JavaScript – Complete Learning &amp; Interview Notes</h1>
+          <p class="text-amber-100 text-sm sm:text-base max-w-3xl">
+            <strong>Use:</strong> Learning, revision, and interview preparation.<br />
+            <span class="text-xs text-amber-200/90"><strong>Suggested study order:</strong> Fundamentals → Functions and scope → Closures and <code>this</code> → Objects and arrays → ES6+ → Promises and event loop → DOM and browser APIs → coding practice.</span>
+          </p>
+          <div class="pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">30</div>
+              <div class="text-[11px] text-amber-100/80">Structured Sections</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">5</div>
+              <div class="text-[11px] text-amber-100/80">Live Mermaid Diagrams</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">25</div>
+              <div class="text-[11px] text-amber-100/80">Interview Q&amp;A</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">52</div>
+              <div class="text-[11px] text-amber-100/80">Checklist Items</div>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-amber-400/20 blur-3xl"></div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- INTERACTIVE EVENT LOOP TRACER & JS OUTPUT PREDICTOR LAB               -->
+      <!-- ===================================================================== -->
+      <section id="sec-lab" class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2"><span class="text-amber-500">⚡</span> Interactive Event Loop Tracer &amp; Output Predictor</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Step through Section 21.4's classic <code>A → D → C → B</code> Event Loop execution, or test yourself on 6 core JavaScript interview traps.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+          <!-- Lab Tabs -->
+          <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-amber-50 via-orange-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-3 pt-3 gap-1.5">
+            <button onclick="switchLabTab('loop')" id="labtab-loop" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 border-t-2 border-x border-t-amber-500 border-slate-200 dark:border-slate-800 -mb-px">
+              1. Event Loop Visualizer (Call Stack vs Microtask vs Task)
+            </button>
+            <button onclick="switchLabTab('predictor')" id="labtab-predictor" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+              2. JS Output Predictor Quiz (6 Qs)
+            </button>
+          </div>
+
+          <!-- TAB 1: EVENT LOOP VISUALIZER -->
+          <div id="labpanel-loop" class="p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="font-mono text-xs text-slate-700 dark:text-slate-300">
+                <code>console.log("A"); setTimeout(() =&gt; log("B"), 0); Promise.resolve().then(() =&gt; log("C")); console.log("D");</code>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button onclick="toggleLoopPlay()" id="loopPlayBtn" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition">▶ Auto-Play</button>
+                <button onclick="stepLoop(-1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition">⏮ Prev</button>
+                <button onclick="stepLoop(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition">Next ⏭</button>
+                <button onclick="resetLoop()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- 4 Live Queues -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs">
+              <div id="box-stack" class="loop-box rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-2">
+                <div class="text-[10px] font-sans font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">1. Call Stack</div>
+                <div id="view-stack" class="min-h-[56px] space-y-1"></div>
+              </div>
+              <div id="box-micro" class="loop-box rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-2">
+                <div class="text-[10px] font-sans font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">2. Microtask Queue (Promises)</div>
+                <div id="view-micro" class="min-h-[56px] space-y-1"></div>
+              </div>
+              <div id="box-task" class="loop-box rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-2">
+                <div class="text-[10px] font-sans font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">3. Task Queue (setTimeout)</div>
+                <div id="view-task" class="min-h-[56px] space-y-1"></div>
+              </div>
+              <div id="box-console" class="loop-box rounded-xl border-2 border-[#333333] bg-[#1e1e1e] p-3.5 space-y-2">
+                <div class="text-[10px] font-sans font-bold uppercase tracking-wider text-amber-400">4. Console Output</div>
+                <div id="view-console" class="min-h-[56px] space-y-1 text-emerald-300 font-bold"></div>
+              </div>
+            </div>
+
+            <!-- Explanation Bar -->
+            <div class="rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <p id="loopExplain" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 prose-inline"></p>
+              <span id="loopStepBadge" class="font-mono text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">Step 1 / 7</span>
+            </div>
+          </div>
+
+          <!-- TAB 2: OUTPUT PREDICTOR QUIZ -->
+          <div id="labpanel-predictor" class="hidden p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Verify your understanding of closures, coercion, TDZ, nullish coalescing, and <code>this</code>.</p>
+              <span id="predictorScore" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">0 / 6 Correct</span>
+            </div>
+            <div id="predictorGrid" class="grid md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- ALL 30 SECTIONS + FINAL REVISION CHECKLIST (PARSED VERBATIM)          -->
+      <!-- ===================================================================== -->
+      <div id="sectionsContainer" class="space-y-12 pb-12"></div>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-amber-600 hover:bg-amber-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Diagram Expand Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <!-- ========================================================================= -->
+  <!-- VERBATIM SOURCE CONTENT (SECTIONS 1–30 + FINAL REVISION CHECKLIST)        -->
+  <!-- ========================================================================= -->
+  <script id="verbatimSource" type="text/plain">
+# 1. JavaScript Fundamentals
+
+## 1.1 What is JavaScript?
+
+JavaScript is a high-level, dynamically typed programming language commonly used to build interactive web applications.
+
+It can run in:
+- Browsers, using JavaScript engines such as V8.
+- Servers, using environments such as Node.js.
+- Other runtimes that embed a JavaScript engine.
+
+JavaScript is commonly described as:
+- Dynamically typed
+- Prototype-based
+- Multi-paradigm
+- Single-threaded in its main execution model
+- Synchronous by default, with asynchronous APIs and concurrency mechanisms
+
+## 1.2 JavaScript vs Java
+
+| JavaScript | Java |
+|---|---|
+| Dynamically typed | Statically typed |
+| Prototype-based object model | Class-based object model |
+| Commonly runs in browser and server runtimes | Commonly runs on JVM |
+| Uses `let`, `const`, and `var` | Uses declared types |
+| Functions are first-class values | Methods and functional interfaces are used |
+| Supports closures | Supports lambdas and captured variables |
+| Uses prototype delegation | Uses class inheritance |
+
+---
+
+# 2. Variables and Data Types
+
+## 2.1 Variable Declaration
+
+JavaScript provides `var`, `let`, and `const`.
+
+```javascript
+var oldStyle = "JavaScript";
+let language = "JavaScript";
+const version = "ES6+";
+```
+
+### `var`, `let`, and `const`
+
+| Feature | `var` | `let` | `const` |
+|---|---|---|---|
+| Scope | Function | Block | Block |
+| Redeclaration in same scope | Allowed | Not allowed | Not allowed |
+| Reassignment | Allowed | Allowed | Not allowed |
+| Hoisted | Yes | Yes | Yes |
+| Initialized before declaration | `undefined` | No; TDZ | No; TDZ |
+| Recommended for new code | No | When reassignment is needed | Default choice |
+
+Prefer `const` by default. Use `let` when reassignment is required. Avoid `var` in modern code unless maintaining legacy code.
+
+## 2.2 Primitive Data Types
+
+JavaScript has these primitive types:
+
+```javascript
+const name = "Naren";       // string
+const age = 25;             // number
+const isDeveloper = true;   // boolean
+const value = undefined;    // undefined
+const empty = null;         // null
+const bigNumber = 123n;     // bigint
+const uniqueId = Symbol();  // symbol
+```
+
+### Primitive Characteristics
+
+- Primitives are immutable values.
+- Variables hold primitive values directly.
+- Assigning a primitive to another variable copies its value.
+
+```javascript
+let a = 10;
+let b = a;
+
+b = 20;
+
+console.log(a); // 10
+console.log(b); // 20
+```
+
+## 2.3 Non-Primitive Types
+
+Objects, arrays, and functions are objects in JavaScript.
+
+```javascript
+const employee = {
+  id: 101,
+  name: "Naren"
+};
+
+const numbers = [10, 20, 30];
+
+function greet() {
+  return "Hello";
+}
+```
+
+When assigning an object to another variable, the reference is copied.
+
+```javascript
+const first = { name: "Naren" };
+const second = first;
+
+second.name = "Rahul";
+
+console.log(first.name); // "Rahul"
+```
+
+Both variables refer to the same object.
+
+## 2.4 `typeof`
+
+```javascript
+typeof "hello";       // "string"
+typeof 10;            // "number"
+typeof true;          // "boolean"
+typeof undefined;     // "undefined"
+typeof 10n;           // "bigint"
+typeof Symbol();      // "symbol"
+typeof {};            // "object"
+typeof [];            // "object"
+typeof function() {}; // "function"
+typeof null;          // "object" (historical JavaScript behavior)
+```
+
+To check for an array:
+
+```javascript
+Array.isArray([]);
+```
+
+To check for `null`:
+
+```javascript
+value === null;
+```
+
+---
+
+# 3. Type Conversion and Coercion
+
+## 3.1 Explicit Conversion
+
+```javascript
+Number("123");       // 123
+String(123);         // "123"
+Boolean(1);          // true
+parseInt("42px", 10); // 42
+parseFloat("3.14");  // 3.14
+```
+
+## 3.2 Implicit Coercion
+
+JavaScript may convert values automatically during operations.
+
+```javascript
+"5" + 2; // "52"
+"5" - 2; // 3
+"5" * 2; // 10
+```
+
+The `+` operator can perform string concatenation or numeric addition.
+
+## 3.3 Truthy and Falsy Values
+
+Falsy values include:
+
+```javascript
+false
+0
+-0
+0n
+""
+null
+undefined
+NaN
+```
+
+All other values are truthy, including:
+
+```javascript
+[]
+{}
+"0"
+"false"
+```
+
+Example:
+
+```javascript
+if ([]) {
+  console.log("Truthy");
+}
+```
+
+Output:
+
+```text
+Truthy
+```
+
+## 3.4 `==` vs `===`
+
+```javascript
+5 == "5";  // true
+5 === "5"; // false
+```
+
+- `==` allows type coercion.
+- `===` compares without converting types.
+
+Prefer strict equality (`===`) unless there is a clear reason to use loose equality.
+
+## 3.5 `Object.is()`
+
+`Object.is()` is similar to strict equality but differs for certain values.
+
+```javascript
+Object.is(NaN, NaN); // true
+NaN === NaN;         // false
+
+Object.is(+0, -0);   // false
++0 === -0;           // true
+```
+
+---
+
+# 4. Operators
+
+## 4.1 Arithmetic Operators
+
+```javascript
++  -  *  /  %  **
+```
+
+```javascript
+10 % 3; // 1
+2 ** 3;  // 8
+```
+
+## 4.2 Comparison Operators
+
+```javascript
+>  <  >=  <=  ==  ===  !=  !==
+```
+
+## 4.3 Logical Operators
+
+```javascript
+&&  ||  !
+```
+
+These operators return operand values, not necessarily booleans.
+
+```javascript
+"hello" && 10; // 10
+"" || "default"; // "default"
+```
+
+## 4.4 Nullish Coalescing (`??`)
+
+Returns the right side only when the left side is `null` or `undefined`.
+
+```javascript
+const count = 0;
+
+console.log(count || 10); // 10
+console.log(count ?? 10); // 0
+```
+
+## 4.5 Optional Chaining (`?.`)
+
+Safely accesses nested properties.
+
+```javascript
+const employee = {
+  address: {
+    city: "Hyderabad"
+  }
+};
+
+console.log(employee.address?.city); // "Hyderabad"
+console.log(employee.contact?.phone); // undefined
+```
+
+Optional function call:
+
+```javascript
+employee.onSave?.();
+```
+
+---
+
+# 5. Conditions and Loops
+
+## 5.1 Conditions
+
+```javascript
+if (age >= 18) {
+  console.log("Adult");
+} else {
+  console.log("Minor");
+}
+```
+
+Ternary operator:
+
+```javascript
+const status = age >= 18 ? "Adult" : "Minor";
+```
+
+Switch:
+
+```javascript
+switch (role) {
+  case "ADMIN":
+    console.log("Administrator");
+    break;
+
+  case "USER":
+    console.log("User");
+    break;
+
+  default:
+    console.log("Unknown role");
+}
+```
+
+## 5.2 Loops
+
+```javascript
+for (let i = 0; i < 5; i++) {
+  console.log(i);
+}
+```
+
+```javascript
+while (condition) {
+  // execute
+}
+```
+
+### `for...of`
+
+Iterates over iterable values.
+
+```javascript
+const numbers = [10, 20, 30];
+
+for (const number of numbers) {
+  console.log(number);
+}
+```
+
+### `for...in`
+
+Iterates over enumerable property keys.
+
+```javascript
+const employee = {
+  id: 101,
+  name: "Naren"
+};
+
+for (const key in employee) {
+  console.log(key, employee[key]);
+}
+```
+
+Use `for...of` for array values. Use `for...in` primarily for object keys, and be aware that it can include inherited enumerable properties.
+
+---
+
+# 6. Functions
+
+## 6.1 Function Declaration
+
+```javascript
+function add(a, b) {
+  return a + b;
+}
+```
+
+Function declarations are hoisted and can generally be called before their declaration in the same scope.
+
+## 6.2 Function Expression
+
+```javascript
+const add = function(a, b) {
+  return a + b;
+};
+```
+
+The variable declaration is hoisted, but the function expression is not initialized until execution reaches the assignment.
+
+## 6.3 Arrow Function
+
+```javascript
+const add = (a, b) => a + b;
+```
+
+For multiple statements:
+
+```javascript
+const calculate = (a, b) => {
+  const result = a + b;
+  return result;
+};
+```
+
+### Arrow Function Characteristics
+
+- Does not have its own `this`.
+- Does not have its own `arguments`.
+- Cannot be used as a constructor with `new`.
+- Uses lexical `this` from the surrounding scope.
+
+## 6.4 Default Parameters
+
+```javascript
+function greet(name = "Guest") {
+  return `Hello, ${name}`;
+}
+```
+
+## 6.5 Rest Parameters
+
+```javascript
+function sum(...numbers) {
+  return numbers.reduce((total, number) => total + number, 0);
+}
+
+sum(1, 2, 3); // 6
+```
+
+Rest parameters collect remaining arguments into an array.
+
+## 6.6 Callback Functions
+
+A callback is a function passed to another function.
+
+```javascript
+function processUser(name, callback) {
+  callback(name);
+}
+
+processUser("Naren", function(name) {
+  console.log(`Hello ${name}`);
+});
+```
+
+Callbacks are used in:
+- Event handlers
+- Array methods
+- Timers
+- Asynchronous APIs
+
+---
+
+# 7. Scope, Hoisting, and Temporal Dead Zone
+
+## 7.1 Scope
+
+Scope determines where a variable can be accessed.
+
+Types:
+- Global scope
+- Function scope
+- Block scope
+- Module scope
+
+```javascript
+let globalValue = 10;
+
+function example() {
+  let functionValue = 20;
+
+  if (true) {
+    let blockValue = 30;
+  }
+}
+```
+
+`blockValue` is only available inside the block.
+
+## 7.2 Hoisting
+
+JavaScript processes declarations before executing the code.
+
+### `var`
+
+```javascript
+console.log(value); // undefined
+var value = 10;
+```
+
+Conceptually:
+
+```javascript
+var value;
+console.log(value);
+value = 10;
+```
+
+### Function Declaration
+
+```javascript
+greet();
+
+function greet() {
+  console.log("Hello");
+}
+```
+
+### `let` and `const`
+
+```javascript
+console.log(value); // ReferenceError
+let value = 10;
+```
+
+The declaration is hoisted, but the variable cannot be accessed before initialization.
+
+## 7.3 Temporal Dead Zone (TDZ)
+
+The TDZ is the period between entering a scope and initializing a `let` or `const` variable.
+
+```javascript
+{
+  // TDZ begins
+  console.log(name); // ReferenceError
+  let name = "Naren";
+  // TDZ ends
+}
+```
+
+---
+
+# 8. Closures
+
+## 8.1 What is a Closure?
+
+A closure is created when a function retains access to variables from its lexical scope, even after the outer function has completed.
+
+```javascript
+function outer() {
+  let count = 0;
+
+  return function inner() {
+    count++;
+    return count;
+  };
+}
+
+const counter = outer();
+
+counter(); // 1
+counter(); // 2
+counter(); // 3
+```
+
+The inner function retains access to `count`.
+
+```mermaid
+flowchart LR
+    OUT["outer() finishes execution"] --> LEX["Retained Lexical Environment<br/>count = 0 -> 1 -> 2 -> 3"]
+    CNT["counter() (inner function)"] -.->|"Closure Reference"| LEX
+```
+
+## 8.2 Practical Use Cases
+
+- Data privacy
+- Function factories
+- Maintaining state
+- Event handlers
+- Memoization
+- Module patterns
+
+### Private State Example
+
+```javascript
+function createBankAccount(initialBalance) {
+  let balance = initialBalance;
+
+  return {
+    deposit(amount) {
+      balance += amount;
+    },
+
+    getBalance() {
+      return balance;
+    }
+  };
+}
+
+const account = createBankAccount(100);
+
+account.deposit(50);
+account.getBalance(); // 150
+```
+
+The `balance` variable cannot be accessed directly from outside.
+
+## 8.3 Closure in Loops
+
+Problem:
+
+```javascript
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}
+```
+
+Output:
+
+```text
+3
+3
+3
+```
+
+All callbacks share the same function-scoped `i`.
+
+Using `let`:
+
+```javascript
+for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}
+```
+
+Output:
+
+```text
+0
+1
+2
+```
+
+`let` creates a new binding for each loop iteration.
+
+---
+
+# 9. `this` Keyword
+
+The value of `this` depends on how a function is called, except for arrow functions, which capture `this` lexically.
+
+## 9.1 Object Method
+
+```javascript
+const employee = {
+  name: "Naren",
+
+  greet() {
+    console.log(this.name);
+  }
+};
+
+employee.greet(); // "Naren"
+```
+
+## 9.2 Standalone Function
+
+In strict mode, `this` is `undefined` in a standalone regular function call.
+
+```javascript
+"use strict";
+
+function show() {
+  console.log(this);
+}
+
+show(); // undefined
+```
+
+## 9.3 Arrow Function
+
+```javascript
+const employee = {
+  name: "Naren",
+
+  greet: () => {
+    console.log(this.name);
+  }
+};
+```
+
+The arrow function does not receive `this` from the object call. It uses the surrounding lexical `this`.
+
+Avoid arrow functions for object methods when the method needs the object as `this`.
+
+## 9.4 `call()`, `apply()`, and `bind()`
+
+```javascript
+function greet(city) {
+  console.log(`${this.name} from ${city}`);
+}
+
+const employee = { name: "Naren" };
+
+greet.call(employee, "Hyderabad");
+greet.apply(employee, ["Hyderabad"]);
+
+const boundGreet = greet.bind(employee);
+boundGreet("Hyderabad");
+```
+
+| Method | Behavior |
+|---|---|
+| `call()` | Invokes immediately with arguments separately |
+| `apply()` | Invokes immediately with arguments as an array |
+| `bind()` | Returns a new function with bound `this` |
+
+---
+
+# 10. Objects
+
+## 10.1 Creating Objects
+
+```javascript
+const employee = {
+  id: 101,
+  name: "Naren",
+  role: "Developer"
+};
+```
+
+Access properties:
+
+```javascript
+employee.name;
+employee["role"];
+```
+
+Add or update:
+
+```javascript
+employee.department = "Engineering";
+employee.role = "Senior Developer";
+```
+
+Delete:
+
+```javascript
+delete employee.department;
+```
+
+## 10.2 Object Destructuring
+
+```javascript
+const { id, name } = employee;
+```
+
+Rename:
+
+```javascript
+const { name: employeeName } = employee;
+```
+
+Default value:
+
+```javascript
+const { city = "Hyderabad" } = employee;
+```
+
+## 10.3 Object Methods
+
+```javascript
+const employee = {
+  name: "Naren",
+
+  greet() {
+    return `Hello, ${this.name}`;
+  }
+};
+```
+
+## 10.4 Object Utilities
+
+```javascript
+Object.keys(employee);
+Object.values(employee);
+Object.entries(employee);
+Object.assign({}, employee);
+Object.freeze(employee);
+Object.seal(employee);
+```
+
+- `Object.freeze()` prevents adding, removing, or changing own properties.
+- `Object.seal()` prevents adding or removing properties but allows changing writable properties.
+- These operations are shallow by default.
+
+## 10.5 Shallow Copy vs Deep Copy
+
+Shallow copy:
+
+```javascript
+const original = {
+  name: "Naren",
+  address: {
+    city: "Hyderabad"
+  }
+};
+
+const copy = { ...original };
+
+copy.name = "Rahul";
+copy.address.city = "Chennai";
+
+console.log(original.name); // "Naren"
+console.log(original.address.city); // "Chennai"
+```
+
+The nested object is shared.
+
+Deep copy for supported values:
+
+```javascript
+const deepCopy = structuredClone(original);
+```
+
+`structuredClone()` supports many built-in data types, but not every JavaScript value. It cannot clone functions and some special objects.
+
+---
+
+# 11. Arrays and Array Methods
+
+## 11.1 Creating Arrays
+
+```javascript
+const numbers = [10, 20, 30];
+const empty = [];
+```
+
+## 11.2 Common Methods
+
+| Method | Purpose | Mutates original? |
+|---|---|---|
+| `push()` | Add to end | Yes |
+| `pop()` | Remove from end | Yes |
+| `shift()` | Remove from beginning | Yes |
+| `unshift()` | Add to beginning | Yes |
+| `slice()` | Copy a portion | No |
+| `splice()` | Add/remove elements | Yes |
+| `concat()` | Combine arrays | No |
+| `includes()` | Check value | No |
+| `indexOf()` | Find index | No |
+| `join()` | Convert to string | No |
+| `reverse()` | Reverse array | Yes |
+| `sort()` | Sort array | Yes |
+
+## 11.3 `map()`
+
+Transforms each element and returns a new array.
+
+```javascript
+const numbers = [1, 2, 3];
+
+const doubled = numbers.map(number => number * 2);
+// [2, 4, 6]
+```
+
+## 11.4 `filter()`
+
+Returns elements that satisfy a condition.
+
+```javascript
+const numbers = [1, 2, 3, 4];
+
+const even = numbers.filter(number => number % 2 === 0);
+// [2, 4]
+```
+
+## 11.5 `reduce()`
+
+Reduces an array to one accumulated value.
+
+```javascript
+const numbers = [1, 2, 3, 4];
+
+const sum = numbers.reduce(
+  (total, number) => total + number,
+  0
+);
+// 10
+```
+
+## 11.6 `find()` and `findIndex()`
+
+```javascript
+const employees = [
+  { id: 1, name: "Naren" },
+  { id: 2, name: "Rahul" }
+];
+
+employees.find(employee => employee.id === 2);
+employees.findIndex(employee => employee.id === 2);
+```
+
+`find()` returns the matching element or `undefined`. `findIndex()` returns the index or `-1`.
+
+## 11.7 `some()` and `every()`
+
+```javascript
+[1, 2, 3].some(value => value > 2);  // true
+[1, 2, 3].every(value => value > 0); // true
+```
+
+- `some()` checks whether at least one element matches.
+- `every()` checks whether all elements match.
+
+## 11.8 Sorting Numbers
+
+Default sort converts values to strings.
+
+```javascript
+[10, 2, 30].sort();
+// [10, 2, 30] as string-based ordering
+```
+
+Numeric sort:
+
+```javascript
+[10, 2, 30].sort((a, b) => a - b);
+// [2, 10, 30]
+```
+
+Descending:
+
+```javascript
+[10, 2, 30].sort((a, b) => b - a);
+```
+
+---
+
+# 12. Strings and Template Literals
+
+## 12.1 Template Literals
+
+```javascript
+const name = "Naren";
+const message = `Hello, ${name}`;
+```
+
+They support multiline strings:
+
+```javascript
+const text = `
+  Line one
+  Line two
+`;
+```
+
+## 12.2 Common String Methods
+
+```javascript
+"JavaScript".toUpperCase();
+"JavaScript".toLowerCase();
+" hello ".trim();
+"JavaScript".includes("Script");
+"JavaScript".startsWith("Java");
+"JavaScript".endsWith("Script");
+"JavaScript".slice(0, 4);
+"one,two,three".split(",");
+```
+
+Strings are immutable. Methods return new strings.
+
+---
+
+# 13. Destructuring, Spread, and Rest
+
+## 13.1 Array Destructuring
+
+```javascript
+const [first, second] = [10, 20];
+```
+
+Skip elements:
+
+```javascript
+const [first, , third] = [10, 20, 30];
+```
+
+Default:
+
+```javascript
+const [a = 0, b = 0] = [10];
+```
+
+## 13.2 Object Destructuring
+
+```javascript
+const employee = {
+  id: 101,
+  name: "Naren"
+};
+
+const { id, name } = employee;
+```
+
+## 13.3 Spread Operator
+
+Spread expands iterable values or object properties.
+
+```javascript
+const first = [1, 2];
+const second = [...first, 3, 4];
+```
+
+Object spread:
+
+```javascript
+const employee = { id: 101, name: "Naren" };
+
+const updated = {
+  ...employee,
+  role: "Developer"
+};
+```
+
+Spread creates a shallow copy.
+
+## 13.4 Rest Parameters
+
+```javascript
+function multiply(multiplier, ...numbers) {
+  return numbers.map(number => number * multiplier);
+}
+
+multiply(2, 1, 2, 3); // [2, 4, 6]
+```
+
+**Difference:** Spread expands values; rest collects values.
+
+---
+
+# 14. Prototypes and Inheritance
+
+## 14.1 Prototype
+
+Objects can inherit properties and methods from another object through their prototype chain.
+
+```javascript
+const person = {
+  greet() {
+    return "Hello";
+  }
+};
+
+const employee = Object.create(person);
+
+employee.name = "Naren";
+
+employee.greet(); // "Hello"
+```
+
+## 14.2 Prototype Chain
+
+When accessing a property:
+1. JavaScript checks the object itself.
+2. If not found, it checks the object's prototype.
+3. It continues up the prototype chain.
+4. If not found, it returns `undefined`.
+
+```mermaid
+flowchart LR
+    EMP["employee<br/>{ name: 'Naren' }"] -->|"[[Prototype]]"| PER["person<br/>{ greet() }"]
+    PER -->|"[[Prototype]]"| OBJ["Object.prototype<br/>{ toString(), ... }"]
+    OBJ -->|"[[Prototype]]"| NULL["null (End -> undefined)"]
+```
+
+## 14.3 Constructor Function
+
+```javascript
+function Employee(name) {
+  this.name = name;
+}
+
+Employee.prototype.greet = function() {
+  return `Hello ${this.name}`;
+};
+
+const employee = new Employee("Naren");
+employee.greet();
+```
+
+## 14.4 `Object.create()`
+
+```javascript
+const prototypeObject = {
+  greet() {
+    return "Hello";
+  }
+};
+
+const object = Object.create(prototypeObject);
+```
+
+---
+
+# 15. Classes
+
+JavaScript classes provide syntax over prototype-based inheritance.
+
+## 15.1 Class Declaration
+
+```javascript
+class Employee {
+  constructor(id, name) {
+    this.id = id;
+    this.name = name;
+  }
+
+  greet() {
+    return `Hello ${this.name}`;
+  }
+}
+
+const employee = new Employee(101, "Naren");
+```
+
+## 15.2 Inheritance
+
+```javascript
+class Manager extends Employee {
+  constructor(id, name, department) {
+    super(id, name);
+    this.department = department;
+  }
+
+  manage() {
+    return `${this.name} manages ${this.department}`;
+  }
+}
+```
+
+`super()` calls the parent constructor.
+
+## 15.3 Static Members
+
+```javascript
+class MathUtility {
+  static add(a, b) {
+    return a + b;
+  }
+}
+
+MathUtility.add(2, 3);
+```
+
+Static members belong to the class, not to instances.
+
+## 15.4 Private Fields
+
+```javascript
+class BankAccount {
+  #balance = 0;
+
+  deposit(amount) {
+    this.#balance += amount;
+  }
+
+  getBalance() {
+    return this.#balance;
+  }
+}
+```
+
+Private fields use `#` and are enforced by the language.
+
+---
+
+# 16. Modules
+
+Modules allow JavaScript code to be split into separate files.
+
+## 16.1 Named Export
+
+```javascript
+// math.js
+export function add(a, b) {
+  return a + b;
+}
+```
+
+Import:
+
+```javascript
+import { add } from "./math.js";
+```
+
+## 16.2 Default Export
+
+```javascript
+// employee.js
+export default class Employee {}
+```
+
+Import:
+
+```javascript
+import Employee from "./employee.js";
+```
+
+## 16.3 Named vs Default Export
+
+| Named export | Default export |
+|---|---|
+| Can export multiple values | One default export per module |
+| Import name usually matches export name | Import can choose a local name |
+| Uses braces | No braces for default import |
+
+Modules have their own scope. Top-level declarations are not automatically global.
+
+---
+
+# 17. Error Handling
+
+## 17.1 `try...catch`
+
+```javascript
+try {
+  const result = JSON.parse("{invalid json}");
+} catch (error) {
+  console.error("Parsing failed:", error.message);
+}
+```
+
+## 17.2 `finally`
+
+```javascript
+try {
+  // operation
+} catch (error) {
+  // handle error
+} finally {
+  // runs whether an error occurred or not
+}
+```
+
+## 17.3 Throwing Errors
+
+```javascript
+function withdraw(balance, amount) {
+  if (amount > balance) {
+    throw new Error("Insufficient balance");
+  }
+
+  return balance - amount;
+}
+```
+
+## 17.4 Custom Error
+
+```javascript
+class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}
+```
+
+---
+
+# 18. Asynchronous JavaScript
+
+JavaScript often performs operations that complete later:
+- HTTP requests
+- Timers
+- File operations in server environments
+- User events
+- Database calls
+
+Asynchronous programming allows the program to continue while waiting for such operations.
+
+Common approaches:
+1. Callbacks
+2. Promises
+3. `async` / `await`
+
+---
+
+# 19. Promises
+
+## 19.1 What is a Promise?
+
+A Promise represents the eventual result of an asynchronous operation.
+
+States:
+- `pending`
+- `fulfilled`
+- `rejected`
+
+A settled promise is either fulfilled or rejected.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending
+    pending --> fulfilled: resolve(value)
+    pending --> rejected: reject(error)
+    fulfilled --> [*]
+    rejected --> [*]
+```
+
+## 19.2 Creating a Promise
+
+```javascript
+const promise = new Promise((resolve, reject) => {
+  const success = true;
+
+  if (success) {
+    resolve("Success");
+  } else {
+    reject(new Error("Failed"));
+  }
+});
+```
+
+## 19.3 Consuming a Promise
+
+```javascript
+promise
+  .then(result => {
+    console.log(result);
+  })
+  .catch(error => {
+    console.error(error);
+  })
+  .finally(() => {
+    console.log("Completed");
+  });
+```
+
+## 19.4 Promise Chaining
+
+```javascript
+Promise.resolve(5)
+  .then(value => value * 2)
+  .then(value => value + 1)
+  .then(console.log); // 11
+```
+
+Each `.then()` returns a new promise.
+
+## 19.5 Promise Methods
+
+### `Promise.all()`
+
+Resolves when all promises fulfill. Rejects as soon as one rejects.
+
+```javascript
+const results = await Promise.all([
+  fetch("/api/employees"),
+  fetch("/api/departments")
+]);
+```
+
+### `Promise.allSettled()`
+
+Waits for every promise to settle.
+
+```javascript
+const results = await Promise.allSettled([
+  Promise.resolve("Success"),
+  Promise.reject("Failure")
+]);
+```
+
+### `Promise.race()`
+
+Settles with the first promise that settles.
+
+```javascript
+await Promise.race([
+  fetch("/api/data"),
+  timeoutPromise
+]);
+```
+
+### `Promise.any()`
+
+Fulfills with the first fulfilled promise. Rejects with an `AggregateError` if all input promises reject.
+
+```javascript
+const result = await Promise.any([
+  fetch("/api/server-a"),
+  fetch("/api/server-b")
+]);
+```
+
+---
+
+# 20. `async` / `await`
+
+`async` / `await` provides syntax for working with promises.
+
+## 20.1 Basic Example
+
+```javascript
+async function getEmployee() {
+  const response = await fetch("/api/employees/1");
+  const employee = await response.json();
+
+  return employee;
+}
+```
+
+An `async` function always returns a promise.
+
+## 20.2 Error Handling
+
+```javascript
+async function loadEmployees() {
+  try {
+    const response = await fetch("/api/employees");
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Unable to load employees:", error);
+    throw error;
+  }
+}
+```
+
+## 20.3 Sequential vs Parallel Requests
+
+Sequential:
+
+```javascript
+const employees = await getEmployees();
+const departments = await getDepartments();
+```
+
+The second request starts after the first completes.
+
+Parallel:
+
+```javascript
+const [employees, departments] = await Promise.all([
+  getEmployees(),
+  getDepartments()
+]);
+```
+
+Use parallel execution when operations are independent.
+
+---
+
+# 21. Event Loop
+
+## 21.1 JavaScript Execution Model
+
+The JavaScript engine executes code on a call stack.
+
+The runtime also provides:
+- Web APIs or equivalent runtime APIs
+- Task queues
+- Microtask queue
+- Event loop
+
+```mermaid
+flowchart LR
+    CS["Call Stack<br/>(Synchronous Code)"] -->|"Async Call"| WEB["Web APIs / Runtime"]
+    WEB -.->|"Promise.then / queueMicrotask"| MQ["Microtask Queue<br/>(High Priority)"]
+    WEB -.->|"setTimeout / DOM Events"| TQ["Task Queue<br/>(Macrotasks)"]
+    MQ -->|"1. Drain ALL when stack empty"| EL{"Event Loop"}
+    TQ -->|"2. Next task after microtasks"| EL
+    EL --> CS
+```
+
+## 21.2 Call Stack
+
+The call stack tracks currently executing functions.
+
+```javascript
+function first() {
+  second();
+}
+
+function second() {
+  console.log("Hello");
+}
+
+first();
+```
+
+## 21.3 Microtasks and Tasks
+
+Examples of microtasks:
+- Promise callbacks
+- `queueMicrotask()`
+
+Examples of tasks:
+- `setTimeout()` callbacks
+- Many browser event callbacks
+
+After the current synchronous execution completes, the runtime processes microtasks before moving to the next task, subject to the host event-loop rules.
+
+## 21.4 Output Question
+
+```javascript
+console.log("A");
+
+setTimeout(() => {
+  console.log("B");
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("C");
+});
+
+console.log("D");
+```
+
+Output:
+
+```text
+A
+D
+C
+B
+```
+
+Explanation:
+1. Synchronous code runs first: `A`, `D`.
+2. Promise callback runs as a microtask: `C`.
+3. Timer callback runs as a later task: `B`.
+
+**Important:** `setTimeout(fn, 0)` does not mean the callback runs immediately.
+
+---
+
+# 22. DOM and Browser APIs
+
+The DOM represents the HTML document as a tree of objects.
+
+## 22.1 Selecting Elements
+
+```javascript
+document.getElementById("title");
+document.querySelector(".employee");
+document.querySelectorAll(".employee");
+```
+
+## 22.2 Updating Content
+
+```javascript
+const heading = document.querySelector("h1");
+
+heading.textContent = "Employee Portal";
+heading.classList.add("active");
+```
+
+Prefer `textContent` for plain text. Be cautious with `innerHTML`, especially when using untrusted input.
+
+## 22.3 Creating Elements
+
+```javascript
+const item = document.createElement("li");
+
+item.textContent = "JavaScript";
+
+document.querySelector("ul").appendChild(item);
+```
+
+## 22.4 DOM vs BOM
+
+| DOM | BOM |
+|---|---|
+| Represents the document | Represents browser environment APIs |
+| `document` | `window`, `location`, `history`, `navigator` |
+| Manipulates HTML elements | Provides browser-level functionality |
+
+---
+
+# 23. Events and Event Delegation
+
+## 23.1 Event Listener
+
+```javascript
+const button = document.querySelector("button");
+
+button.addEventListener("click", () => {
+  console.log("Clicked");
+});
+```
+
+## 23.2 Event Object
+
+```javascript
+button.addEventListener("click", event => {
+  console.log(event.target);
+  console.log(event.currentTarget);
+});
+```
+
+- `target`: element where the event originated.
+- `currentTarget`: element whose listener is currently running.
+
+## 23.3 Event Bubbling
+
+Events commonly propagate from the target element upward through ancestors.
+
+```mermaid
+flowchart BT
+    BTN["Clicked Target (li / span)"] -->|"Bubbles Up"| UL["Parent ul (Single Delegated Listener)"]
+    UL -->|"Bubbles Up"| BODY["body"]
+    BODY -->|"Bubbles Up"| DOC["document"]
+```
+
+## 23.4 Event Delegation
+
+Instead of attaching listeners to many child elements, attach one listener to a parent.
+
+```javascript
+document.querySelector("ul").addEventListener("click", event => {
+  const item = event.target.closest("li");
+
+  if (!item) {
+    return;
+  }
+
+  console.log("Clicked:", item.textContent);
+});
+```
+
+Benefits:
+- Fewer event listeners.
+- Works for dynamically added children.
+- Can simplify event handling.
+
+## 23.5 `preventDefault()` vs `stopPropagation()`
+
+```javascript
+event.preventDefault();
+event.stopPropagation();
+```
+
+- `preventDefault()` prevents the browser's default action.
+- `stopPropagation()` stops further propagation through the event path.
+
+They solve different problems.
+
+---
+
+# 24. Storage APIs
+
+## 24.1 `localStorage`
+
+Persists data across browser sessions for the same origin.
+
+```javascript
+localStorage.setItem("theme", "dark");
+
+const theme = localStorage.getItem("theme");
+
+localStorage.removeItem("theme");
+```
+
+## 24.2 `sessionStorage`
+
+Stores data for the current browser tab session.
+
+```javascript
+sessionStorage.setItem("token", "example");
+```
+
+## 24.3 Storing Objects
+
+Storage values are strings.
+
+```javascript
+const employee = {
+  id: 101,
+  name: "Naren"
+};
+
+localStorage.setItem(
+  "employee",
+  JSON.stringify(employee)
+);
+
+const savedEmployee = JSON.parse(
+  localStorage.getItem("employee")
+);
+```
+
+Do not store sensitive authentication secrets in browser storage without carefully considering the security model. JavaScript-accessible storage can be exposed by cross-site scripting.
+
+---
+
+# 25. Fetch API and HTTP
+
+## 25.1 GET Request
+
+```javascript
+async function getEmployees() {
+  const response = await fetch("/api/employees");
+
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+
+  return response.json();
+}
+```
+
+## 25.2 POST Request
+
+```javascript
+async function createEmployee(employee) {
+  const response = await fetch("/api/employees", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(employee)
+  });
+
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+
+  return response.json();
+}
+```
+
+## 25.3 Important Fetch Behavior
+
+`fetch()` generally rejects for network-level failures, but not simply because the server returns an HTTP error status such as `404` or `500`.
+
+Check:
+
+```javascript
+response.ok
+response.status
+```
+
+---
+
+# 26. JSON
+
+JSON stands for JavaScript Object Notation.
+
+It is a text format used to exchange structured data.
+
+## 26.1 Convert Object to JSON
+
+```javascript
+const employee = {
+  id: 101,
+  name: "Naren"
+};
+
+const json = JSON.stringify(employee);
+```
+
+## 26.2 Convert JSON to Object
+
+```javascript
+const employeeObject = JSON.parse(json);
+```
+
+## 26.3 JSON Limitations
+
+JSON does not directly represent:
+- Functions
+- `undefined`
+- Symbols
+- Circular references
+- Class behavior or prototypes
+
+`JSON.stringify()` may omit or transform certain values depending on their location and type.
+
+---
+
+# 27. Memory Management
+
+JavaScript engines automatically manage memory through garbage collection.
+
+## 27.1 Reachability
+
+An object can be collected when it is no longer reachable from active roots such as global variables, active stack references, or other reachable objects.
+
+## 27.2 Common Memory Leak Causes
+
+- Forgotten event listeners.
+- Unintended global variables.
+- Timers that are never cleared.
+- Closures retaining large objects unnecessarily.
+- Detached DOM nodes still referenced by JavaScript.
+- Long-lived collections that keep obsolete data.
+
+## 27.3 Cleanup Example
+
+```javascript
+const timerId = setInterval(() => {
+  console.log("Running");
+}, 1000);
+
+// Later:
+clearInterval(timerId);
+```
+
+Remove event listeners when they are no longer needed:
+
+```javascript
+function handleClick() {
+  console.log("Clicked");
+}
+
+button.addEventListener("click", handleClick);
+
+// Later:
+button.removeEventListener("click", handleClick);
+```
+
+---
+
+# 28. Performance and Best Practices
+
+## 28.1 General Best Practices
+
+- Prefer `const`; use `let` when reassignment is required.
+- Use strict equality (`===`) in most cases.
+- Keep functions small and focused.
+- Avoid unnecessary global variables.
+- Avoid mutating shared state unexpectedly.
+- Use `map`, `filter`, and `reduce` when they improve clarity.
+- Avoid excessive nested callbacks.
+- Handle promise rejections.
+- Use `Promise.all()` for independent asynchronous work.
+- Avoid unnecessary DOM updates.
+- Clean up timers and event listeners.
+- Avoid unsafe HTML injection.
+- Use modules to organize code.
+
+## 28.2 Debouncing
+
+Debouncing delays execution until calls stop for a specified period.
+
+```javascript
+function debounce(callback, delay) {
+  let timerId;
+
+  return function(...args) {
+    clearTimeout(timerId);
+
+    timerId = setTimeout(() => {
+      callback.apply(this, args);
+    }, delay);
+  };
+}
+```
+
+Use cases:
+- Search input
+- Resize events
+- Auto-save
+
+## 28.3 Throttling
+
+Throttling limits how often a function executes.
+
+```javascript
+function throttle(callback, delay) {
+  let lastExecution = 0;
+
+  return function(...args) {
+    const now = Date.now();
+
+    if (now - lastExecution >= delay) {
+      lastExecution = now;
+      callback.apply(this, args);
+    }
+  };
+}
+```
+
+Use cases:
+- Scroll events
+- Mouse movement
+- Resize processing
+
+---
+
+# 29. Common JavaScript Interview Questions
+
+## Fundamentals
+
+### Q1. Is JavaScript statically or dynamically typed?
+
+JavaScript is dynamically typed. A variable can hold values of different types during execution.
+
+### Q2. What is the difference between `var`, `let`, and `const`?
+
+`var` is function-scoped. `let` and `const` are block-scoped. `let` allows reassignment; `const` does not allow reassignment.
+
+### Q3. What are primitive types?
+
+String, number, boolean, undefined, null, bigint, and symbol.
+
+### Q4. What is the difference between `null` and `undefined`?
+
+`undefined` commonly indicates an unassigned or missing value. `null` is an explicitly assigned absence of value.
+
+### Q5. What is type coercion?
+
+Automatic conversion of values from one type to another during an operation.
+
+## Functions and Scope
+
+### Q6. What is a closure?
+
+A function retaining access to variables from its lexical scope after the outer function has completed.
+
+### Q7. What is hoisting?
+
+JavaScript processes declarations before executing code. The exact behavior differs for `var`, `let`, `const`, and function declarations.
+
+### Q8. What is the Temporal Dead Zone?
+
+The period before a `let` or `const` variable is initialized, during which accessing it throws a `ReferenceError`.
+
+### Q9. What is the difference between a regular function and an arrow function?
+
+Arrow functions do not have their own `this` or `arguments`, and they cannot be used as constructors.
+
+### Q10. What determines the value of `this`?
+
+For regular functions, the call site generally determines `this`. Arrow functions capture `this` lexically.
+
+## Objects and Arrays
+
+### Q11. What is the difference between shallow and deep copy?
+
+A shallow copy duplicates the outer object but retains references to nested objects. A deep copy duplicates nested structures as well, subject to the cloning method's supported values.
+
+### Q12. What is the difference between `map()` and `forEach()`?
+
+`map()` returns a new array containing transformed values. `forEach()` executes a callback for each element and returns `undefined`.
+
+### Q13. What is the difference between `filter()` and `find()`?
+
+`filter()` returns all matching elements. `find()` returns the first matching element or `undefined`.
+
+### Q14. What is the difference between `slice()` and `splice()`?
+
+`slice()` returns a copied portion without mutating the original array. `splice()` changes the original array by adding, removing, or replacing elements.
+
+### Q15. Why does default numeric sorting sometimes produce unexpected results?
+
+Default `sort()` converts values to strings. Provide a numeric comparator such as `(a, b) => a - b`.
+
+## Asynchronous JavaScript
+
+### Q16. What is a Promise?
+
+An object representing the eventual fulfillment or rejection of an asynchronous operation.
+
+### Q17. What is the difference between `Promise.all()` and `Promise.allSettled()`?
+
+`Promise.all()` rejects when one input rejects. `Promise.allSettled()` waits for every input to settle and reports each result.
+
+### Q18. What does `async` do?
+
+It makes a function return a promise.
+
+### Q19. What does `await` do?
+
+It pauses the execution of the surrounding async function until the awaited promise settles, then returns its fulfillment value or throws its rejection reason.
+
+### Q20. What is the event loop?
+
+The runtime mechanism that coordinates synchronous execution, queued tasks, and microtasks.
+
+### Q21. What is the difference between a microtask and a task?
+
+Promise callbacks are microtasks. Timer callbacks are tasks. Microtasks are processed after the current synchronous work and before the runtime proceeds to the next task.
+
+## Browser Concepts
+
+### Q22. What is the DOM?
+
+The Document Object Model represents the HTML document as a tree of objects.
+
+### Q23. What is event delegation?
+
+Attaching an event listener to a parent to handle events originating from its descendants.
+
+### Q24. What is the difference between `target` and `currentTarget`?
+
+`target` is the event's originating element. `currentTarget` is the element whose listener is currently executing.
+
+### Q25. What is the difference between `localStorage` and `sessionStorage`?
+
+`localStorage` persists across browser sessions. `sessionStorage` is scoped to a browser tab session.
+
+---
+
+# 30. Coding Practice Checklist
+
+## Beginner
+
+- [ ] Reverse a string
+- [ ] Check whether a string is a palindrome
+- [ ] Find the largest number in an array
+- [ ] Remove duplicates from an array
+- [ ] Count character frequencies
+- [ ] Check whether two strings are anagrams
+- [ ] Find the second-largest number
+- [ ] Flatten a nested array
+
+## Intermediate
+
+- [ ] Implement `map()` manually
+- [ ] Implement `filter()` manually
+- [ ] Implement `reduce()` manually
+- [ ] Deep-clone a supported object structure
+- [ ] Group objects by a property
+- [ ] Sort an array of objects
+- [ ] Implement debounce
+- [ ] Implement throttle
+- [ ] Implement a promise-based delay
+- [ ] Retry a failed asynchronous request
+
+## Advanced
+
+- [ ] Implement a simplified Promise
+- [ ] Implement a memoization function
+- [ ] Implement an event emitter
+- [ ] Implement a custom `bind()`
+- [ ] Build a task queue with concurrency limits
+- [ ] Implement a cache with expiration
+- [ ] Explain event-loop output questions
+- [ ] Build a small plugin registry using functions and objects
+
+---
+
+# Final Revision Checklist
+
+- [ ] Variables and data types
+- [ ] Primitive vs reference values
+- [ ] Type coercion
+- [ ] Truthy and falsy values
+- [ ] Equality operators
+- [ ] Functions and callbacks
+- [ ] Scope and hoisting
+- [ ] Temporal Dead Zone
+- [ ] Closures
+- [ ] `this`, `call`, `apply`, and `bind`
+- [ ] Objects and arrays
+- [ ] Array methods
+- [ ] Destructuring, spread, and rest
+- [ ] Prototypes and classes
+- [ ] Modules
+- [ ] Error handling
+- [ ] Promises
+- [ ] `async` / `await`
+- [ ] Event loop and microtasks
+- [ ] DOM and browser events
+- [ ] Storage APIs
+- [ ] Fetch and HTTP
+- [ ] JSON
+- [ ] Memory management
+- [ ] Debouncing and throttling
+- [ ] Common coding problems
+
+**Suggested study order:** Fundamentals → Functions and scope → Closures and `this` → Objects and arrays → ES6+ → Promises and event loop → DOM and browser APIs → coding practice.
+  </script>
+
+  <script>
+    // =========================================================================
+    // SECTION METADATA, ACCENTS, EVENT LOOP STEPS & OUTPUT PREDICTOR QUIZ
+    // =========================================================================
+    function getSectionMeta(num) {
+      if (num >= 1 && num <= 9)   return { group: 'core',    accent: 'amber' };
+      if (num >= 10 && num <= 17) return { group: 'objects', accent: 'indigo' };
+      if (num >= 18 && num <= 21) return { group: 'async',   accent: 'emerald' };
+      if (num >= 22 && num <= 28) return { group: 'browser', accent: 'sky' };
+      return { group: 'browser', accent: 'violet' };
+    }
+
+    const ACCENTS = {
+      amber:   { dot: 'bg-amber-500',   bar: 'border-t-amber-500',   badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',      left: 'border-amber-500',   head: 'text-amber-700 dark:text-amber-300' },
+      indigo:  { dot: 'bg-indigo-500',  bar: 'border-t-indigo-500',  badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',  left: 'border-indigo-500',  head: 'text-indigo-700 dark:text-indigo-300' },
+      emerald: { dot: 'bg-emerald-500', bar: 'border-t-emerald-500', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300', left: 'border-emerald-500', head: 'text-emerald-700 dark:text-emerald-300' },
+      sky:     { dot: 'bg-sky-500',     bar: 'border-t-sky-500',     badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300',              left: 'border-sky-500',     head: 'text-sky-700 dark:text-sky-300' },
+      violet:  { dot: 'bg-violet-500',  bar: 'border-t-violet-500',  badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-300',  left: 'border-violet-500',  head: 'text-violet-700 dark:text-violet-300' }
+    };
+
+    const EVENT_LOOP_STEPS = [
+      {
+        active: 'stack',
+        stack: ['console.log("A")'],
+        micro: [],
+        task: [],
+        out: ['A'],
+        explain: '<strong>1. Synchronous execution:</strong> <code>console.log("A")</code> runs immediately on the Call Stack and prints <code>A</code>.'
+      },
+      {
+        active: 'task',
+        stack: ['setTimeout(cbB, 0)'],
+        micro: [],
+        task: ['cbB: () => log("B")'],
+        out: ['A'],
+        explain: '<strong>2. Schedule Task:</strong> <code>setTimeout</code> registers its callback with the runtime timer and queues <code>cbB</code> in the <strong>Task Queue</strong> (even with 0ms delay).'
+      },
+      {
+        active: 'micro',
+        stack: ['Promise.resolve().then(cbC)'],
+        micro: ['cbC: () => log("C")'],
+        task: ['cbB: () => log("B")'],
+        out: ['A'],
+        explain: '<strong>3. Schedule Microtask:</strong> The resolved Promise queues <code>cbC</code> in the high-priority <strong>Microtask Queue</strong>.'
+      },
+      {
+        active: 'stack',
+        stack: ['console.log("D")'],
+        micro: ['cbC: () => log("C")'],
+        task: ['cbB: () => log("B")'],
+        out: ['A', 'D'],
+        explain: '<strong>4. Finish Synchronous Script:</strong> <code>console.log("D")</code> executes next on the Call Stack and prints <code>D</code>.'
+      },
+      {
+        active: 'micro',
+        stack: ['cbC -> console.log("C")'],
+        micro: [],
+        task: ['cbB: () => log("B")'],
+        out: ['A', 'D', 'C'],
+        explain: '<strong>5. Drain Microtasks First:</strong> Call Stack is empty! The Event Loop drains the <strong>Microtask Queue</strong> before any Task, running <code>cbC</code> and printing <code>C</code>.'
+      },
+      {
+        active: 'task',
+        stack: ['cbB -> console.log("B")'],
+        micro: [],
+        task: [],
+        out: ['A', 'D', 'C', 'B'],
+        explain: '<strong>6. Run Next Task:</strong> Microtask Queue is empty, so the Event Loop moves <code>cbB</code> from the Task Queue to the Call Stack and prints <code>B</code>.'
+      },
+      {
+        active: 'console',
+        stack: [],
+        micro: [],
+        task: [],
+        out: ['A', 'D', 'C', 'B'],
+        explain: '<strong>7. Complete!</strong> Final output order is <code>A → D → C → B</code>. Synchronous code first, then Microtasks, then Tasks.'
+      }
+    ];
+
+    const PREDICTOR_QS = [
+      {
+        id: 'js1',
+        label: '1. Closure with var vs let (Sec 8.3)',
+        code: `for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}`,
+        options: ['0, 1, 2', '3, 3, 3', '0, 0, 0', 'ReferenceError'],
+        correct: 1,
+        why: 'var is function-scoped, so all 3 callbacks share the same i, which has reached 3 by the time the timers execute. Using let logs 0, 1, 2.'
+      },
+      {
+        id: 'js2',
+        label: '2. Nullish Coalescing (??) vs OR (||) (Sec 4.4)',
+        code: `const count = 0;\nconsole.log(count || 10, count ?? 10);`,
+        options: ['0, 0', '10, 10', '10, 0', '0, 10'],
+        correct: 2,
+        why: '|| treats 0 as falsy and returns 10, whereas ?? only falls back when the left operand is null or undefined (so it returns 0).'
+      },
+      {
+        id: 'js3',
+        label: '3. typeof null & Array Check (Sec 2.4)',
+        code: `console.log(typeof null, typeof []);`,
+        options: ['"null", "array"', '"object", "array"', '"object", "object"', '"undefined", "object"'],
+        correct: 2,
+        why: 'typeof null returns "object" (historical JS behavior) and arrays are objects. Use value === null and Array.isArray(val).'
+      },
+      {
+        id: 'js4',
+        label: '4. Default Array.prototype.sort() (Sec 11.8)',
+        code: `console.log([10, 2, 30].sort());`,
+        options: ['[2, 10, 30]', '[10, 2, 30]', '[30, 10, 2]', 'TypeError'],
+        correct: 1,
+        why: 'Default sort() converts elements to strings ("10", "2", "30"), placing "10" before "2". Use .sort((a, b) => a - b) for numeric sorting.'
+      },
+      {
+        id: 'js5',
+        label: '5. Temporal Dead Zone (Sec 7.3)',
+        code: `{\n  console.log(name);\n  let name = "Naren";\n}`,
+        options: ['undefined', '"Naren"', 'ReferenceError', 'null'],
+        correct: 2,
+        why: 'let and const are hoisted but uninitialized in the Temporal Dead Zone (TDZ); accessing them before initialization throws a ReferenceError.'
+      },
+      {
+        id: 'js6',
+        label: '6. Fetch API on HTTP 404 (Sec 25.3)',
+        code: `// Server responds with HTTP 404 Not Found.\n// Does fetch("/api/missing") reject the Promise?`,
+        options: ['Yes, rejects automatically', 'No, resolves with response.ok === false', 'Throws SyntaxError', 'Retries 3 times'],
+        correct: 1,
+        why: 'fetch() only rejects on network-level failures, not HTTP error statuses like 404 or 500. Always check response.ok / response.status.'
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let TOTAL_CARDS = 0;
+    let mastered = JSON.parse(localStorage.getItem('js_notes_mastered_v1') || '[]');
+    let checklistState = JSON.parse(localStorage.getItem('js_notes_chk_v1') || '{}');
+    let checkboxCounter = 0;
+    let currentFilter = 'all';
+    let flashcardMode = false;
+    let loopStep = 0;
+    let loopTimer = null;
+    let predictorAnswers = {};
+
+    const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function formatInline(text) {
+      return escapeHtml(text)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function splitTableRow(line) {
+      const sentinel = '___ESCAPED_PIPE___';
+      const safe = line.trim().replace(/\\\|/g, sentinel);
+      return safe.split('|').slice(1, -1).map(c => c.trim().replace(new RegExp(sentinel, 'g'), '|'));
+    }
+
+    // =========================================================================
+    // VERBATIM MARKDOWN PARSER
+    // =========================================================================
+    function parseSourceIntoSections() {
+      const raw = document.getElementById('verbatimSource').textContent.trim();
+      const rawSections = raw.split(/\n(?=# )/);
+
+      return rawSections.map((block, sIdx) => {
+        const firstNl = block.indexOf('\n');
+        const headingLine = (firstNl === -1 ? block : block.slice(0, firstNl)).replace(/^#\s+/, '').trim();
+        let rest = firstNl === -1 ? '' : block.slice(firstNl + 1).trim();
+        rest = rest.replace(/\n---\s*$/, '').trim();
+
+        const numMatch = headingLine.match(/^(\d+)\.\s+(.*)$/);
+        const secNum = numMatch ? Number(numMatch[1]) : 31;
+        const meta = getSectionMeta(secNum);
+
+        const subParts = rest.split(/\n(?=## )/);
+        let intro = '';
+        const cards = [];
+
+        if (subParts.length === 1 && !subParts[0].trim().startsWith('## ')) {
+          cards.push({
+            id: `card-${secNum}`,
+            tag: numMatch ? numMatch[1] : 'Final',
+            title: numMatch ? numMatch[2] : headingLine,
+            body: rest
+          });
+        } else {
+          subParts.forEach((part, cIdx) => {
+            const t = part.trim();
+            if (t.startsWith('## ')) {
+              const nl = t.indexOf('\n');
+              const head = (nl === -1 ? t : t.slice(0, nl)).replace(/^##\s+/, '').trim();
+              const body = (nl === -1 ? '' : t.slice(nl + 1)).replace(/\n---\s*$/, '').trim();
+              const tagMatch = head.match(/^(\d+\.\d+)\s+(.*)$/);
+              cards.push({
+                id: `card-${secNum}-${cIdx}`,
+                tag: tagMatch ? tagMatch[1] : `${secNum}.${cIdx + 1}`,
+                title: tagMatch ? tagMatch[2] : head,
+                body
+              });
+            } else if (t) {
+              intro = t;
+            }
+          });
+        }
+
+        return {
+          id: `sec-${secNum}`,
+          num: secNum,
+          title: headingLine,
+          intro,
+          group: meta.group,
+          accent: meta.accent,
+          cards
+        };
+      });
+    }
+
+    function renderVerbatimBody(md) {
+      if (!md) return '';
+      const lines = md.split('\n');
+      let html = '';
+      let i = 0;
+
+      while (i < lines.length) {
+        const trimmed = lines[i].trim();
+        if (!trimmed || trimmed === '---') { i++; continue; }
+
+        // Fenced Code / Mermaid / Text Block
+        if (trimmed.startsWith('```')) {
+          const lang = trimmed.slice(3).trim().toLowerCase() || 'text';
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++;
+          const rawCode = codeLines.join('\n');
+
+          if (lang === 'mermaid') {
+            html += `
+              <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 overflow-hidden">
+                <div class="diagram-header flex items-center justify-between px-4 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                  <span>🗺️ Execution / Concept Diagram</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Copy</button>
+                    <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700">Expand</button>
+                  </div>
+                </div>
+                <script type="text/plain" class="mermaid-source">${rawCode}<\/script>
+                <div class="diagram-render p-4 min-h-[120px] flex items-center justify-center"></div>
+              </div>
+            `;
+          } else if (lang === 'javascript' || lang === 'js') {
+            html += `
+              <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+                <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span>JavaScript</span>
+                  <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+                </div>
+                <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-javascript">${escapeHtml(rawCode)}</code></pre>
+              </div>
+            `;
+          } else {
+            html += `<pre class="bg-slate-900 dark:bg-slate-950 text-emerald-300 border border-slate-700/80 rounded-xl px-4 py-3 text-xs font-mono overflow-x-auto leading-relaxed">${escapeHtml(rawCode)}</pre>`;
+          }
+          continue;
+        }
+
+        // Subheading (### ...)
+        if (trimmed.startsWith('### ')) {
+          html += `<h4 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 pt-2.5 prose-inline">${formatInline(trimmed.slice(4))}</h4>`;
+          i++;
+          continue;
+        }
+
+        // Markdown Table
+        if (trimmed.startsWith('|') && i + 1 < lines.length && lines[i + 1].trim().startsWith('|---')) {
+          const headers = splitTableRow(trimmed);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            rows.push(splitTableRow(lines[i]));
+            i++;
+          }
+          html += `
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase">
+                  <tr>${headers.map(h => `<th class="px-4 py-2.5">${formatInline(h)}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 prose-inline">
+                  ${rows.map(r => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">${r.map((cell, ci) => `<td class="px-4 py-2 ${ci === 0 ? 'font-medium' : ''}">${formatInline(cell)}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          continue;
+        }
+
+        // Checklist (- [ ] ...)
+        if (trimmed.startsWith('- [ ] ')) {
+          const items = [];
+          while (i < lines.length && lines[i].trim().startsWith('- [ ] ')) {
+            items.push(lines[i].trim().slice(6));
+            i++;
+          }
+          html += `
+            <div class="grid sm:grid-cols-2 gap-1.5">
+              ${items.map(item => {
+                const cid = `chk-${checkboxCounter++}`;
+                const checked = !!checklistState[cid];
+                return `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 cursor-pointer text-xs sm:text-sm hover:border-amber-400 transition prose-inline">
+                    <input type="checkbox" data-chk="${cid}" ${checked ? 'checked' : ''} onchange="toggleCheckItem(this)" class="mt-0.5 w-4 h-4 accent-amber-600 rounded" />
+                    <span class="${checked ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-300'}">${formatInline(item)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          `;
+          continue;
+        }
+
+        // Unordered List (- ...)
+        if (trimmed.startsWith('- ')) {
+          const items = [];
+          while (i < lines.length && lines[i].trim().startsWith('- ')) {
+            items.push(lines[i].trim().slice(2));
+            i++;
+          }
+          html += `<ul class="list-disc list-inside space-y-1 text-sm text-slate-600 dark:text-slate-300 pl-1 prose-inline">${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ul>`;
+          continue;
+        }
+
+        // Ordered List (1. ...)
+        if (/^\d+\.\s/.test(trimmed)) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+            i++;
+          }
+          html += `<ol class="list-decimal list-inside space-y-1.5 text-sm text-slate-600 dark:text-slate-300 pl-1 prose-inline">${items.map(it => `<li>${formatInline(it)}</li>`).join('')}</ol>`;
+          continue;
+        }
+
+        // Standard Paragraph
+        html += `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-inline">${formatInline(trimmed)}</p>`;
+        i++;
+      }
+
+      return html;
+    }
+
+    function renderAllSections() {
+      const sections = parseSourceIntoSections();
+      const container = document.getElementById('sectionsContainer');
+      const toc = document.getElementById('tocNav');
+      TOTAL_CARDS = sections.reduce((sum, s) => sum + s.cards.length, 0);
+
+      const tocBuckets = [
+        { label: 'Core & Scope (1–9)',        dot: 'bg-amber-500',   range: [1, 9],   open: true },
+        { label: 'Objects, ES6+ & Err (10–17)',dot: 'bg-indigo-500', range: [10, 17], open: false },
+        { label: 'Async & Event Loop (18–21)', dot: 'bg-emerald-500',range: [18, 21], open: false },
+        { label: 'DOM, APIs & Perf (22–28)',   dot: 'bg-sky-500',    range: [22, 28], open: false },
+        { label: 'Interview & Checklists',     dot: 'bg-violet-500', range: [29, 31], open: false }
+      ];
+
+      let tocHtml = `
+        <a href="#sec-lab" class="block px-2.5 py-1.5 rounded-md font-semibold text-amber-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800">⚡ Event Loop Lab</a>
+        <div class="my-2 border-t border-slate-200 dark:border-slate-800"></div>
+      `;
+
+      tocBuckets.forEach(b => {
+        const secsInBucket = sections.filter(s => s.num >= b.range[0] && s.num <= b.range[1]);
+        tocHtml += `
+          <details class="toc-group mb-1" ${b.open ? 'open' : ''}>
+            <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="flex items-center gap-2 truncate pr-2">
+                <span class="w-2 h-2 rounded-full shrink-0 ${b.dot}"></span>
+                <span class="truncate">${b.label}</span>
+              </span>
+              <span class="toc-chevron inline-block text-slate-400 transition-transform duration-150">▸</span>
+            </summary>
+            <div class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+              ${secsInBucket.map(s => `<a href="#${s.id}" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">${escapeHtml(s.title.replace(/`/g, ''))}</a>`).join('')}
+            </div>
+          </details>
+        `;
+      });
+
+      sections.forEach(sec => {
+        const ac = ACCENTS[sec.accent];
+
+        const cardsHtml = sec.cards.map(c => `
+          <article id="${c.id}" data-id="${c.id}" data-group="${sec.group}" class="q-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 ${ac.bar} p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div class="flex flex-wrap items-center gap-2.5 cursor-pointer" onclick="toggleSingleAnswer('${c.id}')">
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold ${ac.badge}">${escapeHtml(c.tag)}</span>
+                <h3 class="text-base sm:text-lg font-bold prose-inline">${formatInline(c.title)}</h3>
+              </div>
+              <button onclick="toggleMastered('${c.id}')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+            </div>
+            <div class="q-answer space-y-3">
+              ${renderVerbatimBody(c.body)}
+            </div>
+            <button onclick="toggleSingleAnswer('${c.id}')" class="reveal-btn hidden w-full py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">👁 Click to Reveal Answer</button>
+          </article>
+        `).join('');
+
+        container.insertAdjacentHTML('beforeend', `
+          <section id="${sec.id}" class="module-section space-y-5">
+            <div class="pb-2 border-b border-slate-200 dark:border-slate-800 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 ${ac.left} pl-3 ${ac.head} prose-inline">${formatInline(sec.title)}</h2>
+                ${sec.cards.length > 1 ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${sec.cards.length} topics</span>` : ''}
+              </div>
+              ${sec.intro ? `<div class="pl-4 space-y-2">${renderVerbatimBody(sec.intro)}</div>` : ''}
+            </div>
+            <div class="space-y-4">${cardsHtml}</div>
+          </section>
+        `);
+      });
+
+      toc.innerHTML = tocHtml;
+      toc.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileSidebar();
+      }));
+    }
+
+    // =========================================================================
+    // INTERACTIVE LAB 1: EVENT LOOP VISUALIZER
+    // =========================================================================
+    function switchLabTab(tab) {
+      ['loop', 'predictor'].forEach(t => {
+        document.getElementById(`labpanel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`labtab-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 border-t-2 border-x border-t-amber-500 border-slate-200 dark:border-slate-800 -mb-px'
+          : 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+      });
+    }
+
+    function renderLoopStep() {
+      const s = EVENT_LOOP_STEPS[loopStep];
+      const pill = (items, cls) => items.length
+        ? items.map(it => `<div class="px-2 py-1 rounded-md border ${cls} truncate">${escapeHtml(it)}</div>`).join('')
+        : '<div class="text-slate-400 text-[11px] italic">(empty)</div>';
+
+      document.getElementById('view-stack').innerHTML = pill(s.stack, 'bg-sky-100/80 dark:bg-sky-900/40 border-sky-300 dark:border-sky-800 text-sky-900 dark:text-sky-200');
+      document.getElementById('view-micro').innerHTML = pill(s.micro, 'bg-emerald-100/80 dark:bg-emerald-900/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200');
+      document.getElementById('view-task').innerHTML  = pill(s.task,  'bg-violet-100/80 dark:bg-violet-900/40 border-violet-300 dark:border-violet-800 text-violet-900 dark:text-violet-200');
+      document.getElementById('view-console').innerHTML = s.out.map(line => `<div>&gt; ${escapeHtml(line)}</div>`).join('');
+
+      ['stack', 'micro', 'task', 'console'].forEach(k => {
+        document.getElementById(`box-${k}`).classList.toggle('loop-box-active', s.active === k);
+      });
+
+      document.getElementById('loopExplain').innerHTML = s.explain;
+      document.getElementById('loopStepBadge').textContent = `Step ${loopStep + 1} / ${EVENT_LOOP_STEPS.length}`;
+    }
+
+    function stepLoop(delta) {
+      stopLoopPlay();
+      loopStep = Math.max(0, Math.min(EVENT_LOOP_STEPS.length - 1, loopStep + delta));
+      renderLoopStep();
+    }
+
+    function resetLoop() {
+      stopLoopPlay();
+      loopStep = 0;
+      renderLoopStep();
+    }
+
+    function stopLoopPlay() {
+      if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+      document.getElementById('loopPlayBtn').textContent = '▶ Auto-Play';
+    }
+
+    function toggleLoopPlay() {
+      if (loopTimer) { stopLoopPlay(); return; }
+      if (loopStep >= EVENT_LOOP_STEPS.length - 1) { loopStep = 0; renderLoopStep(); }
+      document.getElementById('loopPlayBtn').textContent = '⏸ Pause';
+      loopTimer = setInterval(() => {
+        if (loopStep < EVENT_LOOP_STEPS.length - 1) { loopStep++; renderLoopStep(); }
+        else stopLoopPlay();
+      }, 1300);
+    }
+
+    // =========================================================================
+    // INTERACTIVE LAB 2: OUTPUT PREDICTOR QUIZ
+    // =========================================================================
+    function renderPredictor() {
+      let correctCount = 0;
+      document.getElementById('predictorGrid').innerHTML = PREDICTOR_QS.map(q => {
+        const chosen = predictorAnswers[q.id];
+        const answered = chosen !== undefined;
+        if (chosen === q.correct) correctCount++;
+
+        const opts = q.options.map((o, idx) => {
+          let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-amber-400';
+          if (answered) {
+            if (idx === q.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold';
+            else if (idx === chosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300';
+          }
+          return `<button onclick="pickPredictor('${q.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono text-left transition ${cls}">${escapeHtml(o)}</button>`;
+        }).join('');
+
+        return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 p-4 space-y-3">
+            <div class="text-xs font-bold text-amber-700 dark:text-amber-300">${q.label}</div>
+            <pre class="vscode-editor p-3 rounded-lg text-[11px] overflow-x-auto"><code class="language-javascript">${escapeHtml(q.code)}</code></pre>
+            <div class="grid grid-cols-2 gap-2">${opts}</div>
+            ${answered ? `<div class="p-2.5 rounded-lg text-xs ${chosen === q.correct ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300'}">${chosen === q.correct ? '✓ ' : '✕ '}${escapeHtml(q.why)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('predictorScore').textContent = `${correctCount} / ${PREDICTOR_QS.length} Correct`;
+      if (window.hljs) {
+        document.querySelectorAll('#predictorGrid pre code').forEach(el => hljs.highlightElement(el));
+      }
+    }
+
+    function pickPredictor(id, idx) {
+      predictorAnswers[id] = idx;
+      renderPredictor();
+    }
+
+    // =========================================================================
+    // CHECKLIST, MASTERY, FILTERS, FLASHCARDS, CLIPBOARD, THEME & MERMAID
+    // =========================================================================
+    function toggleCheckItem(input) {
+      const id = input.dataset.chk;
+      checklistState[id] = input.checked;
+      localStorage.setItem('js_notes_chk_v1', JSON.stringify(checklistState));
+      const span = input.nextElementSibling;
+      span.classList.toggle('line-through', input.checked);
+      span.classList.toggle('text-slate-400', input.checked);
+    }
+
+    function toggleMastered(id) {
+      mastered = mastered.includes(id) ? mastered.filter(x => x !== id) : [...mastered, id];
+      localStorage.setItem('js_notes_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+      applyFilters();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.q-card').forEach(card => {
+        const id = card.dataset.id;
+        const btn = card.querySelector('.master-btn');
+        const done = mastered.includes(id);
+        btn.textContent = done ? '✓ Mastered' : '☐ Master';
+        btn.className = done
+          ? 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition'
+          : 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${TOTAL_CARDS}`;
+      document.getElementById('progressBar').style.width = `${TOTAL_CARDS ? Math.round((mastered.length / TOTAL_CARDS) * 100) : 0}%`;
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-amber-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${f}`);
+      active.classList.add('bg-amber-600', 'text-white');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let visible = 0;
+      document.querySelectorAll('.q-card').forEach(card => {
+        const id = card.dataset.id;
+        const grp = card.dataset.group;
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        let fMatch = true;
+        if (['core', 'objects', 'async', 'browser'].includes(currentFilter)) fMatch = (grp === currentFilter);
+        if (currentFilter === 'unmastered') fMatch = !mastered.includes(id);
+        const show = textMatch && fMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.querySelectorAll('.module-section').forEach(sec => {
+        const any = Array.from(sec.querySelectorAll('.q-card')).some(c => c.style.display !== 'none');
+        sec.style.display = any ? '' : 'none';
+      });
+      document.getElementById('visibleCountBadge').textContent = `Showing ${visible} / ${TOTAL_CARDS} topics`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    function toggleFlashcardMode() {
+      flashcardMode = !flashcardMode;
+      document.getElementById('flashcardBtn').textContent = flashcardMode ? '📖 Study Mode (Show All)' : '👁 Flashcard Mode';
+      document.querySelectorAll('.q-card').forEach(card => {
+        card.querySelector('.q-answer').classList.toggle('hidden', flashcardMode);
+        card.querySelector('.reveal-btn').classList.toggle('hidden', !flashcardMode);
+      });
+    }
+
+    function toggleSingleAnswer(id) {
+      const card = document.getElementById(id);
+      const ans = card.querySelector('.q-answer');
+      const rev = card.querySelector('.reveal-btn');
+      const hidden = ans.classList.toggle('hidden');
+      rev.classList.toggle('hidden', !hidden);
+    }
+
+    function copyTextToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); }
+      catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function copyCodeBlock(btn) { copyTextToClipboard(btn.closest('.code-container').querySelector('pre code').textContent, 'JavaScript snippet copied!'); }
+    function copyMermaid(btn) { copyTextToClipboard(btn.closest('.diagram-card').querySelector('.mermaid-source').textContent.trim(), 'Mermaid source copied!'); }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      document.getElementById('modalTitle').textContent = card.querySelector('.diagram-header span').textContent;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = card.querySelector('.diagram-render').innerHTML;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) { svgEl.style.width = '100%'; svgEl.style.maxWidth = '920px'; svgEl.style.height = 'auto'; }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('js_notes_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('js_notes_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#f59e0b',
+          lineColor: '#94a3b8'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#d97706',
+          lineColor: '#475569'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        try {
+          const { svg } = await mermaid.render(`js-mmd-${seed}-${idx++}`, srcEl.textContent.trim());
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+      const bar = document.getElementById('scrollProgressBar');
+      const txt = document.getElementById('scrollPercentText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+
+      const btn = document.getElementById('backToTopBtn');
+      const show = scrollTop > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+    }
+
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress);
+
+    // Bootstrap
+    renderAllSections();
+    renderLoopStep();
+    renderPredictor();
+    updateMasteredUI();
+    applyFilters();
+    initTheme();
+    updateScrollProgress();
+
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code').forEach(el => hljs.highlightElement(el));
+    }
+  </script>
+</body>
+</html>
