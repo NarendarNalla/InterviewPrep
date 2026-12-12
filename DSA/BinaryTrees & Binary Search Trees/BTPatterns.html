@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Binary Trees — Patterns, Templates &amp; Interview Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.75); }
+
+    section, article { scroll-margin-top: 5rem; }
+
+    /* Mermaid SVG sizing */
+    .diagram-render svg { max-width: 100%; height: auto; margin: 0 auto; display: block; }
+
+    /* VS Code Dark+ Theme for Java Snippets */
+    pre.vscode-editor { background-color: #1e1e1e !important; color: #d4d4d4 !important; border: 1px solid #333333; }
+    pre.vscode-editor code.hljs { background: transparent !important; color: #d4d4d4; padding: 0; }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_,
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+
+    .vscode-tab-active {
+      background-color: #1e1e1e;
+      color: #ffffff;
+      border-top: 2px solid #10b981;
+      border-left: 1px solid #333333;
+      border-right: 1px solid #333333;
+      margin-bottom: -1px;
+    }
+
+    /* Inline code */
+    .prose-inline code {
+      background: rgba(16, 185, 129, 0.10);
+      color: #047857;
+      padding: 0.12rem 0.38rem;
+      border-radius: 0.35rem;
+      font-size: 0.84em;
+      font-weight: 600;
+    }
+    .dark .prose-inline code {
+      background: rgba(52, 211, 153, 0.15);
+      color: #6ee7b7;
+    }
+
+    /* Clean subtle card hover & active TOC link */
+    .clean-card {
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .clean-card:hover {
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    #tocNav a.toc-active {
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      font-weight: 700;
+    }
+    .dark #tocNav a.toc-active {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
+    /* SVG Binary Tree Node Styles */
+    .bt-node circle {
+      transition: all 220ms ease;
+    }
+    .bt-edge {
+      transition: stroke 220ms ease, stroke-width 220ms ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-600 to-teal-500 flex items-center justify-center text-white font-extrabold text-xs shadow-sm font-mono">
+            BST
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Java Binary Trees</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Patterns • Templates • DSA</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Mastery Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Patterns Mastered</span>
+          <span id="progressText" class="font-semibold text-emerald-600 dark:text-emerald-400">0 / 8</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search LCA, DFS, BFS, BST, Diameter..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+    </div>
+
+    <!-- TOC Links -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-0.5 text-xs">
+      <div class="px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Interactive Lab</div>
+      <a href="#sec-lab" class="block px-2.5 py-1.5 rounded-md font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800">🌳 Tree Traversal Visualizer</a>
+
+      <div class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Core Notes &amp; Usage</div>
+      <a href="#sec-1" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">1. Fundamentals &amp; Types</a>
+      <a href="#sec-2" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">2. Where Useful &amp; Where to Apply</a>
+
+      <div class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Patterns (Java)</div>
+      <a href="#pat-dfs" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">3. DFS Traversals (Rec &amp; Iter)</a>
+      <a href="#pat-bfs" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">4. BFS / Level-Order Patterns</a>
+      <a href="#pat-bottomup" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">5. Bottom-Up DFS (Height/Diam)</a>
+      <a href="#pat-topdown" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">6. Top-Down DFS (Path Sum)</a>
+      <a href="#pat-compare" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">7. Compare &amp; Transform Trees</a>
+      <a href="#pat-lca" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">8. Lowest Common Ancestor</a>
+      <a href="#pat-bst" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">9. Binary Search Tree (BST)</a>
+      <a href="#pat-construct" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">10. Construct &amp; Serialize</a>
+
+      <div class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Templates &amp; Prep</div>
+      <a href="#sec-templates" class="block px-2.5 py-1.5 rounded-md font-semibold text-sky-600 dark:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800">11. 6 Reusable Java Templates</a>
+      <a href="#sec-revision" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">12. Recognition, Traps &amp; Practice</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 relative">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">Java DSA</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 font-semibold">8 Core Patterns + 6 Templates</span>
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Interactive SVG Visualizer</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Live Scroll Progress Percentage Pill -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200" title="Page reading progress">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="scrollPercentText">0%</span>
+        </div>
+        <button onclick="toggleCompactMode()" id="compactBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Collapse/Expand pattern details">
+          ▤ Compact
+        </button>
+        <a href="#sec-lab" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">▶ Visualizer</a>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+
+      <!-- Thin Reading Progress Bar -->
+      <div class="absolute bottom-0 left-0 w-full h-[2px] bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+        <div id="scrollProgressBar" class="h-full bg-emerald-500 transition-[width] duration-75" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-8 py-10 space-y-14">
+
+      <!-- Clean Hero Header -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">☕ Java 17+ DSA</span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Binary Trees &amp; BST</span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">8 Patterns • 6 Templates • 15 Problems</span>
+        </div>
+        <div class="space-y-2">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Java Binary Trees — Patterns, Templates &amp; Notes</h1>
+          <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed max-w-2xl">
+            A clean, structured interview guide covering Binary Tree fundamentals, real-world production uses, live traversal visualization, reusable Java templates, and common pitfalls.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1 text-xs">
+          <a href="#sec-lab" class="px-3.5 py-1.5 rounded-lg font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Open Tree Visualizer</a>
+          <a href="#sec-templates" class="px-3.5 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">Jump to 6 Templates</a>
+          <a href="#sec-revision" class="px-3.5 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">Traps &amp; Checklist</a>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- INTERACTIVE BINARY TREE VISUALIZER & PATTERN SELECTOR LAB             -->
+      <!-- ===================================================================== -->
+      <section id="sec-lab" class="space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Interactive Tree Visualizer &amp; Pattern Selector</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Trace DFS, BFS, and BST pruning step by step, or match an interview problem to its template.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <!-- Clean Segmented Lab Tabs -->
+          <div class="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 px-4 pt-3">
+            <button onclick="switchLabTab('viz')" id="labtab-viz" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 border-t-2 border-x border-t-emerald-500 border-slate-200 dark:border-slate-800 -mb-px">
+              1. Traversal Visualizer
+            </button>
+            <button onclick="switchLabTab('selector')" id="labtab-selector" class="px-4 py-2 text-xs sm:text-sm font-medium rounded-t-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+              2. Pattern Selector
+            </button>
+          </div>
+
+          <!-- TAB 1: LIVE SVG BINARY TREE VISUALIZER -->
+          <div id="labpanel-viz" class="p-5 sm:p-6 space-y-5">
+            <!-- Algorithm Pill Bar + Playback Controls -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-1.5" id="vizAlgoPills">
+                <button onclick="selectVizAlgo('inorder')" data-algo="inorder" class="viz-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">Inorder</button>
+                <button onclick="selectVizAlgo('preorder')" data-algo="preorder" class="viz-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Preorder</button>
+                <button onclick="selectVizAlgo('postorder')" data-algo="postorder" class="viz-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Postorder</button>
+                <button onclick="selectVizAlgo('bfs')" data-algo="bfs" class="viz-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Level-Order BFS</button>
+                <button onclick="selectVizAlgo('bstSearch')" data-algo="bstSearch" class="viz-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">BST Search (14)</button>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleVizPlay()" id="vizPlayBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">▶ Play</button>
+                <button onclick="stepViz(-1)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Previous step">⏮</button>
+                <button onclick="stepViz(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Next step">⏭</button>
+                <button onclick="resetViz()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Reset">↺</button>
+              </div>
+            </div>
+
+            <!-- Hidden select kept for compatibility -->
+            <select id="vizAlgo" class="hidden">
+              <option value="inorder" selected>Inorder</option>
+              <option value="preorder">Preorder</option>
+              <option value="postorder">Postorder</option>
+              <option value="bfs">BFS</option>
+              <option value="bstSearch">BST Search</option>
+            </select>
+
+            <!-- SVG Stage -->
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+              <svg id="treeSvg" viewBox="0 0 560 235" class="w-full h-auto max-h-[230px] select-none mx-auto" xmlns="http://www.w3.org/2000/svg">
+                <!-- Edges -->
+                <line id="edge-10-5"  class="bt-edge" x1="280" y1="34" x2="155" y2="106" stroke="#94a3b8" stroke-width="2" />
+                <line id="edge-10-15" class="bt-edge" x1="280" y1="34" x2="405" y2="106" stroke="#94a3b8" stroke-width="2" />
+                <line id="edge-5-2"   class="bt-edge" x1="155" y1="106" x2="90" y2="188" stroke="#94a3b8" stroke-width="2" />
+                <line id="edge-5-7"   class="bt-edge" x1="155" y1="106" x2="220" y2="188" stroke="#94a3b8" stroke-width="2" />
+                <line id="edge-15-14" class="bt-edge" x1="405" y1="106" x2="340" y2="188" stroke="#94a3b8" stroke-width="2" />
+                <line id="edge-15-20" class="bt-edge" x1="405" y1="106" x2="470" y2="188" stroke="#94a3b8" stroke-width="2" />
+
+                <!-- Nodes: Valid BST [10, 5, 15, 2, 7, 14, 20] -->
+                <g id="tn-10" class="bt-node" transform="translate(280,34)">
+                  <circle r="21" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                  <text text-anchor="middle" dy="5" fill="#ffffff" font-size="13" font-weight="700" font-family="JetBrains Mono">10</text>
+                </g>
+                <g id="tn-5" class="bt-node" transform="translate(155,106)">
+                  <circle r="21" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                  <text text-anchor="middle" dy="5" fill="#ffffff" font-size="13" font-weight="700" font-family="JetBrains Mono">5</text>
+                </g>
+                <g id="tn-15" class="bt-node" transform="translate(405,106)">
+                  <circle r="21" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                  <text text-anchor="middle" dy="5" fill="#ffffff" font-size="13" font-weight="700" font-family="JetBrains Mono">15</text>
+                </g>
+                <g id="tn-2" class="bt-node" transform="translate(90,188)">
+                  <circle r="21" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                  <text text-anchor="middle" dy="5" fill="#ffffff" font-size="13" font-weight="700" font-family="JetBrains Mono">2</text>
+                </g>
+                <g id="tn-7" class="bt-node" transform="translate(220,188)">
+                  <circle r="21" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                  <text text-anchor="middle" dy="5" fill="#ffffff" font-size="13" font-weight="700" font-family="JetBrains Mono">7</text>
+                </g>
+                <g id="tn-14" class="bt-node" transform="translate(340,188)">
+                  <circle r="21" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                  <text text-anchor="middle" dy="5" fill="#ffffff" font-size="13" font-weight="700" font-family="JetBrains Mono">14</text>
+                </g>
+                <g id="tn-20" class="bt-node" transform="translate(470,188)">
+                  <circle r="21" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                  <text text-anchor="middle" dy="5" fill="#ffffff" font-size="13" font-weight="700" font-family="JetBrains Mono">20</text>
+                </g>
+              </svg>
+
+              <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                <div class="flex flex-wrap items-center gap-4">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Current</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Visited</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Unvisited</span>
+                </div>
+                <span id="vizStepCounter" class="font-mono font-semibold text-slate-700 dark:text-slate-300">Step 1 / 1</span>
+              </div>
+            </div>
+
+            <!-- Clean 3-Column Telemetry Bar -->
+            <div class="grid md:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-3.5 space-y-1">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Current Action</div>
+                <p id="vizNote" class="text-slate-700 dark:text-slate-200 leading-relaxed">Select an algorithm and click Play or Next.</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-3.5 space-y-1">
+                <div id="vizStructLabel" class="text-[10px] uppercase tracking-wider font-bold text-sky-600 dark:text-sky-400">Call Stack / Queue</div>
+                <div id="vizStructView" class="font-mono text-slate-700 dark:text-slate-200 break-words">[]</div>
+              </div>
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-3.5 space-y-1">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400">Output</div>
+                <div id="vizOutputView" class="font-mono font-semibold text-emerald-700 dark:text-emerald-300 break-words">[]</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: PATTERN & TEMPLATE SELECTOR -->
+          <div id="labpanel-selector" class="hidden p-5 sm:p-6 space-y-4">
+            <div>
+              <label for="patSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">What does the interview problem ask for?</label>
+              <select id="patSelect" onchange="updatePatternRecommender()" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500">
+                <option value="level">Level-by-level traversal, Right/Left side view, Zigzag, or Shortest Depth</option>
+                <option value="bottomup">Height, Diameter, Balanced check, or Maximum Path Sum across subtrees</option>
+                <option value="topdown">Root-to-leaf path sum, Good Nodes, or passing running state downward</option>
+                <option value="bst">Sorted order, Kth smallest, Validate BST, or O(log N) search/insert</option>
+                <option value="lca">Lowest Common Ancestor (LCA) of two nodes</option>
+                <option value="construct">Reconstruct tree from Preorder+Inorder or Serialize/Deserialize to String</option>
+                <option value="transform">Invert/Mirror tree, Check Same Tree, or Check Symmetric Tree</option>
+              </select>
+            </div>
+            <div id="patRecOutput" class="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 1: BINARY TREE FUNDAMENTALS & TYPES                           -->
+      <!-- ===================================================================== -->
+      <section id="sec-1" class="pattern-section clean-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold">01</span>
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight">Binary Tree Fundamentals &amp; Types</h2>
+          </div>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">At most 2 children per node</span>
+        </div>
+
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-inline">
+          A <strong>Binary Tree</strong> is a hierarchical data structure where every node has at most two children (<code>left</code> and <code>right</code>). Because every node is the root of its own smaller subtree, tree problems map naturally to recursion.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-5 items-start">
+          <div class="code-container rounded-xl overflow-hidden border border-[#333333]">
+            <div class="px-3.5 py-2 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+              <span>TreeNode.java</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans">Copy</button>
+            </div>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">public class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}</code></pre>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 p-4 space-y-2.5 text-xs sm:text-sm prose-inline">
+            <div class="font-bold text-slate-800 dark:text-slate-100 text-xs uppercase tracking-wider">Key Terminology</div>
+            <ul class="space-y-2 text-slate-600 dark:text-slate-300">
+              <li><strong class="text-slate-800 dark:text-slate-100">Root / Leaf:</strong> Topmost node (no parent) vs node with no children (<code>left == null &amp;&amp; right == null</code>).</li>
+              <li><strong class="text-slate-800 dark:text-slate-100">Depth vs Height:</strong> Depth counts from Root down; Height counts longest path down to a leaf.</li>
+              <li><strong class="text-slate-800 dark:text-slate-100">Balanced:</strong> Every node satisfies <code>|height(left) - height(right)| &lt;= 1</code>.</li>
+              <li><strong class="text-slate-800 dark:text-slate-100">BST Rule:</strong> Every key in left subtree <code>&lt; node.val &lt;</code> every key in right subtree.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Types of Binary Trees Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <tr><th class="px-4 py-3 font-semibold">Tree Type</th><th class="px-4 py-3 font-semibold">Definition</th><th class="px-4 py-3 font-semibold">Key Property / Use</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 prose-inline">
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30"><td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-slate-100">Full</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">Every node has 0 or 2 children</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">Expression trees, Huffman coding</td></tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30"><td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-slate-100">Complete</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">All levels full except last (filled left-to-right)</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">Binary Heap (<code>PriorityQueue</code>)</td></tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30"><td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-slate-100">Perfect</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">All internal nodes have 2 children; leaves at same level</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">Exactly <code>2^h - 1</code> nodes</td></tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30"><td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-slate-100">Balanced</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">Height kept at <code>O(log N)</code> (AVL, Red-Black)</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300"><code>TreeMap</code>, <code>TreeSet</code>, HashMap bins</td></tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30"><td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-slate-100">Skewed</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">Every node has only 1 child (like a LinkedList)</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">Worst-case <code>O(N)</code> height &amp; stack</td></tr>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30"><td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-slate-100">BST</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">Ordered: <code>left &lt; root &lt; right</code> recursively</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">Inorder is sorted; <code>O(log N)</code> search</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 2: WHERE BINARY TREES ARE USEFUL & WHERE TO APPLY             -->
+      <!-- ===================================================================== -->
+      <section id="sec-2" class="pattern-section clean-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-mono text-xs font-bold">02</span>
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight">Where Binary Trees Are Useful &amp; Where to Apply</h2>
+          </div>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Production + DSA</span>
+        </div>
+
+        <div class="diagram-card rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 overflow-hidden">
+          <div class="diagram-header flex items-center justify-between px-4 py-2 bg-slate-100/70 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Where Tree Data Structures Power Production Systems</span>
+            <div class="flex gap-1.5">
+              <button onclick="copyMermaid(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 text-[11px]">Copy</button>
+              <button onclick="expandDiagram(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 text-[11px]">Expand</button>
+            </div>
+          </div>
+          <script type="text/plain" class="mermaid-source">
+flowchart LR
+    BT["Binary Trees &amp; Variants"] --> DB["Database Indexing<br/>(B-Tree / B+ Tree)"]
+    BT --> JCF["Java Collections<br/>(TreeMap, TreeSet, HashMap Bins)"]
+    BT --> HEAP["PriorityQueue / Heaps<br/>(Complete Binary Tree)"]
+    BT --> AST["Compilers &amp; Parsers<br/>(Expression Trees / AST)"]
+    BT --> UI["DOM / File Systems<br/>(Hierarchical Nodes)"]
+    BT --> NET["Compression &amp; Routing<br/>(Huffman / Decision Trees)"]
+          </script>
+          <div class="diagram-render p-4 min-h-[120px] flex items-center justify-center"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5 text-xs sm:text-sm">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 p-4 space-y-2.5">
+            <div class="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span>Production Applications
+            </div>
+            <ul class="space-y-2 text-slate-600 dark:text-slate-300 prose-inline">
+              <li><strong>Java Collections:</strong> <code>TreeMap</code>/<code>TreeSet</code> (Red-Black BST) and Java 8+ <code>HashMap</code> treeified buckets.</li>
+              <li><strong>Priority Scheduling:</strong> <code>PriorityQueue</code> (Complete Binary Heap) for Top-K and Dijkstra.</li>
+              <li><strong>Databases:</strong> B-Trees / B+ Trees generalize BSTs to minimize disk I/O.</li>
+              <li><strong>Compilers &amp; ML:</strong> AST/Expression evaluation (Postorder), Huffman compression, Decision Trees.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 p-4 space-y-2.5">
+            <div class="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>When to Apply in Interviews
+            </div>
+            <ul class="space-y-2 text-slate-600 dark:text-slate-300 prose-inline">
+              <li><strong>Hierarchical Data:</strong> Org charts, folder trees, category menus, nested comments.</li>
+              <li><strong>Dynamic Sorted Data:</strong> Fast insert, delete, and range queries (<code>floor</code>, <code>ceiling</code>, <code>Kth</code>).</li>
+              <li><strong>Subtree Divide &amp; Conquer:</strong> Combine left &amp; right results (Height, Diameter, Balanced, LCA).</li>
+              <li><strong>Shortest Depth / Level Views:</strong> Use BFS queue when layer grouping or min depth matters.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTIONS 3 TO 10: ALL 8 CORE BINARY TREE PATTERNS (DYNAMIC)           -->
+      <!-- ===================================================================== -->
+      <div id="patternsContainer" class="space-y-7"></div>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 11: 6 REUSABLE JAVA TEMPLATES                                 -->
+      <!-- ===================================================================== -->
+      <section id="sec-templates" class="pattern-section space-y-5">
+        <div class="space-y-1">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">11. 6 Reusable Java Templates</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Clean, copy-ready skeletons covering almost every Medium and Hard Binary Tree interview problem.</p>
+        </div>
+        <div id="templatesGrid" class="space-y-4"></div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SECTION 12: RECOGNITION, COMPLEXITY, TRAPS & 15-PROBLEM CHECKLIST     -->
+      <!-- ===================================================================== -->
+      <section id="sec-revision" class="pattern-section space-y-7 pb-12">
+        <div class="space-y-1">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">12. Traps, Recognition, Complexity &amp; Practice</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Clean quick-reference tables and your progressive 15-problem interview checklist.</p>
+        </div>
+
+        <!-- Clean Interview Traps Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h3 class="font-bold text-sm uppercase tracking-wider text-amber-600 dark:text-amber-400">6 Common Binary Tree Traps to Avoid</h3>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 prose-inline">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
+              <strong class="text-slate-900 dark:text-white block mb-1">1. Space is O(H), not always O(log N)</strong>
+              Skewed trees have height <code>H = N</code>, making DFS stack space <code>O(N)</code> worst-case.
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
+              <strong class="text-slate-900 dark:text-white block mb-1">2. BFS level-size snapshot</strong>
+              Capture <code>int size = queue.size()</code> BEFORE the inner loop—never inside the loop condition.
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
+              <strong class="text-slate-900 dark:text-white block mb-1">3. BST validation bounds</strong>
+              Checking only immediate children is wrong. Pass <code>(min, max)</code> bounds down using <code>Long.MIN_VALUE / MAX_VALUE</code>.
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
+              <strong class="text-slate-900 dark:text-white block mb-1">4. Diameter / Max Path Sum</strong>
+              Optimal path may not pass through root—update a global max while returning only one branch upward.
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
+              <strong class="text-slate-900 dark:text-white block mb-1">5. Null vs Leaf base case</strong>
+              Always guard <code>root == null</code> first, and distinguish leaf checks from single-null children (Min Depth / Path Sum).
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
+              <strong class="text-slate-900 dark:text-white block mb-1">6. Use ArrayDeque over Stack</strong>
+              Prefer <code>Deque&lt;TreeNode&gt; = new ArrayDeque&lt;&gt;()</code> for iterative DFS &amp; BFS (never push <code>null</code> into it).
+            </div>
+          </div>
+        </div>
+
+        <!-- Stacked Spacious Tables (No Cramped Columns) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">Pattern Recognition Cheat Sheet</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <tbody id="recognitionBody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">Complexity Cheat Sheet (N = Nodes, H = Height, W = Max Width)</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-50/50 dark:bg-slate-800/30 text-[11px] uppercase text-slate-500">
+                <tr><th class="px-5 py-2.5">Operation / Pattern</th><th class="px-5 py-2.5">Time</th><th class="px-5 py-2.5">Space</th></tr>
+              </thead>
+              <tbody id="complexityBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Practice Checklist -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-base">15 Must-Solve Binary Tree Problems</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Order: Traversals → Depth/Invert/Balanced → Level Order → Path Sum → BST → LCA → Serialize/Max Path.</p>
+            </div>
+            <span id="practiceBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">0 / 15 Solved</span>
+          </div>
+          <div id="practiceGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Diagram Expand Lightbox Modal -->
+  <div id="diagramModal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 sm:p-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="font-bold text-sm">Diagram Preview</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Close ✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <script>
+    // =========================================================================
+    // 8 CORE BINARY TREE PATTERNS (SECTIONS 3–10)
+    // =========================================================================
+    const PATTERNS = [
+      {
+        id: 'pat-dfs', num: 3, key: 'dfs', accent: 'emerald',
+        name: 'DFS Traversals (Preorder, Inorder, Postorder)',
+        badge: 'O(N) Time • O(H) Stack Space',
+        vizAlgo: 'inorder',
+        summary: 'Depth-First Search explores one branch all the way down before backtracking. The <strong>only</strong> difference between the three orders is <em>when</em> you process the current node.',
+        bullets: [
+          '<strong>Preorder (Root → Left → Right):</strong> Process node on entry. Useful for cloning, copying, or serializing a tree.',
+          '<strong>Inorder (Left → Root → Right):</strong> Visits a <strong>BST in sorted ascending order</strong> (Kth smallest, Validate BST).',
+          '<strong>Postorder (Left → Right → Root):</strong> Process children before parent. Essential for deleting nodes, calculating height, diameter, and bottom-up DP.'
+        ],
+        tabs: [
+          {
+            label: 'RecursiveDFS.java',
+            code: `// Preorder: Root -> Left -> Right
+void preorder(TreeNode root, List<Integer> res) {
+    if (root == null) return;
+    res.add(root.val);
+    preorder(root.left, res);
+    preorder(root.right, res);
+}
+
+// Inorder: Left -> Root -> Right (Sorted order for BST!)
+void inorder(TreeNode root, List<Integer> res) {
+    if (root == null) return;
+    inorder(root.left, res);
+    res.add(root.val);
+    inorder(root.right, res);
+}
+
+// Postorder: Left -> Right -> Root (Bottom-up)
+void postorder(TreeNode root, List<Integer> res) {
+    if (root == null) return;
+    postorder(root.left, res);
+    postorder(root.right, res);
+    res.add(root.val);
+}`
+          },
+          {
+            label: 'IterativeInorder.java (Deque)',
+            code: `public List<Integer> inorderIterative(TreeNode root) {
+    List<Integer> res = new ArrayList<>();
+    Deque<TreeNode> stack = new ArrayDeque<>();
+    TreeNode curr = root;
+
+    while (curr != null || !stack.isEmpty()) {
+        // Go as far left as possible
+        while (curr != null) {
+            stack.push(curr);
+            curr = curr.left;
+        }
+        curr = stack.pop();
+        res.add(curr.val);
+        // Visit right subtree
+        curr = curr.right;
+    }
+    return res;
+}`
+          }
+        ]
+      },
+      {
+        id: 'pat-bfs', num: 4, key: 'bfs', accent: 'sky',
+        name: 'BFS / Level-Order Traversal Patterns',
+        badge: 'O(N) Time • O(W) Queue Space',
+        vizAlgo: 'bfs',
+        summary: 'Breadth-First Search visits nodes level-by-level using a FIFO queue (<code>ArrayDeque</code>). Snapshot <code>int size = queue.size()</code> at the start of each level to cleanly separate layers.',
+        bullets: [
+          '<strong>When to use:</strong> Level-order output, Right/Left Side View (last/first node in each level), Zigzag Level Order, Minimum Depth (first leaf reached is guaranteed shortest!).'
+        ],
+        tabs: [
+          {
+            label: 'LevelOrderBFS.java',
+            code: `public List<List<Integer>> levelOrder(TreeNode root) {
+    List<List<Integer>> result = new ArrayList<>();
+    if (root == null) return result;
+
+    Queue<TreeNode> queue = new ArrayDeque<>();
+    queue.offer(root);
+
+    while (!queue.isEmpty()) {
+        int levelSize = queue.size(); // CRITICAL: snapshot current level count
+        List<Integer> level = new ArrayList<>(levelSize);
+
+        for (int i = 0; i < levelSize; i++) {
+            TreeNode node = queue.poll();
+            level.add(node.val);
+
+            if (node.left != null) queue.offer(node.left);
+            if (node.right != null) queue.offer(node.right);
+        }
+        result.add(level);
+    }
+    return result;
+}`
+          },
+          {
+            label: 'RightSideView.java',
+            code: `public List<Integer> rightSideView(TreeNode root) {
+    List<Integer> view = new ArrayList<>();
+    if (root == null) return view;
+
+    Queue<TreeNode> queue = new ArrayDeque<>();
+    queue.offer(root);
+
+    while (!queue.isEmpty()) {
+        int size = queue.size();
+        for (int i = 0; i < size; i++) {
+            TreeNode node = queue.poll();
+            // Last node processed at this level is visible from the right
+            if (i == size - 1) {
+                view.add(node.val);
+            }
+            if (node.left != null) queue.offer(node.left);
+            if (node.right != null) queue.offer(node.right);
+        }
+    }
+    return view;
+}`
+          }
+        ]
+      },
+      {
+        id: 'pat-bottomup', num: 5, key: 'bottomup', accent: 'indigo',
+        name: 'Bottom-Up DFS (Height, Balanced, Diameter, Max Path Sum)',
+        badge: 'O(N) Time • Postorder Return + Global Max',
+        vizAlgo: 'postorder',
+        summary: 'Ask left and right subtrees for a value (usually height or best single-branch gain), combine them at the current node to update a global answer, and return the subtree\'s contribution to the parent.',
+        bullets: [
+          '<strong>Key Mental Model:</strong> Separate <em>what a node returns to its parent</em> (single path downward) from <em>what updates the global answer</em> (an inverted-V path passing through the node).'
+        ],
+        tabs: [
+          {
+            label: 'MaxDepth & Balanced.java',
+            code: `// 1. Maximum Depth of Binary Tree
+public int maxDepth(TreeNode root) {
+    if (root == null) return 0;
+    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}
+
+// 2. Check Height-Balanced in O(N) using -1 sentinel for unbalanced
+public boolean isBalanced(TreeNode root) {
+    return checkHeight(root) != -1;
+}
+
+private int checkHeight(TreeNode node) {
+    if (node == null) return 0;
+    int left = checkHeight(node.left);
+    if (left == -1) return -1;
+
+    int right = checkHeight(node.right);
+    if (right == -1) return -1;
+
+    if (Math.abs(left - right) > 1) return -1;
+    return 1 + Math.max(left, right);
+}`
+          },
+          {
+            label: 'DiameterOfBinaryTree.java',
+            code: `private int maxDiameter = 0;
+
+public int diameterOfBinaryTree(TreeNode root) {
+    maxDiameter = 0;
+    height(root);
+    return maxDiameter;
+}
+
+private int height(TreeNode node) {
+    if (node == null) return 0;
+
+    int leftH = height(node.left);
+    int rightH = height(node.right);
+
+    // Path passing THROUGH this node uses leftH + rightH edges
+    maxDiameter = Math.max(maxDiameter, leftH + rightH);
+
+    // Return height of tallest branch to parent
+    return 1 + Math.max(leftH, rightH);
+}`
+          },
+          {
+            label: 'MaxPathSum.java (Hard Classic)',
+            code: `private int maxSum = Integer.MIN_VALUE;
+
+public int maxPathSum(TreeNode root) {
+    maxSum = Integer.MIN_VALUE;
+    gain(root);
+    return maxSum;
+}
+
+private int gain(TreeNode node) {
+    if (node == null) return 0;
+
+    // Ignore negative subtrees by clamping at 0
+    int leftGain = Math.max(0, gain(node.left));
+    int rightGain = Math.max(0, gain(node.right));
+
+    // Path turning at this node
+    maxSum = Math.max(maxSum, node.val + leftGain + rightGain);
+
+    // Parent can only extend ONE side
+    return node.val + Math.max(leftGain, rightGain);
+}`
+          }
+        ]
+      },
+      {
+        id: 'pat-topdown', num: 6, key: 'topdown', accent: 'amber',
+        name: 'Top-Down DFS (Passing State Downward)',
+        badge: 'O(N) Time • Preorder State Propagation',
+        vizAlgo: 'preorder',
+        summary: 'Pass accumulated state (remaining sum, max value seen so far, current path list) from parent down to children. When reaching a leaf, evaluate or record the result.',
+        tabs: [
+          {
+            label: 'HasPathSum.java',
+            code: `public boolean hasPathSum(TreeNode root, int targetSum) {
+    if (root == null) return false;
+
+    // Must terminate at a LEAF node!
+    if (root.left == null && root.right == null) {
+        return root.val == targetSum;
+    }
+
+    int remaining = targetSum - root.val;
+    return hasPathSum(root.left, remaining)
+        || hasPathSum(root.right, remaining);
+}`
+          },
+          {
+            label: 'CountGoodNodes.java',
+            code: `// Node X is "good" if no node from root to X has value > X.val
+public int goodNodes(TreeNode root) {
+    return dfs(root, Integer.MIN_VALUE);
+}
+
+private int dfs(TreeNode node, int maxSoFar) {
+    if (node == null) return 0;
+
+    int count = (node.val >= maxSoFar) ? 1 : 0;
+    int nextMax = Math.max(maxSoFar, node.val);
+
+    return count
+         + dfs(node.left, nextMax)
+         + dfs(node.right, nextMax);
+}`
+          }
+        ]
+      },
+      {
+        id: 'pat-compare', num: 7, key: 'compare', accent: 'cyan',
+        name: 'Tree Comparison & Transformation',
+        badge: 'O(N) Time • Structural Recursion',
+        summary: 'Compare two trees in lockstep (Same Tree, Symmetric Tree) or rewire pointers recursively (Invert Binary Tree).',
+        tabs: [
+          {
+            label: 'InvertTree.java',
+            code: `public TreeNode invertTree(TreeNode root) {
+    if (root == null) return null;
+
+    TreeNode temp = root.left;
+    root.left = invertTree(root.right);
+    root.right = invertTree(temp);
+
+    return root;
+}`
+          },
+          {
+            label: 'SameTree & Symmetric.java',
+            code: `public boolean isSameTree(TreeNode p, TreeNode q) {
+    if (p == null && q == null) return true;
+    if (p == null || q == null || p.val != q.val) return false;
+    return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
+}
+
+public boolean isSymmetric(TreeNode root) {
+    return root == null || isMirror(root.left, root.right);
+}
+
+private boolean isMirror(TreeNode a, TreeNode b) {
+    if (a == null && b == null) return true;
+    if (a == null || b == null || a.val != b.val) return false;
+    // Compare outer pair and inner pair
+    return isMirror(a.left, b.right) && isMirror(a.right, b.left);
+}`
+          }
+        ]
+      },
+      {
+        id: 'pat-lca', num: 8, key: 'lca', accent: 'violet',
+        name: 'Lowest Common Ancestor (Binary Tree vs BST)',
+        badge: 'O(N) General Tree • O(H) BST',
+        summary: 'Find the deepest node that has both <code>p</code> and <code>q</code> as descendants. In a general Binary Tree, search both subtrees; in a BST, exploit ordering to walk straight down in <code>O(H)</code> time and <code>O(1)</code> space!',
+        tabs: [
+          {
+            label: 'LCA_BinaryTree.java',
+            code: `public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+    // Base case: hit null or found either target node
+    if (root == null || root == p || root == q) {
+        return root;
+    }
+
+    TreeNode left = lowestCommonAncestor(root.left, p, q);
+    TreeNode right = lowestCommonAncestor(root.right, p, q);
+
+    // If p and q are in different subtrees, current root is the LCA
+    if (left != null && right != null) {
+        return root;
+    }
+
+    // Otherwise propagate whichever side found a target
+    return left != null ? left : right;
+}`
+          },
+          {
+            label: 'LCA_BST.java (O(1) Space)',
+            code: `public TreeNode lowestCommonAncestorBST(TreeNode root, TreeNode p, TreeNode q) {
+    TreeNode curr = root;
+
+    while (curr != null) {
+        if (p.val < curr.val && q.val < curr.val) {
+            curr = curr.left;        // Both in left subtree
+        } else if (p.val > curr.val && q.val > curr.val) {
+            curr = curr.right;       // Both in right subtree
+        } else {
+            return curr;             // Split point = LCA!
+        }
+    }
+    return null;
+}`
+          }
+        ]
+      },
+      {
+        id: 'pat-bst', num: 9, key: 'bst', accent: 'emerald',
+        name: 'Binary Search Tree (BST) Patterns',
+        badge: 'O(H) Search/Insert • Inorder = Sorted',
+        vizAlgo: 'bstSearch',
+        summary: 'BSTs maintain strict ordering (<code>left &lt; node &lt; right</code>). Two superpowers: (1) prune half the tree at every step like Binary Search, and (2) Inorder traversal yields elements in sorted ascending order.',
+        tabs: [
+          {
+            label: 'ValidateBST.java (Min/Max Bounds)',
+            code: `public boolean isValidBST(TreeNode root) {
+    return validate(root, Long.MIN_VALUE, Long.MAX_VALUE);
+}
+
+private boolean validate(TreeNode node, long min, long max) {
+    if (node == null) return true;
+
+    if (node.val <= min || node.val >= max) {
+        return false;
+    }
+
+    return validate(node.left, min, node.val)
+        && validate(node.right, node.val, max);
+}`
+          },
+          {
+            label: 'KthSmallestBST.java (Iterative Inorder)',
+            code: `public int kthSmallest(TreeNode root, int k) {
+    Deque<TreeNode> stack = new ArrayDeque<>();
+    TreeNode curr = root;
+
+    while (curr != null || !stack.isEmpty()) {
+        while (curr != null) {
+            stack.push(curr);
+            curr = curr.left;
+        }
+        curr = stack.pop();
+        if (--k == 0) {
+            return curr.val;
+        }
+        curr = curr.right;
+    }
+    throw new IllegalArgumentException("k out of bounds");
+}`
+          },
+          {
+            label: 'SearchAndInsertBST.java',
+            code: `public TreeNode searchBST(TreeNode root, int target) {
+    TreeNode curr = root;
+    while (curr != null) {
+        if (curr.val == target) return curr;
+        curr = (target < curr.val) ? curr.left : curr.right;
+    }
+    return null;
+}
+
+public TreeNode insertIntoBST(TreeNode root, int val) {
+    if (root == null) return new TreeNode(val);
+    if (val < root.val) {
+        root.left = insertIntoBST(root.left, val);
+    } else {
+        root.right = insertIntoBST(root.right, val);
+    }
+    return root;
+}`
+          }
+        ]
+      },
+      {
+        id: 'pat-construct', num: 10, key: 'construct', accent: 'rose',
+        name: 'Tree Construction & Serialization',
+        badge: 'O(N) Time • HashMap Index Lookup',
+        summary: 'Reconstruct a unique Binary Tree from <code>Preorder + Inorder</code> (using a HashMap for O(1) root index lookup in inorder) or serialize/deserialize a tree to a compact string using Preorder + null markers.',
+        tabs: [
+          {
+            label: 'BuildFromPreIn.java',
+            code: `private int preIdx = 0;
+private Map<Integer, Integer> inMap = new HashMap<>();
+
+public TreeNode buildTree(int[] preorder, int[] inorder) {
+    preIdx = 0;
+    inMap.clear();
+    for (int i = 0; i < inorder.length; i++) {
+        inMap.put(inorder[i], i);
+    }
+    return build(preorder, 0, inorder.length - 1);
+}
+
+private TreeNode build(int[] preorder, int inLeft, int inRight) {
+    if (inLeft > inRight) return null;
+
+    int rootVal = preorder[preIdx++];
+    TreeNode root = new TreeNode(rootVal);
+    int mid = inMap.get(rootVal);
+
+    // Preorder visits left subtree before right subtree
+    root.left = build(preorder, inLeft, mid - 1);
+    root.right = build(preorder, mid + 1, inRight);
+    return root;
+}`
+          },
+          {
+            label: 'SerializeDeserialize.java',
+            code: `public String serialize(TreeNode root) {
+    StringBuilder sb = new StringBuilder();
+    serDfs(root, sb);
+    return sb.toString();
+}
+
+private void serDfs(TreeNode node, StringBuilder sb) {
+    if (node == null) {
+        sb.append("#,");
+        return;
+    }
+    sb.append(node.val).append(",");
+    serDfs(node.left, sb);
+    serDfs(node.right, sb);
+}
+
+public TreeNode deserialize(String data) {
+    Queue<String> tokens = new ArrayDeque<>(Arrays.asList(data.split(",")));
+    return desDfs(tokens);
+}
+
+private TreeNode desDfs(Queue<String> tokens) {
+    String val = tokens.poll();
+    if (val == null || val.equals("#")) return null;
+    TreeNode node = new TreeNode(Integer.parseInt(val));
+    node.left = desDfs(tokens);
+    node.right = desDfs(tokens);
+    return node;
+}`
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 6 REUSABLE TEMPLATES
+    // =========================================================================
+    const TEMPLATES = [
+      {
+        name: 'Template A — Top-Down DFS (Pass State Down)',
+        use: 'Path Sum, Root-to-Leaf Paths, Good Nodes.',
+        code: `void dfs(TreeNode node, State state) {
+    if (node == null) return;
+    // Update state with node.val
+    if (node.left == null && node.right == null) {
+        // Handle leaf
+    }
+    dfs(node.left, nextState);
+    dfs(node.right, nextState);
+}`
+      },
+      {
+        name: 'Template B — Bottom-Up DFS (Postorder Return)',
+        use: 'Max Depth, Balanced Check, Diameter, Max Path Sum.',
+        code: `int dfs(TreeNode node) {
+    if (node == null) return 0;
+    int left = dfs(node.left);
+    int right = dfs(node.right);
+    // Combine left & right to update global answer
+    globalAns = Math.max(globalAns, combine(node, left, right));
+    // Return single-branch result to parent
+    return 1 + Math.max(left, right);
+}`
+      },
+      {
+        name: 'Template C — Level-Order BFS (Size Snapshot)',
+        use: 'Level Order, Right View, Zigzag, Min Depth.',
+        code: `Queue<TreeNode> q = new ArrayDeque<>();
+if (root != null) q.offer(root);
+while (!q.isEmpty()) {
+    int size = q.size();
+    for (int i = 0; i < size; i++) {
+        TreeNode cur = q.poll();
+        // Process cur at current level
+        if (cur.left != null) q.offer(cur.left);
+        if (cur.right != null) q.offer(cur.right);
+    }
+}`
+      },
+      {
+        name: 'Template D — Iterative Inorder DFS (Deque)',
+        use: 'Kth Smallest in BST, BST Iterator, Stack-Safe Traversal.',
+        code: `Deque<TreeNode> stack = new ArrayDeque<>();
+TreeNode curr = root;
+while (curr != null || !stack.isEmpty()) {
+    while (curr != null) {
+        stack.push(curr);
+        curr = curr.left;
+    }
+    curr = stack.pop();
+    // Visit curr.val (sorted order in BST)
+    curr = curr.right;
+}`
+      },
+      {
+        name: 'Template E — BST Bounds Validation',
+        use: 'Validate BST, Range Sum BST, Recover BST.',
+        code: `boolean valid(TreeNode node, long min, long max) {
+    if (node == null) return true;
+    if (node.val <= min || node.val >= max) return false;
+    return valid(node.left, min, node.val)
+        && valid(node.right, node.val, max);
+}`
+      },
+      {
+        name: 'Template F — Lowest Common Ancestor (LCA)',
+        use: 'LCA of Binary Tree, Distance Between Two Nodes.',
+        code: `TreeNode lca(TreeNode root, TreeNode p, TreeNode q) {
+    if (root == null || root == p || root == q) return root;
+    TreeNode l = lca(root.left, p, q);
+    TreeNode r = lca(root.right, p, q);
+    if (l != null && r != null) return root;
+    return l != null ? l : r;
+}`
+      }
+    ];
+
+    const RECOGNITION = [
+      ['Level-by-level / Right View / Zigzag / Min Depth', 'Level-Order BFS (Queue)'],
+      ['Height / Depth / Balanced / Diameter / Max Path Sum', 'Bottom-Up DFS (Postorder)'],
+      ['Root-to-leaf path sum / Good nodes', 'Top-Down DFS (Preorder)'],
+      ['Sorted order / Kth smallest in BST', 'Inorder DFS (Left → Root → Right)'],
+      ['Validate BST / Range check', 'Top-Down Min/Max Bounds'],
+      ['Search / Insert / LCA in BST', 'Iterative BST Binary Pruning O(H)'],
+      ['Lowest Common Ancestor (general tree)', 'Postorder LCA Propagation'],
+      ['Clone / Serialize / Build from Pre+In', 'Preorder DFS + HashMap Index']
+    ];
+
+    const COMPLEXITIES = [
+      ['DFS (Pre/In/Postorder)', 'O(N)', 'O(H) — O(log N) bal / O(N) skewed'],
+      ['BFS (Level-Order)', 'O(N)', 'O(W) — up to O(N/2) = O(N)'],
+      ['BST Search / Insert / LCA', 'O(H)', 'O(1) iterative / O(H) recursive'],
+      ['Validate BST / Kth Smallest', 'O(N)', 'O(H)'],
+      ['Diameter / Balanced / Max Path', 'O(N)', 'O(H)'],
+      ['Build from Preorder + Inorder', 'O(N)', 'O(N) HashMap + O(H) stack'],
+      ['Serialize / Deserialize', 'O(N)', 'O(N)']
+    ];
+
+    const PRACTICE_PROBLEMS = [
+      { level: 'Easy',   name: 'Maximum Depth of Binary Tree' },
+      { level: 'Easy',   name: 'Invert Binary Tree' },
+      { level: 'Easy',   name: 'Same Tree' },
+      { level: 'Easy',   name: 'Symmetric Tree' },
+      { level: 'Easy',   name: 'Balanced Binary Tree' },
+      { level: 'Easy',   name: 'Diameter of Binary Tree' },
+      { level: 'Easy',   name: 'Path Sum' },
+      { level: 'Medium', name: 'Binary Tree Level Order Traversal' },
+      { level: 'Medium', name: 'Binary Tree Right Side View' },
+      { level: 'Medium', name: 'Validate Binary Search Tree' },
+      { level: 'Medium', name: 'Kth Smallest Element in a BST' },
+      { level: 'Medium', name: 'Lowest Common Ancestor of a Binary Tree' },
+      { level: 'Medium', name: 'Construct Binary Tree from Preorder & Inorder' },
+      { level: 'Hard',   name: 'Binary Tree Maximum Path Sum' },
+      { level: 'Hard',   name: 'Serialize and Deserialize Binary Tree' }
+    ];
+
+    const PAT_RECS = {
+      level:     { name: 'Level-Order BFS (Template C)', sec: '#pat-bfs', time: 'O(N) Time | O(W) Space', note: 'Use ArrayDeque and capture int size = queue.size() before each level loop. Finds minimum depth earliest!' },
+      bottomup:  { name: 'Bottom-Up Postorder DFS (Template B)', sec: '#pat-bottomup', time: 'O(N) Time | O(H) Space', note: 'Compute left & right subtree results first, update a global max if needed, and return single-branch value to parent.' },
+      topdown:   { name: 'Top-Down Preorder DFS (Template A)', sec: '#pat-topdown', time: 'O(N) Time | O(H) Space', note: 'Pass remaining target sum or maxSoFar down the call stack; check leaf condition (left == null && right == null).' },
+      bst:       { name: 'BST Inorder / Bounds / Pruning (Template D & E)', sec: '#pat-bst', time: 'O(H) Search | O(N) Inorder', note: 'Inorder traversal yields sorted order; Validate BST requires passing (min, max) bounds downward.' },
+      lca:       { name: 'Lowest Common Ancestor (Template F)', sec: '#pat-lca', time: 'O(N) Binary Tree | O(H) BST', note: 'In a general tree, return root when both left and right calls are non-null. In a BST, find the split point in O(1) space.' },
+      construct: { name: 'Preorder + HashMap Index / Null Markers', sec: '#pat-construct', time: 'O(N) Time | O(N) Space', note: 'Store inorder indices in a HashMap for O(1) splits; use "#" markers in Preorder for serialization.' },
+      transform: { name: 'Structural Recursion (Compare / Invert)', sec: '#pat-compare', time: 'O(N) Time | O(H) Space', note: 'Swap left/right pointers recursively for Invert, or walk two pointers in lockstep for Same/Symmetric Tree.' }
+    };
+
+    const ACCENTS = {
+      emerald: { top: 'border-t-emerald-500', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' },
+      sky:     { top: 'border-t-sky-500',     badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' },
+      indigo:  { top: 'border-t-indigo-500',  badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300' },
+      amber:   { top: 'border-t-amber-500',   badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
+      cyan:    { top: 'border-t-cyan-500',    badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300' },
+      violet:  { top: 'border-t-violet-500',  badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300' },
+      rose:    { top: 'border-t-rose-500',    badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300' }
+    };
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let mastered = JSON.parse(localStorage.getItem('java_bt_mastered_v1') || '[]');
+    let solvedProblems = JSON.parse(localStorage.getItem('java_bt_solved_v1') || '[]');
+    let compactMode = false;
+    let vizFrames = [];
+    let vizStep = 0;
+    let vizTimer = null;
+
+    const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // =========================================================================
+    // INTERACTIVE TREE VISUALIZER FRAMES (TREE: 10 -> [5(2,7), 15(14,20)])
+    // =========================================================================
+    const TREE = {
+      10: { l: 5, r: 15 },
+      5:  { l: 2, r: 7 },
+      15: { l: 14, r: 20 },
+      2:  { l: null, r: null },
+      7:  { l: null, r: null },
+      14: { l: null, r: null },
+      20: { l: null, r: null }
+    };
+
+    function buildTreeFrames(algo) {
+      const frames = [];
+      const visited = [];
+      const stack = [];
+      const push = (curr, note, structLabel) => {
+        frames.push({
+          curr,
+          visited: [...visited],
+          struct: [...stack],
+          structLabel,
+          note
+        });
+      };
+
+      if (algo === 'inorder') {
+        const dfs = (u) => {
+          if (u === null) return;
+          stack.push(`dfs(${u})`);
+          push(u, `Enter node ${u}: recurse LEFT first.`, 'Call Stack (DFS)');
+          dfs(TREE[u].l);
+          visited.push(u);
+          push(u, `Visit node ${u} → Output [${visited.join(', ')}] (sorted BST order!).`, 'Call Stack (DFS)');
+          dfs(TREE[u].r);
+          stack.pop();
+        };
+        dfs(10);
+        push(null, `Inorder complete! Notice BST output is strictly sorted: [${visited.join(', ')}].`, 'Call Stack (DFS)');
+      } else if (algo === 'preorder') {
+        const dfs = (u) => {
+          if (u === null) return;
+          stack.push(`dfs(${u})`);
+          visited.push(u);
+          push(u, `Visit node ${u} immediately (Root first) → Output [${visited.join(', ')}].`, 'Call Stack (DFS)');
+          dfs(TREE[u].l);
+          dfs(TREE[u].r);
+          stack.pop();
+        };
+        dfs(10);
+        push(null, `Preorder complete! Output: [${visited.join(', ')}].`, 'Call Stack (DFS)');
+      } else if (algo === 'postorder') {
+        const dfs = (u) => {
+          if (u === null) return;
+          stack.push(`dfs(${u})`);
+          push(u, `Enter node ${u}: finish LEFT & RIGHT children before visiting ${u}.`, 'Call Stack (DFS)');
+          dfs(TREE[u].l);
+          dfs(TREE[u].r);
+          visited.push(u);
+          push(u, `Children done! Visit node ${u} (Bottom-Up) → Output [${visited.join(', ')}].`, 'Call Stack (DFS)');
+          stack.pop();
+        };
+        dfs(10);
+        push(null, `Postorder complete! Root (10) is always visited last: [${visited.join(', ')}].`, 'Call Stack (DFS)');
+      } else if (algo === 'bfs') {
+        const q = [10];
+        stack.push(10);
+        push(10, `Enqueue root 10 into FIFO Queue.`, 'FIFO Queue (BFS)');
+        while (q.length) {
+          const u = q.shift();
+          visited.push(u);
+          if (TREE[u].l !== null) q.push(TREE[u].l);
+          if (TREE[u].r !== null) q.push(TREE[u].r);
+          stack.length = 0;
+          stack.push(...q);
+          push(u, `Poll ${u}, enqueue children → Queue is [${q.join(', ')}].`, 'FIFO Queue (BFS)');
+        }
+        push(null, `Level-Order BFS complete! Visits layer by layer: [${visited.join(', ')}].`, 'FIFO Queue (BFS)');
+      } else if (algo === 'bstSearch') {
+        const target = 14;
+        let curr = 10;
+        while (curr !== null) {
+          stack.push(curr);
+          if (curr === target) {
+            visited.push(curr);
+            push(curr, `Found target ${target} at node ${curr}! Pruned the entire left half of the tree.`, 'Search Path');
+            return frames;
+          } else if (target < curr) {
+            visited.push(curr);
+            push(curr, `${target} < ${curr} → Discard right subtree, go LEFT to ${TREE[curr].l}.`, 'Search Path');
+            curr = TREE[curr].l;
+          } else {
+            visited.push(curr);
+            push(curr, `${target} > ${curr} → Discard left subtree, go RIGHT to ${TREE[curr].r}.`, 'Search Path');
+            curr = TREE[curr].r;
+          }
+        }
+      }
+      return frames;
+    }
+
+    function rebuildTreeViz() {
+      stopVizPlay();
+      const algo = document.getElementById('vizAlgo').value;
+      vizFrames = buildTreeFrames(algo);
+      vizStep = 0;
+      renderTreeFrame();
+    }
+
+    function selectVizAlgo(algo) {
+      document.getElementById('vizAlgo').value = algo;
+      document.querySelectorAll('.viz-pill').forEach(btn => {
+        const active = btn.dataset.algo === algo;
+        btn.className = active
+          ? 'viz-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
+          : 'viz-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+      rebuildTreeViz();
+    }
+
+    function renderTreeFrame() {
+      const f = vizFrames[vizStep];
+      if (!f) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const nodeIds = [10, 5, 15, 2, 7, 14, 20];
+
+      nodeIds.forEach(val => {
+        const g = document.getElementById(`tn-${val}`);
+        if (!g) return;
+        const circle = g.querySelector('circle');
+        const text = g.querySelector('text');
+        const isCurrent = f.curr === val;
+        const isVisited = f.visited.includes(val);
+
+        if (isCurrent) {
+          circle.setAttribute('fill', '#f59e0b');
+          circle.setAttribute('stroke', '#fcd34d');
+          circle.setAttribute('stroke-width', '3');
+          text.setAttribute('fill', '#0f172a');
+        } else if (isVisited) {
+          circle.setAttribute('fill', '#10b981');
+          circle.setAttribute('stroke', '#34d399');
+          circle.setAttribute('stroke-width', '2.5');
+          text.setAttribute('fill', '#ffffff');
+        } else {
+          circle.setAttribute('fill', isDark ? '#1e293b' : '#f1f5f9');
+          circle.setAttribute('stroke', isDark ? '#475569' : '#94a3b8');
+          circle.setAttribute('stroke-width', '2');
+          text.setAttribute('fill', isDark ? '#f8fafc' : '#0f172a');
+        }
+      });
+
+      const edges = [[10, 5], [10, 15], [5, 2], [5, 7], [15, 14], [15, 20]];
+      edges.forEach(([p, c]) => {
+        const line = document.getElementById(`edge-${p}-${c}`);
+        if (!line) return;
+        const active = (f.visited.includes(p) || f.curr === p) && (f.visited.includes(c) || f.curr === c);
+        line.setAttribute('stroke', active ? '#10b981' : (isDark ? '#475569' : '#cbd5e1'));
+        line.setAttribute('stroke-width', active ? '2.8' : '2');
+      });
+
+      document.getElementById('vizStepCounter').textContent = `Step ${vizStep + 1} / ${vizFrames.length}`;
+      document.getElementById('vizNote').textContent = f.note;
+      document.getElementById('vizStructLabel').textContent = f.structLabel;
+      document.getElementById('vizStructView').textContent = `[${f.struct.join(', ')}]`;
+      document.getElementById('vizOutputView').textContent = `[${f.visited.join(', ')}]`;
+    }
+
+    function stepViz(d) {
+      stopVizPlay();
+      vizStep = Math.max(0, Math.min(vizFrames.length - 1, vizStep + d));
+      renderTreeFrame();
+    }
+
+    function resetViz() {
+      stopVizPlay();
+      vizStep = 0;
+      renderTreeFrame();
+    }
+
+    function stopVizPlay() {
+      if (vizTimer) { clearInterval(vizTimer); vizTimer = null; }
+      document.getElementById('vizPlayBtn').textContent = '▶ Play';
+    }
+
+    function toggleVizPlay() {
+      if (vizTimer) { stopVizPlay(); return; }
+      if (vizStep >= vizFrames.length - 1) { vizStep = 0; renderTreeFrame(); }
+      document.getElementById('vizPlayBtn').textContent = '⏸ Pause';
+      vizTimer = setInterval(() => {
+        if (vizStep < vizFrames.length - 1) { vizStep++; renderTreeFrame(); }
+        else stopVizPlay();
+      }, 950);
+    }
+
+    function launchInViz(algo) {
+      switchLabTab('viz');
+      selectVizAlgo(algo);
+      document.getElementById('sec-lab').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => toggleVizPlay(), 350);
+    }
+
+    function switchLabTab(tab) {
+      ['viz', 'selector'].forEach(t => {
+        document.getElementById(`labpanel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`labtab-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 border-t-2 border-x border-t-emerald-500 border-slate-200 dark:border-slate-800 -mb-px'
+          : 'px-4 py-2 text-xs sm:text-sm font-medium rounded-t-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+      });
+    }
+
+    function updatePatternRecommender() {
+      const key = document.getElementById('patSelect').value;
+      const rec = PAT_RECS[key];
+      document.getElementById('patRecOutput').innerHTML = `
+        <div class="space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Recommended Binary Tree Pattern</div>
+          <div class="text-lg sm:text-xl font-extrabold font-mono text-slate-900 dark:text-white">${escapeHtml(rec.name)}</div>
+          <div class="text-xs font-mono font-semibold text-sky-700 dark:text-sky-400">${escapeHtml(rec.time)}</div>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 pt-0.5">${escapeHtml(rec.note)}</p>
+        </div>
+        <a href="${rec.sec}" class="shrink-0 px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white text-center transition">Jump to Pattern →</a>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER PATTERNS, TEMPLATES, TABLES & CHECKLIST
+    // =========================================================================
+    function renderPatterns() {
+      document.getElementById('patternsContainer').innerHTML = PATTERNS.map(p => {
+        const ac = ACCENTS[p.accent] || ACCENTS.emerald;
+        const bulletsHtml = p.bullets ? `
+          <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 prose-inline pl-4 list-disc">
+            ${p.bullets.map(b => `<li>${b}</li>`).join('')}
+          </ul>
+        ` : '';
+
+        const tabsHeader = p.tabs.map((t, i) => `
+          <button onclick="switchCodeTab('${p.key}', ${i})" data-tab-btn="${p.key}-${i}" class="px-3 py-1.5 text-xs font-medium rounded-t-lg transition ${i === 0 ? 'vscode-tab-active font-semibold' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+            ${t.label}
+          </button>
+        `).join('');
+
+        const tabsPanels = p.tabs.map((t, i) => `
+          <div data-tab-panel="${p.key}-${i}" class="code-container ${i === 0 ? '' : 'hidden'} relative">
+            <button onclick="copyCodeBlock(this)" class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-md text-[11px] font-medium bg-[#2d2d2d] hover:bg-[#3c3c3c] text-[#cccccc] border border-[#454545] transition">Copy</button>
+            <pre class="vscode-editor p-4 rounded-b-xl rounded-tr-xl text-xs overflow-x-auto leading-relaxed"><code class="language-java">${escapeHtml(t.code)}</code></pre>
+          </div>
+        `).join('');
+
+        const vizBtn = p.vizAlgo
+          ? `<button onclick="launchInViz('${p.vizAlgo}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 transition">▶ Visualize</button>`
+          : '';
+
+        const numLabel = String(p.num).padStart(2, '0');
+
+        return `
+          <article id="${p.id}" data-key="${p.key}" class="pattern-section pattern-card clean-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 cursor-pointer" onclick="toggleSinglePattern('${p.id}')">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold ${ac.badge}">${numLabel}</span>
+                  <h2 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">${p.name}</h2>
+                </div>
+                <div class="text-xs font-mono text-slate-500 dark:text-slate-400">${p.badge}</div>
+              </div>
+              <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+                ${vizBtn}
+                <button onclick="toggleMastered('${p.key}')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+              </div>
+            </div>
+
+            <div class="pattern-body space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-inline">${p.summary}</p>
+              ${bulletsHtml}
+              <div class="pt-1">
+                <div class="flex flex-wrap gap-1 border-b border-slate-200 dark:border-slate-800">${tabsHeader}</div>
+                ${tabsPanels}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderTemplatesAndTables() {
+      document.getElementById('templatesGrid').innerHTML = TEMPLATES.map(t => `
+        <div class="clean-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${t.name}</h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400">${t.use}</span>
+          </div>
+          <div class="code-container rounded-xl overflow-hidden border border-[#333333] relative">
+            <button onclick="copyCodeBlock(this)" class="absolute top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#2d2d2d] hover:bg-[#3c3c3c] text-[#cccccc] border border-[#454545]">Copy</button>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${escapeHtml(t.code)}</code></pre>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('recognitionBody').innerHTML = RECOGNITION.map(([prob, pat]) => `
+        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30">
+          <td class="px-5 py-2.5 text-slate-600 dark:text-slate-300">${prob}</td>
+          <td class="px-5 py-2.5 font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">${pat}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('complexityBody').innerHTML = COMPLEXITIES.map(([alg, t, s]) => `
+        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30">
+          <td class="px-5 py-2.5 font-sans font-medium text-slate-800 dark:text-slate-200">${alg}</td>
+          <td class="px-5 py-2.5 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${t}</td>
+          <td class="px-5 py-2.5 text-slate-600 dark:text-slate-300">${s}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPracticeChecklist() {
+      const badgeCls = {
+        Easy:   'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        Medium: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        Hard:   'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+      };
+      document.getElementById('practiceGrid').innerHTML = PRACTICE_PROBLEMS.map((prob, i) => {
+        const done = solvedProblems.includes(i);
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${done ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50' : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 hover:border-emerald-400'}">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleSolved(${i})" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold ${done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${prob.name}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls[prob.level]}">${prob.level}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('practiceBadge').textContent = `${solvedProblems.length} / ${PRACTICE_PROBLEMS.length} Solved`;
+    }
+
+    // =========================================================================
+    // TABS, COMPACT MODE, MASTERY, SEARCH, CLIPBOARD, THEME & MERMAID
+    // =========================================================================
+    function toggleCompactMode() {
+      compactMode = !compactMode;
+      document.getElementById('compactBtn').textContent = compactMode ? '📖 Full View' : '▤ Compact';
+      document.querySelectorAll('.pattern-body').forEach(b => b.classList.toggle('hidden', compactMode));
+    }
+
+    function toggleSinglePattern(id) {
+      const card = document.getElementById(id);
+      if (!card) return;
+      const body = card.querySelector('.pattern-body');
+      if (body) body.classList.toggle('hidden');
+    }
+
+    function switchCodeTab(key, activeIdx) {
+      document.querySelectorAll(`[data-tab-btn^="${key}-"]`).forEach((btn, idx) => {
+        btn.className = idx === activeIdx
+          ? 'px-3 py-1.5 text-xs font-semibold rounded-t-lg transition vscode-tab-active'
+          : 'px-3 py-1.5 text-xs font-medium rounded-t-lg transition text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+      document.querySelectorAll(`[data-tab-panel^="${key}-"]`).forEach((panel, idx) => {
+        panel.classList.toggle('hidden', idx !== activeIdx);
+      });
+    }
+
+    function toggleMastered(key) {
+      mastered = mastered.includes(key) ? mastered.filter(x => x !== key) : [...mastered, key];
+      localStorage.setItem('java_bt_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.pattern-card').forEach(card => {
+        const key = card.dataset.key;
+        const btn = card.querySelector('.master-btn');
+        const done = mastered.includes(key);
+        btn.textContent = done ? '✓ Mastered' : '☐ Master';
+        btn.className = done
+          ? 'master-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition'
+          : 'master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${PATTERNS.length}`;
+      document.getElementById('progressBar').style.width = `${Math.round((mastered.length / PATTERNS.length) * 100)}%`;
+    }
+
+    function toggleSolved(idx) {
+      solvedProblems = solvedProblems.includes(idx) ? solvedProblems.filter(x => x !== idx) : [...solvedProblems, idx];
+      localStorage.setItem('java_bt_solved_v1', JSON.stringify(solvedProblems));
+      renderPracticeChecklist();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('.pattern-section').forEach(sec => {
+        sec.style.display = (!q || sec.textContent.toLowerCase().includes(q)) ? '' : 'none';
+      });
+    });
+
+    function copyTextToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); }
+      catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function copyCodeBlock(btn) { copyTextToClipboard(btn.closest('.code-container').querySelector('pre code').textContent, 'Java code copied!'); }
+    function copyMermaid(btn) { copyTextToClipboard(btn.closest('.diagram-card').querySelector('.mermaid-source').textContent.trim(), 'Mermaid source copied!'); }
+
+    function expandDiagram(btn) {
+      const card = btn.closest('.diagram-card');
+      document.getElementById('modalTitle').textContent = card.querySelector('.diagram-header span').textContent;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = card.querySelector('.diagram-render').innerHTML;
+      const svgEl = body.querySelector('svg');
+      if (svgEl) { svgEl.style.width = '100%'; svgEl.style.maxWidth = '920px'; svgEl.style.height = 'auto'; }
+      const modal = document.getElementById('diagramModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('diagramModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    document.querySelectorAll('#tocNav a').forEach(a => {
+      a.addEventListener('click', () => { if (window.innerWidth < 1024) toggleMobileSidebar(); });
+    });
+
+    function initTheme() {
+      const saved = localStorage.getItem('java_bt_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+      renderTreeFrame();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('java_bt_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      renderAllDiagrams(isDark);
+      renderTreeFrame();
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    async function renderAllDiagrams(isDark) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'loose',
+        themeVariables: isDark ? {
+          primaryColor: '#1e293b',
+          primaryTextColor: '#f8fafc',
+          primaryBorderColor: '#10b981',
+          lineColor: '#94a3b8'
+        } : {
+          primaryColor: '#f8fafc',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#059669',
+          lineColor: '#475569'
+        }
+      });
+
+      const cards = document.querySelectorAll('.diagram-card');
+      const seed = Date.now();
+      let idx = 0;
+      for (const card of cards) {
+        const srcEl = card.querySelector('.mermaid-source');
+        const target = card.querySelector('.diagram-render');
+        if (!srcEl || !target) continue;
+        try {
+          const { svg } = await mermaid.render(`bt-mmd-${seed}-${idx++}`, srcEl.textContent.trim());
+          target.innerHTML = svg;
+        } catch (err) {
+          target.innerHTML = `<div class="text-xs text-rose-500 p-3 font-mono">Diagram render error: ${err.message}</div>`;
+        }
+      }
+    }
+
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+      const bar = document.getElementById('scrollProgressBar');
+      const txt = document.getElementById('scrollPercentText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+
+      const btn = document.getElementById('backToTopBtn');
+      const show = scrollTop > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+
+      // Clean Sidebar Scrollspy
+      const sections = document.querySelectorAll('section[id], article[id]');
+      let activeId = '';
+      sections.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= 130) activeId = el.id;
+      });
+      if (activeId) {
+        document.querySelectorAll('#tocNav a').forEach(a => {
+          a.classList.toggle('toc-active', a.getAttribute('href') === `#${activeId}`);
+        });
+      }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress);
+
+    // Bootstrap
+    renderPatterns();
+    renderTemplatesAndTables();
+    renderPracticeChecklist();
+    updateMasteredUI();
+    updatePatternRecommender();
+    selectVizAlgo('inorder');
+    initTheme();
+    updateScrollProgress();
+
+    if (window.hljs) {
+      document.querySelectorAll('pre.vscode-editor code').forEach(el => hljs.highlightElement(el));
+    }
+  </script>
+</body>
+</html>

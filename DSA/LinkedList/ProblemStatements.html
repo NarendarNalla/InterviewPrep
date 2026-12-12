@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linked List — 39 Problem Statements with Examples (Java)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Clean Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.75); }
+
+    section, article { scroll-margin-top: 5rem; }
+
+    .clean-card {
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .clean-card:hover {
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    details.toc-group > summary { list-style: none; cursor: pointer; }
+    details.toc-group > summary::-webkit-details-marker { display: none; }
+    details.toc-group[open] .toc-chevron { transform: rotate(90deg); }
+
+    #tocNav a.toc-active {
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      font-weight: 700;
+    }
+    .dark #tocNav a.toc-active {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
+    .ll-node-box {
+      transition: all 220ms ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-600 to-teal-500 flex items-center justify-center text-white font-extrabold text-xs shadow-sm font-mono">
+            LL
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Linked List 39</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Java • 8 Phases • DSA</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Solved Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Problems Solved</span>
+          <span id="progressText" class="font-semibold text-emerald-600 dark:text-emerald-400">0 / 39</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search 206, LRU, cycle, merge..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="mt-2.5 grid grid-cols-3 gap-1">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-emerald-600 text-white transition">All (39)</button>
+        <button onclick="setFilter('Easy')" id="filter-Easy" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Easy</button>
+        <button onclick="setFilter('Medium')" id="filter-Medium" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Medium</button>
+        <button onclick="setFilter('Hard')" id="filter-Hard" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Hard</button>
+        <button onclick="setFilter('top15')" id="filter-top15" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">First 15</button>
+        <button onclick="setFilter('unsolved')" id="filter-unsolved" class="filter-btn text-[10px] font-semibold py-1 px-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Unsolved</button>
+      </div>
+    </div>
+
+    <!-- Dynamic TOC -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"></nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 relative">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">Java DSA</span>
+          <span id="visibleCountBadge" class="text-slate-500 dark:text-slate-400 font-medium">Showing 39 / 39 problems</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Live Scroll Progress Percentage Pill -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200" title="Page reading progress">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="scrollPercentText">0%</span>
+        </div>
+        <button onclick="toggleCompactMode()" id="compactBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Collapse or expand problem details">
+          ▤ Compact
+        </button>
+        <a href="#sec-lab" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">▶ Visualizer</a>
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+
+      <!-- Thin Reading Progress Bar -->
+      <div class="absolute bottom-0 left-0 w-full h-[2px] bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+        <div id="scrollProgressBar" class="h-full bg-emerald-500 transition-[width] duration-75" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-8 py-10 space-y-12">
+
+      <!-- Clean Hero Card -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">☕ Language: Java</span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">8 Progressive Phases</span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">39 Problem Statements</span>
+        </div>
+        <div class="space-y-2">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Linked List — 39 Problem Statements with Examples</h1>
+          <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
+            <strong>Input representation:</strong> Linked Lists are represented as arrays for readability.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1 text-xs">
+          <a href="#sec-lab" class="px-3.5 py-1.5 rounded-lg font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Pointer Visualizer</a>
+          <button onclick="setFilter('top15'); document.getElementById('phasesContainer').scrollIntoView({behavior:'smooth'});" class="px-3.5 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">Show First 15 Recommended</button>
+          <a href="#sec-final" class="px-3.5 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">Edge Cases &amp; Instructions</a>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- CLEAN INTERACTIVE LINKED LIST POINTER VISUALIZER                      -->
+      <!-- ===================================================================== -->
+      <section id="sec-lab" class="space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Interactive Linked List Pointer Visualizer</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Visualize how pointers move in-place across the 4 most important Linked List interview patterns.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+          <!-- Pattern Pills & Controls -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5" id="vizPills">
+              <button onclick="selectViz('reverse')" data-viz="reverse" class="viz-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">Reverse (206)</button>
+              <button onclick="selectViz('middle')" data-viz="middle" class="viz-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Middle Node (876)</button>
+              <button onclick="selectViz('removeNth')" data-viz="removeNth" class="viz-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Remove Nth (19)</button>
+              <button onclick="selectViz('cycle')" data-viz="cycle" class="viz-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cycle Detect (141)</button>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="toggleVizPlay()" id="vizPlayBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">▶ Play</button>
+              <button onclick="stepViz(-1)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Previous">⏮</button>
+              <button onclick="stepViz(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Next">⏭</button>
+              <button onclick="resetViz()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Reset">↺</button>
+            </div>
+          </div>
+
+          <!-- Visual Node Chain Stage -->
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
+            <div id="llStage" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 min-h-[104px] py-2"></div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <p id="vizNote" class="text-slate-700 dark:text-slate-200 font-medium"></p>
+              <span id="vizCounter" class="font-mono font-semibold text-slate-500 dark:text-slate-400 shrink-0">Step 1 / 1</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- PHASES 1–8: ALL 39 VERBATIM PROBLEM STATEMENTS                        -->
+      <!-- ===================================================================== -->
+      <div id="phasesContainer" class="space-y-12"></div>
+
+      <!-- ===================================================================== -->
+      <!-- FINAL PRACTICE INSTRUCTIONS, EDGE CASES & RECOMMENDED FIRST 15        -->
+      <!-- ===================================================================== -->
+      <section id="sec-final" class="space-y-6 pb-12">
+        <div class="space-y-1 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Final Practice Instructions</h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <!-- 8-Step Practice Workflow -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-sm uppercase tracking-wider text-emerald-600 dark:text-emerald-400">For every problem:</h3>
+            <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 dark:text-slate-300">
+              <li>Understand the problem statement.</li>
+              <li>Identify the input and expected output.</li>
+              <li>Write the brute-force approach first, if applicable.</li>
+              <li>Identify the Linked List pattern.</li>
+              <li>Implement the optimized solution in Java.</li>
+              <li>Dry-run the sample input.</li>
+              <li>Test edge cases.</li>
+              <li>Explain time and space complexity.</li>
+            </ol>
+          </div>
+
+          <!-- Important Edge Cases -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-3">
+            <h3 class="font-bold text-sm uppercase tracking-wider text-amber-600 dark:text-amber-400">Important Edge Cases</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Always consider:</p>
+            <ul class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 list-disc list-inside">
+              <li>Empty linked list</li>
+              <li>Single-node linked list</li>
+              <li>Two-node linked list</li>
+              <li>Odd number of nodes</li>
+              <li>Even number of nodes</li>
+              <li>Head node needs to be changed</li>
+              <li>Tail node needs to be changed</li>
+              <li>Target node does not exist</li>
+              <li>Entire list needs to be reversed</li>
+              <li>Linked list contains a cycle</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Recommended First 15 Problems -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white">Recommended First 15 Problems</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"><strong>Goal:</strong> Be able to solve these 15 problems independently before moving to the advanced problems.</p>
+            </div>
+            <span id="top15Badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">0 / 15 Solved</span>
+          </div>
+          <div id="top15Grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <!-- ========================================================================= -->
+  <!-- VERBATIM SOURCE DATA (ALL 39 PROBLEMS ACROSS 8 PHASES — ZERO REWORDING)   -->
+  <!-- ========================================================================= -->
+  <script id="verbatimSource" type="text/plain">
+# Phase 1 — Fundamentals and Implementation
+
+## Problem 1: Implement a Singly Linked List
+
+**Difficulty:** Easy
+
+### Problem Statement
+
+Implement a singly linked list supporting the following operations:
+
+- Insert a node at the beginning.
+- Insert a node at the end.
+- Delete a node by value.
+- Search for a value.
+- Return the length of the list.
+- Display all elements.
+
+### Sample Input
+
+```text
+insertAtEnd(10)
+insertAtEnd(20)
+insertAtEnd(30)
+insertAtBeginning(5)
+delete(20)
+search(30)
+getLength()
+display()
+```
+
+### Sample Output
+
+```text
+true
+3
+5 -> 10 -> 30 -> null
+```
+
+### Explanation
+
+The list becomes:
+
+```text
+5 -> 10 -> 30 -> null
+```
+
+The value 30 exists, and the list contains 3 nodes.
+
+---
+
+## Problem 2: Insert a Node at the Beginning
+
+**Difficulty:** Easy
+
+### Problem Statement
+
+Given the head of a singly linked list and an integer value, insert a new node containing that value at the beginning of the list.
+
+Return the updated head.
+
+### Sample Input
+
+```text
+List: 10 -> 20 -> 30
+Value: 5
+```
+
+### Sample Output
+
+```text
+5 -> 10 -> 20 -> 30
+```
+
+### Explanation
+
+The new node becomes the head of the list.
+
+---
+
+## Problem 3: Insert a Node at the End
+
+**Difficulty:** Easy
+
+### Problem Statement
+
+Given the head of a singly linked list and an integer value, insert a new node containing that value at the end of the list.
+
+Return the updated head.
+
+### Sample Input
+
+```text
+List: 10 -> 20 -> 30
+Value: 40
+```
+
+### Sample Output
+
+```text
+10 -> 20 -> 30 -> 40
+```
+
+### Explanation
+
+The new node is appended after the current last node.
+
+---
+
+## Problem 4: Delete a Node by Value
+
+**Difficulty:** Easy
+
+### Problem Statement
+
+Given the head of a singly linked list and an integer value, delete the first node containing that value.
+
+If the value does not exist, leave the list unchanged.
+
+Return the updated head.
+
+### Sample Input
+
+```text
+List: 10 -> 20 -> 30 -> 40
+Value: 30
+```
+
+### Sample Output
+
+```text
+10 -> 20 -> 40
+```
+
+### Explanation
+
+The first node containing 30 is removed.
+
+---
+
+## Problem 5: Search for an Element
+
+**Difficulty:** Easy
+
+### Problem Statement
+
+Given the head of a singly linked list and a target value, determine whether the target exists in the list.
+
+Return true if it exists; otherwise, return false.
+
+### Sample Input
+
+```text
+List: 10 -> 20 -> 30 -> 40
+Target: 30
+```
+
+### Sample Output
+
+```text
+true
+```
+
+### Explanation
+
+The value 30 is present in the list.
+
+---
+
+## Problem 6: Find the Length of a Linked List
+
+**Difficulty:** Easy
+
+### Problem Statement
+
+Given the head of a singly linked list, return the total number of nodes.
+
+### Sample Input
+
+```text
+List: 10 -> 20 -> 30 -> 40 -> 50
+```
+
+### Sample Output
+
+```text
+5
+```
+
+### Explanation
+
+The list contains five nodes.
+
+---
+
+# Phase 2 — Basic Traversal and Manipulation
+
+## Problem 7: 876. Middle of the Linked List
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/middle-of-the-linked-list/)
+
+### Problem Statement
+
+Given the head of a singly linked list, return the middle node.
+
+If the list has an even number of nodes, return the second middle node.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5, 6]
+```
+
+### Sample Output
+
+```text
+[4, 5, 6]
+```
+
+### Explanation
+
+The list has two middle nodes: 3 and 4.
+
+Return the second middle node, which contains 4.
+
+---
+
+## Problem 8: 203. Remove Linked List Elements
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/remove-linked-list-elements/)
+
+### Problem Statement
+
+Given the head of a linked list and an integer val, remove every node whose value equals val.
+
+Return the updated head.
+
+### Sample Input
+
+```text
+head = [1, 2, 6, 3, 4, 5, 6]
+val = 6
+```
+
+### Sample Output
+
+```text
+[1, 2, 3, 4, 5]
+```
+
+### Explanation
+
+Both nodes containing 6 are removed.
+
+---
+
+## Problem 9: 237. Delete Node in a Linked List
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/delete-node-in-a-linked-list/)
+
+### Problem Statement
+
+You are given a reference to a node that must be deleted.
+
+You are not given the head of the list.
+
+The node to be deleted is guaranteed not to be the last node.
+
+Delete the given node without changing the head reference.
+
+### Sample Input
+
+```text
+List: [4, 5, 1, 9]
+Node to delete: 5
+```
+
+### Sample Output
+
+```text
+[4, 1, 9]
+```
+
+### Explanation
+
+Copy the value of the next node into the current node, then skip the next node.
+
+The node containing 5 is effectively removed.
+
+---
+
+## Problem 10: 19. Remove Nth Node From End of List
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/remove-nth-node-from-end-of-list/)
+
+### Problem Statement
+
+Given the head of a linked list and an integer n, remove the nth node from the end of the list.
+
+Return the updated head.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5]
+n = 2
+```
+
+### Sample Output
+
+```text
+[1, 2, 3, 5]
+```
+
+### Explanation
+
+The second node from the end contains 4.
+
+Remove that node.
+
+---
+
+## Problem 11: 83. Remove Duplicates from Sorted List
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/remove-duplicates-from-sorted-list/)
+
+### Problem Statement
+
+Given the head of a sorted linked list, remove duplicate values so that each value appears only once.
+
+Return the updated list.
+
+### Sample Input
+
+```text
+head = [1, 1, 2, 3, 3]
+```
+
+### Sample Output
+
+```text
+[1, 2, 3]
+```
+
+### Explanation
+
+Keep one occurrence of each value.
+
+---
+
+## Problem 12: 82. Remove Duplicates from Sorted List II
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/)
+
+### Problem Statement
+
+Given the head of a sorted linked list, remove every value that appears more than once.
+
+Only values that appear exactly once should remain.
+
+Return the updated list.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 3, 4, 4, 5]
+```
+
+### Sample Output
+
+```text
+[1, 2, 5]
+```
+
+### Explanation
+
+The values 3 and 4 appear multiple times, so all their occurrences are removed.
+
+---
+
+# Phase 3 — Fast and Slow Pointer
+
+## Problem 13: 876. Middle of the Linked List
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/middle-of-the-linked-list/)
+
+### Problem Statement
+
+Given the head of a linked list, return the middle node.
+
+For an even-length list, return the second middle node.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5]
+```
+
+### Sample Output
+
+```text
+[3, 4, 5]
+```
+
+### Explanation
+
+The middle node contains 3.
+
+This problem is repeated from Phase 2 because it is a fundamental fast/slow pointer pattern.
+
+---
+
+## Problem 14: 141. Linked List Cycle
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/linked-list-cycle/)
+
+### Problem Statement
+
+Given the head of a linked list, determine whether the list contains a cycle.
+
+A cycle exists if a node's next reference points to a previously visited node.
+
+The input parameter pos represents the index of the node that the tail connects to. If pos = -1, there is no cycle.
+
+### Sample Input
+
+```text
+head = [3, 2, 0, -4]
+pos = 1
+```
+
+### Sample Output
+
+```text
+true
+```
+
+### Explanation
+
+The last node points to the node at index 1, creating a cycle.
+
+---
+
+## Problem 15: 142. Linked List Cycle II
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/linked-list-cycle-ii/)
+
+### Problem Statement
+
+Given the head of a linked list containing a cycle, return the node where the cycle begins.
+
+If no cycle exists, return null.
+
+The input parameter pos represents the index of the node that the tail connects to.
+
+### Sample Input
+
+```text
+head = [3, 2, 0, -4]
+pos = 1
+```
+
+### Sample Output
+
+```text
+Node with value 2
+```
+
+### Explanation
+
+The tail connects to the node at index 1, which contains 2.
+
+Return that node, not its value alone.
+
+---
+
+## Problem 16: 234. Palindrome Linked List
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/palindrome-linked-list/)
+
+### Problem Statement
+
+Given the head of a singly linked list, determine whether its values form a palindrome.
+
+A palindrome reads the same forward and backward.
+
+### Sample Input
+
+```text
+head = [1, 2, 2, 1]
+```
+
+### Sample Output
+
+```text
+true
+```
+
+### Explanation
+
+The sequence is the same when reversed.
+
+---
+
+## Problem 17: 143. Reorder List
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/reorder-list/)
+
+### Problem Statement
+
+Given the head of a singly linked list, reorder the nodes in the following pattern:
+
+L0 -> Ln -> L1 -> Ln-1 -> L2 -> Ln-2 -> ...
+
+You must modify the list in place without changing node values.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5]
+```
+
+### Sample Output
+
+```text
+[1, 5, 2, 4, 3]
+```
+
+### Explanation
+
+Take the first node, then the last node, then the second node, then the second-last node, and continue.
+
+---
+
+## Problem 18: 2095. Delete the Middle Node of a Linked List
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/)
+
+### Problem Statement
+
+Given the head of a linked list, delete its middle node.
+
+For an even-length list, delete the second middle node.
+
+If the list contains only one node, return null.
+
+### Sample Input
+
+```text
+head = [1, 3, 4, 7, 1, 2, 6]
+```
+
+### Sample Output
+
+```text
+[1, 3, 4, 1, 2, 6]
+```
+
+### Explanation
+
+The middle node is at index 3 and contains 7.
+
+Remove it.
+
+---
+
+# Phase 4 — Reversal Patterns
+
+## Problem 19: 206. Reverse Linked List
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/reverse-linked-list/)
+
+### Problem Statement
+
+Given the head of a singly linked list, reverse the list and return the new head.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5]
+```
+
+### Sample Output
+
+```text
+[5, 4, 3, 2, 1]
+```
+
+### Explanation
+
+Reverse the direction of every next pointer.
+
+---
+
+## Problem 20: 92. Reverse Linked List II
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/reverse-linked-list-ii/)
+
+### Problem Statement
+
+Given the head of a linked list and two positions left and right, reverse the nodes between those positions.
+
+Positions are 1-indexed.
+
+Return the updated list.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5]
+left = 2
+right = 4
+```
+
+### Sample Output
+
+```text
+[1, 4, 3, 2, 5]
+```
+
+### Explanation
+
+Reverse the sublist containing 2, 3, and 4.
+
+---
+
+## Problem 21: 25. Reverse Nodes in k-Group
+
+**Difficulty:** Hard
+
+[LeetCode Link](https://leetcode.com/problems/reverse-nodes-in-k-group/)
+
+### Problem Statement
+
+Given the head of a linked list and an integer k, reverse every group of k nodes.
+
+If fewer than k nodes remain at the end, leave those nodes unchanged.
+
+You may not change node values. Only node references may be modified.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5]
+k = 2
+```
+
+### Sample Output
+
+```text
+[2, 1, 4, 3, 5]
+```
+
+### Explanation
+
+Reverse the first two nodes and the next two nodes.
+
+The final node remains unchanged.
+
+---
+
+## Problem 22: 24. Swap Nodes in Pairs
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/swap-nodes-in-pairs/)
+
+### Problem Statement
+
+Given a linked list, swap every two adjacent nodes.
+
+You must swap the nodes themselves, not merely their values.
+
+If the list contains an odd number of nodes, leave the final node unchanged.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4]
+```
+
+### Sample Output
+
+```text
+[2, 1, 4, 3]
+```
+
+### Explanation
+
+Swap the first pair and then the second pair.
+
+---
+
+## Problem 23: 2074. Reverse Nodes in Even Length Groups
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/reverse-nodes-in-even-length-groups/)
+
+### Problem Statement
+
+Given a linked list, divide it into consecutive groups.
+
+The intended group sizes are 1, 2, 3, 4, and so on.
+
+The final group may contain fewer nodes than intended.
+
+Reverse a group if its actual length is even. Leave it unchanged if its actual length is odd.
+
+### Sample Input
+
+```text
+head = [5, 2, 6, 3, 9, 1, 7, 3, 8, 4]
+```
+
+### Sample Output
+
+```text
+[5, 6, 2, 3, 9, 1, 4, 8, 3, 7]
+```
+
+### Explanation
+
+Group 1 has length 1, so it remains unchanged.
+
+Group 2 has length 2, so it is reversed.
+
+Group 3 has length 3, so it remains unchanged.
+
+Group 4 has length 4, so it is reversed.
+
+The remaining group has length 0.
+
+---
+
+# Phase 5 — Dummy Node and Merging
+
+## Problem 24: 21. Merge Two Sorted Lists
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/merge-two-sorted-lists/)
+
+### Problem Statement
+
+Given the heads of two sorted linked lists, merge them into one sorted linked list.
+
+The merged list should be constructed by reusing the existing nodes.
+
+Return the head of the merged list.
+
+### Sample Input
+
+```text
+list1 = [1, 2, 4]
+list2 = [1, 3, 4]
+```
+
+### Sample Output
+
+```text
+[1, 1, 2, 3, 4, 4]
+```
+
+### Explanation
+
+Combine both lists while maintaining ascending order.
+
+---
+
+## Problem 25: 2. Add Two Numbers
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/add-two-numbers/)
+
+### Problem Statement
+
+Two non-empty linked lists represent two non-negative integers.
+
+The digits are stored in reverse order, with each node containing one digit.
+
+Add the two numbers and return the result as a linked list in the same reverse-order format.
+
+You may assume that the numbers do not contain leading zeroes, except for the number zero itself.
+
+### Sample Input
+
+```text
+l1 = [2, 4, 3]
+l2 = [5, 6, 4]
+```
+
+### Sample Output
+
+```text
+[7, 0, 8]
+```
+
+### Explanation
+
+The lists represent:
+
+342 + 465 = 807
+
+The result is stored in reverse order.
+
+---
+
+## Problem 26: 86. Partition List
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/partition-list/)
+
+### Problem Statement
+
+Given the head of a linked list and an integer x, partition the list so that:
+
+- Nodes with values less than x appear before nodes with values greater than or equal to x.
+- The relative order of nodes within each partition is preserved.
+
+Return the updated list.
+
+### Sample Input
+
+```text
+head = [1, 4, 3, 2, 5, 2]
+x = 3
+```
+
+### Sample Output
+
+```text
+[1, 2, 2, 4, 3, 5]
+```
+
+### Explanation
+
+The nodes containing 1, 2, and 2 come first.
+
+The remaining nodes follow in their original relative order.
+
+---
+
+## Problem 27: 23. Merge k Sorted Lists
+
+**Difficulty:** Hard
+
+[LeetCode Link](https://leetcode.com/problems/merge-k-sorted-lists/)
+
+### Problem Statement
+
+You are given an array of k sorted linked lists.
+
+Merge all the lists into one sorted linked list and return its head.
+
+### Sample Input
+
+```text
+lists = [
+    [1, 4, 5],
+    [1, 3, 4],
+    [2, 6]
+]
+```
+
+### Sample Output
+
+```text
+[1, 1, 2, 3, 4, 4, 5, 6]
+```
+
+### Explanation
+
+Combine all nodes from the three sorted lists while maintaining ascending order.
+
+---
+
+## Problem 28: 148. Sort List
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/sort-list/)
+
+### Problem Statement
+
+Given the head of a linked list, sort the list in ascending order.
+
+The expected solution should achieve O(n log n) time complexity and use constant auxiliary space if using an iterative approach.
+
+### Sample Input
+
+```text
+head = [4, 2, 1, 3]
+```
+
+### Sample Output
+
+```text
+[1, 2, 3, 4]
+```
+
+### Explanation
+
+Rearrange the nodes so that their values appear in ascending order.
+
+---
+
+# Phase 6 — Cycle Detection and Intersection
+
+## Problem 29: 141. Linked List Cycle
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/linked-list-cycle/)
+
+### Problem Statement
+
+Determine whether a linked list contains a cycle.
+
+Return true if a cycle exists; otherwise, return false.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4]
+pos = 1
+```
+
+### Sample Output
+
+```text
+true
+```
+
+### Explanation
+
+The tail points to the node at index 1, creating a cycle.
+
+---
+
+## Problem 30: 142. Linked List Cycle II
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/linked-list-cycle-ii/)
+
+### Problem Statement
+
+Given a linked list containing a cycle, return the node where the cycle begins.
+
+Return null if no cycle exists.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5]
+pos = 2
+```
+
+### Sample Output
+
+```text
+Node with value 3
+```
+
+### Explanation
+
+The tail connects to the node at index 2.
+
+That node contains 3.
+
+---
+
+## Problem 31: 160. Intersection of Two Linked Lists
+
+**Difficulty:** Easy
+
+[LeetCode Link](https://leetcode.com/problems/intersection-of-two-linked-lists/)
+
+### Problem Statement
+
+Given the heads of two singly linked lists, return the node where the two lists intersect.
+
+If they do not intersect, return null.
+
+The intersection is determined by node reference, not node value.
+
+### Sample Input
+
+```text
+listA = [4, 1, 8, 4, 5]
+listB = [5, 6, 1, 8, 4, 5]
+
+Intersection node: 8
+```
+
+### Sample Output
+
+```text
+Node with value 8
+```
+
+### Explanation
+
+Both lists share the same node containing 8 and all nodes following it.
+
+The shared nodes are:
+
+```text
+8 -> 4 -> 5
+```
+
+The node containing 8 is the intersection point.
+
+---
+
+# Phase 7 — Advanced Pointer Manipulation
+
+## Problem 32: 61. Rotate List
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/rotate-list/)
+
+### Problem Statement
+
+Given the head of a linked list, rotate the list to the right by k positions.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5]
+k = 2
+```
+
+### Sample Output
+
+```text
+[4, 5, 1, 2, 3]
+```
+
+### Explanation
+
+Rotate the list to the right once:
+
+```text
+[5, 1, 2, 3, 4]
+```
+
+Rotate it to the right again:
+
+```text
+[4, 5, 1, 2, 3]
+```
+
+---
+
+## Problem 33: 328. Odd Even Linked List
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/odd-even-linked-list/)
+
+### Problem Statement
+
+Given the head of a linked list, group all nodes at odd positions together, followed by all nodes at even positions.
+
+Positions are 1-indexed.
+
+Maintain the relative order of nodes within each group.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5]
+```
+
+### Sample Output
+
+```text
+[1, 3, 5, 2, 4]
+```
+
+### Explanation
+
+Odd-position nodes are:
+
+```text
+1 -> 3 -> 5
+```
+
+Even-position nodes are:
+
+```text
+2 -> 4
+```
+
+Combine the two groups.
+
+---
+
+## Problem 34: 138. Copy List with Random Pointer
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/copy-list-with-random-pointer/)
+
+### Problem Statement
+
+A linked list contains nodes with two references:
+
+- next: points to the next node.
+- random: points to any node in the list or null.
+
+Create a deep copy of the list.
+
+Each copied node must contain the same value as the original node, and its next and random references must point to copied nodes.
+
+Return the head of the copied list.
+
+### Sample Input
+
+```text
+nodes = [
+    [7, null],
+    [13, 0],
+    [11, 4],
+    [10, 2],
+    [1, 0]
+]
+```
+
+Each pair represents:
+
+```text
+[node value, random pointer index]
+```
+
+### Sample Output
+
+```text
+[
+    [7, null],
+    [13, 0],
+    [11, 4],
+    [10, 2],
+    [1, 0]
+]
+```
+
+### Explanation
+
+The copied list has the same values and random-pointer structure.
+
+However, every copied node must be a new object.
+
+No copied node may reference an original node.
+
+---
+
+## Problem 35: 725. Split Linked List in Parts
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/split-linked-list-in-parts/)
+
+### Problem Statement
+
+Given the head of a linked list and an integer k, split the list into k consecutive parts.
+
+The sizes of the parts should be as equal as possible.
+
+If the list cannot be divided evenly, earlier parts must contain one extra node.
+
+If k is greater than the number of nodes, some parts will be empty.
+
+Return an array containing the heads of the k parts.
+
+### Sample Input
+
+```text
+head = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+k = 3
+```
+
+### Sample Output
+
+```text
+[
+    [1, 2, 3, 4],
+    [5, 6, 7],
+    [8, 9, 10]
+]
+```
+
+### Explanation
+
+The list contains 10 nodes.
+
+Divide them into 3 parts:
+
+- First part: 4 nodes
+- Second part: 3 nodes
+- Third part: 3 nodes
+
+---
+
+# Phase 8 — Advanced Interview Problems
+
+## Problem 36: 146. LRU Cache
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/lru-cache/)
+
+### Problem Statement
+
+Design a data structure that implements a Least Recently Used (LRU) cache.
+
+The cache must support:
+
+- get(key): Return the value associated with the key if it exists; otherwise return -1.
+- put(key, value): Insert or update the key-value pair.
+
+When the cache exceeds its capacity, remove the least recently used entry.
+
+Both operations should run in O(1) average time.
+
+### Sample Input
+
+```text
+capacity = 2
+
+put(1, 1)
+put(2, 2)
+get(1)
+put(3, 3)
+get(2)
+put(4, 4)
+get(1)
+get(3)
+get(4)
+```
+
+### Sample Output
+
+```text
+1
+-1
+-1
+3
+4
+```
+
+### Explanation
+
+1. Insert keys 1 and 2.
+2. Access key 1, making it most recently used.
+3. Insert key 3, which evicts key 2.
+4. Access key 2, which returns -1.
+5. Insert key 4, which evicts key 1.
+6. Access keys 1, 3, and 4.
+
+The last two keys return 3 and 4.
+
+---
+
+## Problem 37: 460. LFU Cache
+
+**Difficulty:** Hard
+
+[LeetCode Link](https://leetcode.com/problems/lfu-cache/)
+
+### Problem Statement
+
+Design a Least Frequently Used (LFU) cache.
+
+The cache must support:
+
+- get(key): Return the value if the key exists; otherwise return -1.
+- put(key, value): Insert or update a key-value pair.
+
+When the cache exceeds its capacity, evict the key with the lowest access frequency.
+
+If multiple keys have the same frequency, evict the least recently used among them.
+
+Both operations should run in O(1) average time.
+
+### Sample Input
+
+```text
+capacity = 2
+
+put(1, 1)
+put(2, 2)
+get(1)
+put(3, 3)
+get(2)
+get(3)
+put(4, 4)
+get(1)
+get(3)
+get(4)
+```
+
+### Sample Output
+
+```text
+1
+-1
+3
+-1
+3
+4
+```
+
+### Explanation
+
+1. Insert keys 1 and 2.
+2. Access key 1, increasing its frequency.
+3. Insert key 3, evicting key 2 because it has the lowest frequency.
+4. Access key 2, which returns -1.
+5. Access key 3, increasing its frequency.
+6. Insert key 4, evicting key 1 because keys 1 and 3 have the same frequency, but key 1 is less recently used.
+7. Access keys 1, 3, and 4.
+
+---
+
+## Problem 38: 430. Flatten a Multilevel Doubly Linked List
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/)
+
+### Problem Statement
+
+A doubly linked list contains nodes with:
+
+- prev: pointer to the previous node.
+- next: pointer to the next node.
+- child: pointer to another doubly linked list or null.
+
+Flatten the list so that all nodes appear in a single-level doubly linked list.
+
+Child lists must be inserted immediately after their parent nodes.
+
+Return the head of the flattened list.
+
+### Sample Input
+
+```text
+1 - 2 - 3 - 4 - 5 - 6
+        |
+        7 - 8 - 9 - 10
+            |
+            11 - 12
+```
+
+### Sample Output
+
+```text
+1 - 2 - 3 - 7 - 8 - 11 - 12 - 9 - 10 - 4 - 5 - 6
+```
+
+### Explanation
+
+The child list beginning at 7 is inserted after 3.
+
+The child list beginning at 11 is inserted after 8.
+
+All child pointers become null, and the list becomes a single-level doubly linked list.
+
+---
+
+## Problem 39: 109. Convert Sorted List to Binary Search Tree
+
+**Difficulty:** Medium
+
+[LeetCode Link](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/)
+
+### Problem Statement
+
+Given the head of a singly linked list sorted in ascending order, convert it into a height-balanced binary search tree.
+
+A height-balanced binary tree is one in which the heights of the left and right subtrees of every node differ by at most one.
+
+Return the root of the resulting tree.
+
+### Sample Input
+
+```text
+head = [-10, -3, 0, 5, 9]
+```
+
+### Sample Output
+
+```text
+        0
+       / \
+     -3   9
+     /    /
+   -10   5
+```
+
+### Explanation
+
+The resulting tree satisfies the binary search tree property:
+
+- Values in the left subtree are smaller than the root.
+- Values in the right subtree are greater than the root.
+
+The tree is also height-balanced.
+  </script>
+
+  <script>
+    // =========================================================================
+    // RECOMMENDED FIRST 15 MAPPING (Problem Numbers in This Guide)
+    // =========================================================================
+    const RECOMMENDED_15 = [
+      { rank: 1,  probNum: 1,  label: 'Implement a Linked List' },
+      { rank: 2,  probNum: 19, label: '206. Reverse Linked List' },
+      { rank: 3,  probNum: 7,  label: '876. Middle of the Linked List' },
+      { rank: 4,  probNum: 24, label: '21. Merge Two Sorted Lists' },
+      { rank: 5,  probNum: 14, label: '141. Linked List Cycle' },
+      { rank: 6,  probNum: 10, label: '19. Remove Nth Node From End of List' },
+      { rank: 7,  probNum: 16, label: '234. Palindrome Linked List' },
+      { rank: 8,  probNum: 15, label: '142. Linked List Cycle II' },
+      { rank: 9,  probNum: 31, label: '160. Intersection of Two Linked Lists' },
+      { rank: 10, probNum: 20, label: '92. Reverse Linked List II' },
+      { rank: 11, probNum: 17, label: '143. Reorder List' },
+      { rank: 12, probNum: 22, label: '24. Swap Nodes in Pairs' },
+      { rank: 13, probNum: 26, label: '86. Partition List' },
+      { rank: 14, probNum: 28, label: '148. Sort List' },
+      { rank: 15, probNum: 27, label: '23. Merge k Sorted Lists' }
+    ];
+    const TOP15_SET = new Set(RECOMMENDED_15.map(r => r.probNum));
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let solved = JSON.parse(localStorage.getItem('ll_39_solved_v1') || '[]');
+    let currentFilter = 'all';
+    let compactMode = false;
+
+    // Visualizer state
+    let vizAlgo = 'reverse';
+    let vizStep = 0;
+    let vizTimer = null;
+
+    // Per-problem interactive flow state (for all 39 problems)
+    const probFlowStep = {};
+    const probFlowTimers = {};
+
+    const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // =========================================================================
+    // SHARED LINKED LIST NODE-CHAIN RENDERER (USED BY TOP LAB & ALL 39 CARDS)
+    // =========================================================================
+    const PTR_COLORS = {
+      prev: 'bg-emerald-600 text-white',
+      curr: 'bg-amber-500 text-slate-950',
+      slow: 'bg-sky-600 text-white',
+      fast: 'bg-rose-600 text-white',
+      head: 'bg-indigo-600 text-white',
+      tail: 'bg-violet-600 text-white',
+      new:  'bg-emerald-600 text-white',
+      del:  'bg-rose-600 text-white',
+      p1:   'bg-sky-600 text-white',
+      p2:   'bg-violet-600 text-white',
+      L:    'bg-sky-600 text-white',
+      R:    'bg-rose-600 text-white',
+      mid:  'bg-emerald-600 text-white',
+      odd:  'bg-sky-600 text-white',
+      even: 'bg-amber-500 text-slate-950',
+      MRU:  'bg-emerald-600 text-white',
+      LRU:  'bg-rose-600 text-white',
+      minF: 'bg-rose-600 text-white'
+    };
+
+    function renderChainHtml(f, compact = false) {
+      const hiSet = new Set(Array.isArray(f.highlight) ? f.highlight : (f.highlight !== undefined ? [f.highlight] : []));
+      const rmSet = new Set(Array.isArray(f.removed) ? f.removed : (f.removed !== undefined ? [f.removed] : []));
+      const splitSet = new Set(Array.isArray(f.splitAfter) ? f.splitAfter : (f.splitAfter !== undefined ? [f.splitAfter] : []));
+      const ptrs = f.ptrs || {};
+      const boxSize = compact ? 'min-w-[2.4rem] px-1.5 h-10 text-xs' : 'w-11 h-11 sm:w-12 sm:h-12 text-sm';
+
+      const nodesHtml = (f.nodes || []).map((val, i) => {
+        const badges = [];
+        Object.entries(ptrs).forEach(([label, idx]) => {
+          if (idx === i) {
+            const cls = PTR_COLORS[label] || 'bg-slate-700 text-white';
+            badges.push(`<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${cls}">${escapeHtml(label)}</span>`);
+          }
+        });
+
+        const isRemoved = rmSet.has(i);
+        const isHi = hiSet.has(i);
+        const isRev = (f.revCount && i < f.revCount) || (f.revRange && i >= f.revRange[0] && i <= f.revRange[1]);
+
+        let boxCls = 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100';
+        if (val === 'D') boxCls = 'bg-slate-200 dark:bg-slate-800 border-dashed border-slate-400 dark:border-slate-600 text-slate-500';
+        if (isRev) boxCls = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-200';
+        if (isHi) boxCls = 'bg-emerald-600 border-emerald-500 text-white ring-2 ring-emerald-400/50 scale-105';
+        if (isRemoved) boxCls = 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-600 dark:text-rose-300 line-through opacity-60';
+
+        let arrow = '';
+        if (i < f.nodes.length - 1) {
+          if (splitSet.has(i)) {
+            arrow = '<span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-500 font-mono text-[10px] font-bold">✂</span>';
+          } else if (f.revCount !== undefined) {
+            if (i + 1 < f.revCount) arrow = '<span class="font-mono font-bold text-emerald-500 text-sm">←</span>';
+            else if (i + 1 === f.revCount) arrow = '<span class="font-mono font-bold text-slate-400 text-xs">✕</span>';
+            else arrow = '<span class="font-mono font-bold text-slate-400 text-sm">→</span>';
+          } else if (f.revRange && i >= f.revRange[0] && i < f.revRange[1]) {
+            arrow = '<span class="font-mono font-bold text-emerald-500 text-sm">←</span>';
+          } else if (f.doubly) {
+            arrow = '<span class="font-mono font-bold text-slate-400 text-xs">⇄</span>';
+          } else {
+            arrow = '<span class="font-mono font-bold text-slate-400 text-sm">→</span>';
+          }
+        } else if (f.cycleTo !== undefined) {
+          arrow = `<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-bold">↩ idx ${f.cycleTo} (${f.nodes[f.cycleTo]})</span>`;
+        } else if (!f.hideNull) {
+          arrow = '<span class="font-mono text-[11px] text-slate-400">→ null</span>';
+        }
+
+        return `
+          <div class="flex items-center gap-1.5">
+            <div class="flex flex-col items-center gap-1">
+              <div class="h-4 flex items-center gap-0.5">${badges.join('')}</div>
+              <div class="ll-node-box ${boxSize} rounded-xl border-2 flex items-center justify-center font-mono font-bold shadow-sm ${boxCls}">
+                ${escapeHtml(String(val))}
+              </div>
+            </div>
+            <div class="mt-5">${arrow}</div>
+          </div>
+        `;
+      }).join('');
+
+      const extraHtml = f.extra
+        ? `<div class="w-full text-center pt-1"><span class="inline-block px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[11px]">${escapeHtml(f.extra)}</span></div>`
+        : '';
+
+      return nodesHtml + extraHtml;
+    }
+
+    // =========================================================================
+    // INTERACTIVE FLOW DEFINITIONS FOR ALL 39 LINKED LIST PROBLEMS
+    // =========================================================================
+    const PROBLEM_FLOWS = {
+      1: [
+        { nodes: [10, 20, 30], ptrs: { head: 0, tail: 2 }, note: 'insertAtEnd(10, 20, 30): append nodes sequentially from head to tail.' },
+        { nodes: [5, 10, 20, 30], ptrs: { head: 0 }, highlight: 0, note: 'insertAtBeginning(5): new node 5 points to 10 and becomes new head.' },
+        { nodes: [5, 10, 20, 30], ptrs: { prev: 1, del: 2 }, removed: 2, note: 'delete(20): link 10.next -> 30 to unlink node 20.' },
+        { nodes: [5, 10, 30], ptrs: { curr: 2 }, highlight: 2, note: 'search(30) -> true, getLength() -> 3, display() -> 5 -> 10 -> 30 -> null.' }
+      ],
+      2: [
+        { nodes: [10, 20, 30], ptrs: { head: 0 }, note: 'Initial list: head points to 10. Value to insert = 5.' },
+        { nodes: [5, 10, 20, 30], ptrs: { new: 0, head: 1 }, highlight: 0, note: 'Create node(5), set newNode.next = head (10).' },
+        { nodes: [5, 10, 20, 30], ptrs: { head: 0 }, highlight: 0, note: 'Update head = newNode (5). O(1) time & space!' }
+      ],
+      3: [
+        { nodes: [10, 20, 30], ptrs: { head: 0, curr: 0 }, note: 'Start curr at head (10) to find the last node.' },
+        { nodes: [10, 20, 30], ptrs: { head: 0, curr: 2 }, note: 'Traverse until curr.next == null (curr is at 30).' },
+        { nodes: [10, 20, 30, 40], ptrs: { curr: 2, new: 3 }, highlight: 3, note: 'Attach curr.next = new Node(40). Return head (10).' }
+      ],
+      4: [
+        { nodes: [10, 20, 30, 40], ptrs: { prev: 0, curr: 1 }, note: 'Walk prev & curr to locate first node with value 30.' },
+        { nodes: [10, 20, 30, 40], ptrs: { prev: 1, del: 2 }, removed: 2, note: 'Found 30! Set prev.next (20.next) = curr.next (40).' },
+        { nodes: [10, 20, 40], highlight: [0, 1, 2], note: 'Node 30 removed cleanly. Updated list: 10 -> 20 -> 40.' }
+      ],
+      5: [
+        { nodes: [10, 20, 30, 40], ptrs: { curr: 0 }, note: 'Target = 30. Check curr = 10 != 30, move next.' },
+        { nodes: [10, 20, 30, 40], ptrs: { curr: 1 }, note: 'Check curr = 20 != 30, move next.' },
+        { nodes: [10, 20, 30, 40], ptrs: { curr: 2 }, highlight: 2, note: 'curr.val == 30! Match found -> return true.' }
+      ],
+      6: [
+        { nodes: [10, 20, 30, 40, 50], ptrs: { curr: 0 }, extra: 'count = 1', note: 'Start curr at head (10), count = 1.' },
+        { nodes: [10, 20, 30, 40, 50], ptrs: { curr: 2 }, extra: 'count = 3', note: 'Advance curr node-by-node incrementing count.' },
+        { nodes: [10, 20, 30, 40, 50], ptrs: { curr: 4 }, highlight: [0, 1, 2, 3, 4], extra: 'count = 5 (curr.next == null)', note: 'Reached tail (50). Total length = 5.' }
+      ],
+      7: [
+        { nodes: [1, 2, 3, 4, 5, 6], ptrs: { slow: 0, fast: 0 }, note: 'Even-length list: start slow & fast at head (1).' },
+        { nodes: [1, 2, 3, 4, 5, 6], ptrs: { slow: 1, fast: 2 }, note: 'Move slow +1 (to 2), fast +2 (to 3).' },
+        { nodes: [1, 2, 3, 4, 5, 6], ptrs: { slow: 2, fast: 4 }, note: 'Move slow +1 (to 3), fast +2 (to 5).' },
+        { nodes: [1, 2, 3, 4, 5, 6], ptrs: { slow: 3 }, highlight: [3, 4, 5], note: 'fast becomes null! Return slow (second middle node 4 -> [4, 5, 6]).' }
+      ],
+      8: [
+        { nodes: ['D', 1, 2, 6, 3, 4, 5, 6], ptrs: { curr: 0 }, note: 'Attach Dummy (D) before head so removing head val=6 works uniformly.' },
+        { nodes: ['D', 1, 2, 6, 3, 4, 5, 6], ptrs: { curr: 2, del: 3 }, removed: 3, note: 'curr.next is 6 -> skip it (2.next = 3).' },
+        { nodes: ['D', 1, 2, 3, 4, 5, 6], ptrs: { curr: 5, del: 6 }, removed: 6, note: 'curr.next is 6 -> skip tail 6 (5.next = null).' },
+        { nodes: [1, 2, 3, 4, 5], highlight: [0, 1, 2, 3, 4], note: 'Return dummy.next -> [1, 2, 3, 4, 5].' }
+      ],
+      9: [
+        { nodes: [4, 5, 1, 9], ptrs: { curr: 1 }, note: 'Only given reference to node 5 (no head pointer).' },
+        { nodes: [4, 1, 1, 9], ptrs: { curr: 1, del: 2 }, highlight: 1, note: 'Copy next node value into curr: node.val = node.next.val (5 -> 1).' },
+        { nodes: [4, 1, 9], highlight: 1, note: 'Bypass duplicate next node: node.next = node.next.next -> [4, 1, 9].' }
+      ],
+      10: [
+        { nodes: ['D', 1, 2, 3, 4, 5], ptrs: { slow: 0, fast: 0 }, note: 'n = 2. Place Dummy (D) before head; start slow & fast at D.' },
+        { nodes: ['D', 1, 2, 3, 4, 5], ptrs: { slow: 0, fast: 2 }, note: 'Advance fast by n = 2 steps to create a 2-node gap.' },
+        { nodes: ['D', 1, 2, 3, 4, 5], ptrs: { slow: 3, fast: 5 }, removed: 4, note: 'Move both until fast is at tail (5). slow stops right before 4 -> skip 4.' },
+        { nodes: [1, 2, 3, 5], highlight: [0, 1, 2, 3], note: 'Return dummy.next -> [1, 2, 3, 5].' }
+      ],
+      11: [
+        { nodes: [1, 1, 2, 3, 3], ptrs: { curr: 0 }, removed: 1, note: 'curr (1) == curr.next (1) -> skip duplicate: curr.next = curr.next.next.' },
+        { nodes: [1, 2, 3, 3], ptrs: { curr: 1 }, note: 'curr (2) != curr.next (3) -> advance curr to 3.' },
+        { nodes: [1, 2, 3, 3], ptrs: { curr: 2 }, removed: 3, note: 'curr (3) == curr.next (3) -> skip duplicate.' },
+        { nodes: [1, 2, 3], highlight: [0, 1, 2], note: 'Done! Unique sorted list: [1, 2, 3].' }
+      ],
+      12: [
+        { nodes: ['D', 1, 2, 3, 3, 4, 4, 5], ptrs: { prev: 2, curr: 3 }, note: 'prev sits at last confirmed unique node (2); curr detects duplicate block 3,3.' },
+        { nodes: ['D', 1, 2, 3, 3, 4, 4, 5], ptrs: { prev: 2 }, removed: [3, 4], note: 'Skip ALL 3s: prev.next jumps straight to 4.' },
+        { nodes: ['D', 1, 2, 4, 4, 5], ptrs: { prev: 2 }, removed: [3, 4], note: 'Detect duplicate block 4,4 -> skip ALL 4s: prev.next jumps to 5.' },
+        { nodes: [1, 2, 5], highlight: [0, 1, 2], note: 'Return dummy.next -> [1, 2, 5].' }
+      ],
+      13: [
+        { nodes: [1, 2, 3, 4, 5], ptrs: { slow: 0, fast: 0 }, note: 'Odd-length list: start slow & fast at head (1).' },
+        { nodes: [1, 2, 3, 4, 5], ptrs: { slow: 1, fast: 2 }, note: 'Step 1: slow -> 2, fast -> 3.' },
+        { nodes: [1, 2, 3, 4, 5], ptrs: { slow: 2, fast: 4 }, highlight: [2, 3, 4], note: 'fast.next == null! Stop -> slow is at exact middle node (3 -> [3, 4, 5]).' }
+      ],
+      14: [
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { slow: 0, fast: 0 }, note: 'Tail (-4) connects to index 1 (node 2). Start slow & fast at head.' },
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { slow: 1, fast: 2 }, note: 'slow +1 (2), fast +2 (0).' },
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { slow: 2, fast: 1 }, note: 'slow +1 (0), fast loops from -4 back to 2.' },
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { slow: 3, fast: 3 }, highlight: 3, note: 'slow == fast at -4! Cycle confirmed -> return true.' }
+      ],
+      15: [
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { slow: 3, fast: 3 }, note: 'Phase 1: Floyd\'s pointers meet inside cycle at node -4.' },
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { p1: 0, p2: 3 }, note: 'Phase 2: Reset p1 = head (3), keep p2 at meeting point (-4). Move both +1.' },
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { p1: 1, p2: 1 }, highlight: 1, note: 'p1 == p2 at node 2! That exact node is the cycle entry.' }
+      ],
+      16: [
+        { nodes: [1, 2, 2, 1], ptrs: { slow: 2, fast: 3 }, splitAfter: 1, note: 'Step 1: Find middle using fast/slow pointers -> split into [1, 2] and [2, 1].' },
+        { nodes: [1, 2, 1, 2], splitAfter: 1, revRange: [2, 3], note: 'Step 2: Reverse second half in-place -> [2, 1] becomes [1, 2].' },
+        { nodes: [1, 2, 1, 2], ptrs: { p1: 0, p2: 2 }, highlight: [0, 2], note: 'Step 3: Compare p1 (1) == p2 (1), then p1 (2) == p2 (2).' },
+        { nodes: [1, 2, 2, 1], highlight: [0, 1, 2, 3], note: 'All pairs match! Return true (O(N) time, O(1) space).' }
+      ],
+      17: [
+        { nodes: [1, 2, 3, 4, 5], ptrs: { mid: 2 }, splitAfter: 2, note: 'Step 1: Find middle (3) and split into L1=[1, 2, 3] and L2=[4, 5].' },
+        { nodes: [1, 2, 3, 5, 4], splitAfter: 2, revRange: [3, 4], note: 'Step 2: Reverse second half -> L2 becomes [5, 4].' },
+        { nodes: [1, 5, 2, 4, 3], highlight: [0, 1, 2, 3, 4], note: 'Step 3: Alternately merge L1 and L2 in-place -> [1, 5, 2, 4, 3].' }
+      ],
+      18: [
+        { nodes: [1, 3, 4, 7, 1, 2, 6], ptrs: { prev: 0, slow: 0, fast: 0 }, note: 'Track prev right behind slow as fast moves 2x.' },
+        { nodes: [1, 3, 4, 7, 1, 2, 6], ptrs: { prev: 2, slow: 3, fast: 6 }, removed: 3, note: 'fast hits tail (6)! slow is at middle (7), prev is at 4 -> set 4.next = 1.' },
+        { nodes: [1, 3, 4, 1, 2, 6], highlight: [0, 1, 2, 3, 4, 5], note: 'Middle node 7 removed -> [1, 3, 4, 1, 2, 6].' }
+      ],
+      19: [
+        { nodes: [1, 2, 3, 4, 5], revCount: 0, ptrs: { curr: 0 }, note: 'Init prev = null, curr = 1.' },
+        { nodes: [1, 2, 3, 4, 5], revCount: 2, ptrs: { prev: 1, curr: 2 }, note: 'Flip pointers iteratively: 1 -> null, 2 -> 1.' },
+        { nodes: [1, 2, 3, 4, 5], revCount: 4, ptrs: { prev: 3, curr: 4 }, note: 'Continue flipping: 3 -> 2, 4 -> 3.' },
+        { nodes: [5, 4, 3, 2, 1], highlight: [0, 1, 2, 3, 4], ptrs: { head: 0 }, note: '5 -> 4, curr == null -> return prev (5) as new head!' }
+      ],
+      20: [
+        { nodes: ['D', 1, 2, 3, 4, 5], ptrs: { prev: 1, L: 2, R: 4 }, note: 'left=2, right=4. Position prev at node 1 (right before sublist [2,3,4]).' },
+        { nodes: ['D', 1, 3, 2, 4, 5], ptrs: { prev: 1 }, highlight: [2, 3], note: 'Head-insertion #1: pull 3 to front of sublist -> [1, 3, 2, 4, 5].' },
+        { nodes: ['D', 1, 4, 3, 2, 5], ptrs: { prev: 1 }, highlight: [2, 3, 4], note: 'Head-insertion #2: pull 4 to front -> [1, 4, 3, 2, 5].' }
+      ],
+      21: [
+        { nodes: [1, 2, 3, 4, 5], splitAfter: [1, 3], note: 'k = 2: partition into groups [1, 2], [3, 4], and leftover [5] (< k).' },
+        { nodes: [2, 1, 3, 4, 5], splitAfter: [1, 3], highlight: [0, 1], note: 'Reverse Group 1 ([1, 2] -> [2, 1]).' },
+        { nodes: [2, 1, 4, 3, 5], splitAfter: [1, 3], highlight: [2, 3], note: 'Reverse Group 2 ([3, 4] -> [4, 3]). Leave final [5] unchanged.' },
+        { nodes: [2, 1, 4, 3, 5], highlight: [0, 1, 2, 3], note: 'Reconnect groups -> [2, 1, 4, 3, 5].' }
+      ],
+      22: [
+        { nodes: ['D', 1, 2, 3, 4], ptrs: { prev: 0, p1: 1, p2: 2 }, note: 'Attach Dummy (D). First pair: p1=1, p2=2.' },
+        { nodes: ['D', 2, 1, 3, 4], ptrs: { prev: 2, p1: 3, p2: 4 }, highlight: [1, 2], note: 'Swap (1,2) -> (2,1). Advance prev to 1; next pair: p1=3, p2=4.' },
+        { nodes: [2, 1, 4, 3], highlight: [0, 1, 2, 3], note: 'Swap (3,4) -> (4,3). Return dummy.next -> [2, 1, 4, 3].' }
+      ],
+      23: [
+        { nodes: [5, 2, 6, 3, 9, 1, 7, 3, 8, 4], splitAfter: [0, 2, 5], note: 'Groups of size 1, 2, 3, 4 -> [5] | [2,6] | [3,9,1] | [7,3,8,4].' },
+        { nodes: [5, 6, 2, 3, 9, 1, 7, 3, 8, 4], splitAfter: [0, 2, 5], highlight: [1, 2], note: 'Group 1 (len 1, odd): keep. Group 2 (len 2, even): reverse [2,6] -> [6,2].' },
+        { nodes: [5, 6, 2, 3, 9, 1, 4, 8, 3, 7], highlight: [6, 7, 8, 9], note: 'Group 3 (len 3, odd): keep. Group 4 (len 4, even): reverse -> [4,8,3,7].' }
+      ],
+      24: [
+        { nodes: ['D'], ptrs: { tail: 0 }, extra: 'list1: [1, 2, 4]   |   list2: [1, 3, 4]', note: 'Create Dummy head. Compare heads of list1 (1) and list2 (1).' },
+        { nodes: ['D', 1, 1], ptrs: { tail: 2 }, extra: 'list1: [2, 4]   |   list2: [3, 4]', note: 'Attach smaller nodes 1 (from list1) and 1 (from list2).' },
+        { nodes: ['D', 1, 1, 2, 3], ptrs: { tail: 4 }, extra: 'list1: [4]   |   list2: [4]', note: 'Attach 2 (list1) then 3 (list2).' },
+        { nodes: [1, 1, 2, 3, 4, 4], highlight: [0, 1, 2, 3, 4, 5], note: 'Attach remaining 4, 4. Return dummy.next -> [1, 1, 2, 3, 4, 4].' }
+      ],
+      25: [
+        { nodes: [7], highlight: 0, extra: '2 + 5 + carry(0) = 7 -> digit 7, carry = 0', note: 'Step 1 (ones place): 2 + 5 = 7, carry = 0.' },
+        { nodes: [7, 0], highlight: 1, extra: '4 + 6 + carry(0) = 10 -> digit 0, carry = 1', note: 'Step 2 (tens place): 4 + 6 = 10 -> write 0, carry 1.' },
+        { nodes: [7, 0, 8], highlight: [0, 1, 2], extra: '3 + 4 + carry(1) = 8 -> digit 8, carry = 0', note: 'Step 3 (hundreds): 3 + 4 + 1 = 8. Result: [7, 0, 8] (807).' }
+      ],
+      26: [
+        { nodes: [1, 4, 3, 2, 5, 2], ptrs: { curr: 0 }, extra: 'x = 3 | less: [] | ge: []', note: 'Maintain two dummy lists: less (< 3) and ge (>= 3).' },
+        { nodes: [1, 4, 3, 2, 5, 2], ptrs: { curr: 3 }, extra: 'less: [1, 2]   |   ge: [4, 3]', note: 'Route 1, 2 to less list; route 4, 3 to ge list preserving order.' },
+        { nodes: [1, 2, 2, 4, 3, 5], splitAfter: 2, highlight: [0, 1, 2], note: 'Connect lessTail.next = geHead and geTail.next = null -> [1, 2, 2, 4, 3, 5].' }
+      ],
+      27: [
+        { nodes: [1, 1, 2], highlight: 0, extra: 'Min-Heap heads: [1(L1), 1(L2), 2(L3)]', note: 'Push the head of each non-empty list into a Min-Heap (size k = 3).' },
+        { nodes: [1, 1, 2], highlight: [0, 1], extra: 'Poll 1 (push 4) -> Poll 1 (push 3) -> Poll 2 (push 6)', note: 'Repeatedly poll smallest node from heap and push its .next.' },
+        { nodes: [1, 1, 2, 3, 4, 4, 5, 6], highlight: [0, 1, 2, 3, 4, 5, 6, 7], note: 'Heap empty! Merged list in O(N log k) time -> [1, 1, 2, 3, 4, 4, 5, 6].' }
+      ],
+      28: [
+        { nodes: [4, 2, 1, 3], splitAfter: 1, note: 'Merge Sort: find middle and split into [4, 2] and [1, 3].' },
+        { nodes: [2, 4, 1, 3], splitAfter: 1, highlight: [0, 1, 2, 3], note: 'Recursively sort both halves -> [2, 4] and [1, 3].' },
+        { nodes: [1, 2, 3, 4], highlight: [0, 1, 2, 3], note: 'Merge the two sorted halves in O(N log N) time -> [1, 2, 3, 4].' }
+      ],
+      29: [
+        { nodes: [1, 2, 3, 4], cycleTo: 1, ptrs: { slow: 0, fast: 0 }, note: 'Tail (4) loops to index 1 (node 2). Start slow & fast at head.' },
+        { nodes: [1, 2, 3, 4], cycleTo: 1, ptrs: { slow: 1, fast: 2 }, note: 'Move slow +1 (2), fast +2 (3).' },
+        { nodes: [1, 2, 3, 4], cycleTo: 1, ptrs: { slow: 3, fast: 3 }, highlight: 3, note: 'slow == fast at node 4 -> cycle exists! Return true.' }
+      ],
+      30: [
+        { nodes: [1, 2, 3, 4, 5], cycleTo: 2, ptrs: { slow: 4, fast: 4 }, note: 'Phase 1: slow & fast collide inside cycle (pos=2 -> node 3).' },
+        { nodes: [1, 2, 3, 4, 5], cycleTo: 2, ptrs: { p1: 0, p2: 4 }, note: 'Phase 2: Set p1 = head (1), keep p2 at meeting node; step both +1.' },
+        { nodes: [1, 2, 3, 4, 5], cycleTo: 2, ptrs: { p1: 2, p2: 2 }, highlight: 2, note: 'p1 == p2 at node 3! Cycle starts at node with value 3.' }
+      ],
+      31: [
+        { nodes: [4, 1, 8, 4, 5], ptrs: { p1: 0 }, extra: 'listB: 5 -> 6 -> 1 -> [8 -> 4 -> 5] (p2 at 5)', note: 'Two pointers walk A and B; when one hits null, redirect it to the other head.' },
+        { nodes: [4, 1, 8, 4, 5], ptrs: { p1: 4 }, extra: 'After switching heads, both travel equal total distance (lenA + lenB)', note: 'Switching heads automatically cancels the length difference!' },
+        { nodes: [4, 1, 8, 4, 5], ptrs: { p1: 2, p2: 2 }, highlight: [2, 3, 4], note: 'p1 == p2 at shared reference node 8! Return node 8.' }
+      ],
+      32: [
+        { nodes: [1, 2, 3, 4, 5], ptrs: { head: 0, tail: 4 }, note: 'Find len = 5 and tail (5). Effective k = 2 % 5 = 2.' },
+        { nodes: [1, 2, 3, 4, 5], cycleTo: 0, ptrs: { tail: 2 }, splitAfter: 2, note: 'Connect tail.next = head to form ring; walk (len - k - 1) = 2 steps to new tail (3).' },
+        { nodes: [4, 5, 1, 2, 3], ptrs: { head: 0 }, highlight: [0, 1], note: 'Set newHead = 3.next (4) and break ring (3.next = null) -> [4, 5, 1, 2, 3].' }
+      ],
+      33: [
+        { nodes: [1, 2, 3, 4, 5], ptrs: { odd: 0, even: 1 }, note: 'Save evenHead = 2. Start odd at 1 (pos 1) and even at 2 (pos 2).' },
+        { nodes: [1, 3, 5, 2, 4], splitAfter: 2, ptrs: { odd: 2, even: 4 }, note: 'Rewire odd.next = even.next and even.next = odd.next -> odd=[1,3,5], even=[2,4].' },
+        { nodes: [1, 3, 5, 2, 4], highlight: [0, 1, 2], note: 'Attach oddTail.next = evenHead -> [1, 3, 5, 2, 4].' }
+      ],
+      34: [
+        { nodes: ['7', "7'", '13', "13'", '11', "11'"], highlight: [1, 3, 5], note: 'Pass 1: Interleave each cloned node right after its original (O(1) extra space).' },
+        { nodes: ['7', "7'", '13', "13'", '11', "11'"], ptrs: { curr: 2, new: 3 }, extra: "13'.random = 13.random.next (7')", note: 'Pass 2: Wire cloned random pointers via curr.next.random = curr.random.next.' },
+        { nodes: ["7'", "13'", "11'", "10'", "1'"], highlight: [0, 1, 2, 3, 4], note: 'Pass 3: Detach interleaved clones from originals -> deep copy complete!' }
+      ],
+      35: [
+        { nodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], extra: 'len = 10, k = 3 -> base = 10/3 = 3, extra = 10%3 = 1', note: 'Compute length (10). First 1 part gets 3+1=4 nodes; remaining 2 parts get 3 nodes.' },
+        { nodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], splitAfter: [3, 6], highlight: [0, 1, 2, 3], note: 'Cut after node 4 (set 4.next = null) and after node 7 (set 7.next = null).' },
+        { nodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], splitAfter: [3, 6], highlight: [0, 4, 7], note: 'Return array of 3 heads: [1..4], [5..7], [8..10].' }
+      ],
+      36: [
+        { nodes: ['2:2', '1:1'], doubly: true, hideNull: true, ptrs: { MRU: 0, LRU: 1 }, extra: 'HashMap + DLL (cap=2) | put(1,1), put(2,2)', note: 'Insert 1 then 2 at MRU front. Order (MRU -> LRU): [2, 1].' },
+        { nodes: ['1:1', '2:2'], doubly: true, hideNull: true, ptrs: { MRU: 0, LRU: 1 }, highlight: 0, extra: 'get(1) -> returns 1 & promotes key 1 to MRU', note: 'get(1) moves node 1 to front -> [1, 2].' },
+        { nodes: ['3:3', '1:1', '2:2'], doubly: true, hideNull: true, ptrs: { MRU: 0, LRU: 2 }, removed: 2, extra: 'put(3,3) -> capacity exceeded -> evict LRU (key 2)', note: 'put(3,3) evicts tail key 2 in O(1); get(2) returns -1.' },
+        { nodes: ['4:4', '3:3'], doubly: true, hideNull: true, ptrs: { MRU: 0, LRU: 1 }, highlight: [0, 1], extra: 'put(4,4) evicts key 1 -> get(1)=-1, get(3)=3, get(4)=4', note: 'Final cache holds keys 4 (MRU) and 3 (LRU).' }
+      ],
+      37: [
+        { nodes: ['2(f1)', '1(f1)'], doubly: true, hideNull: true, ptrs: { minF: 1 }, extra: 'cap=2 | freqMap[1]: [2, 1]', note: 'put(1,1), put(2,2): both sit in frequency bucket 1.' },
+        { nodes: ['1(f2)', '2(f1)'], doubly: true, hideNull: true, ptrs: { minF: 1 }, highlight: 0, extra: 'get(1) -> 1 | freqMap[2]: [1], freqMap[1]: [2]', note: 'get(1) promotes key 1 to freq=2. Key 2 remains lowest freq (minFreq=1).' },
+        { nodes: ['1(f2)', '3(f1)', '2(f1)'], doubly: true, hideNull: true, removed: 2, extra: 'put(3,3) evicts key 2 (minFreq=1) | get(3) -> freq 2', note: 'put(3,3) evicts key 2; get(3) bumps key 3 to freq=2 -> freqMap[2]: [3(MRU), 1(LRU)].' },
+        { nodes: ['4(f1)', '3(f2)'], doubly: true, hideNull: true, highlight: [0, 1], extra: 'put(4,4) evicts LRU of freq=2 (key 1) -> get(3)=3, get(4)=4', note: 'Tie at freq=2 broken by LRU -> evict key 1!' }
+      ],
+      38: [
+        { nodes: [1, 2, 3, 4, 5, 6], doubly: true, ptrs: { curr: 2 }, extra: 'Node 3 has child list: 7 ⇄ 8 ⇄ 9 ⇄ 10', note: 'Walk until node 3 has a non-null child pointer (7).' },
+        { nodes: [1, 2, 3, 7, 8, 9, 10, 4, 5, 6], doubly: true, ptrs: { curr: 4 }, highlight: [3, 4, 5, 6], extra: 'Node 8 has child list: 11 ⇄ 12', note: 'Splice child [7..10] between 3 and 4; continue and find child [11,12] at 8.' },
+        { nodes: [1, 2, 3, 7, 8, 11, 12, 9, 10, 4, 5, 6], doubly: true, highlight: [5, 6], note: 'Splice [11, 12] between 8 and 9; clear all child pointers to null.' }
+      ],
+      39: [
+        { nodes: [-10, -3, 0, 5, 9], ptrs: { mid: 2 }, splitAfter: [1, 2], note: 'Find middle node (0) using fast/slow pointers -> 0 becomes BST Root.' },
+        { nodes: [-10, -3, 0, 5, 9], highlight: [1, 4], splitAfter: [1, 2], extra: 'Left [-10, -3] -> mid = -3 | Right [5, 9] -> mid = 9', note: 'Recurse on left half (root -3, left -10) and right half (root 9, left 5).' },
+        { nodes: [0, -3, 9, -10, 5], hideNull: true, highlight: 0, extra: 'Balanced BST Level-Order: 0 -> (-3, 9) -> (-10, 5)', note: 'Height-balanced BST constructed cleanly!' }
+      ]
+    };
+
+    function renderProbFlow(num) {
+      const frames = PROBLEM_FLOWS[num];
+      if (!frames) return;
+      const step = probFlowStep[num] || 0;
+      const f = frames[step];
+      const stage = document.getElementById(`flow-stage-${num}`);
+      const noteEl = document.getElementById(`flow-note-${num}`);
+      const cntEl = document.getElementById(`flow-step-${num}`);
+      if (!stage || !f) return;
+      stage.innerHTML = renderChainHtml(f, true);
+      if (noteEl) noteEl.textContent = f.note;
+      if (cntEl) cntEl.textContent = `Step ${step + 1} / ${frames.length}`;
+    }
+
+    function stopProbFlowPlay(num) {
+      if (probFlowTimers[num]) {
+        clearInterval(probFlowTimers[num]);
+        probFlowTimers[num] = null;
+      }
+      const btn = document.getElementById(`flow-play-${num}`);
+      if (btn) btn.textContent = '▶ Play';
+    }
+
+    function stepProbFlow(num, delta) {
+      stopProbFlowPlay(num);
+      const frames = PROBLEM_FLOWS[num];
+      if (!frames) return;
+      const cur = probFlowStep[num] || 0;
+      probFlowStep[num] = Math.max(0, Math.min(frames.length - 1, cur + delta));
+      renderProbFlow(num);
+    }
+
+    function resetProbFlow(num) {
+      stopProbFlowPlay(num);
+      probFlowStep[num] = 0;
+      renderProbFlow(num);
+    }
+
+    function toggleProbFlowPlay(num) {
+      if (probFlowTimers[num]) { stopProbFlowPlay(num); return; }
+      const frames = PROBLEM_FLOWS[num];
+      if (!frames) return;
+      if ((probFlowStep[num] || 0) >= frames.length - 1) {
+        probFlowStep[num] = 0;
+        renderProbFlow(num);
+      }
+      const btn = document.getElementById(`flow-play-${num}`);
+      if (btn) btn.textContent = '⏸ Pause';
+      probFlowTimers[num] = setInterval(() => {
+        const cur = probFlowStep[num] || 0;
+        if (cur < frames.length - 1) {
+          probFlowStep[num] = cur + 1;
+          renderProbFlow(num);
+        } else {
+          stopProbFlowPlay(num);
+        }
+      }, 1150);
+    }
+
+    function initAllProbFlows() {
+      Object.keys(PROBLEM_FLOWS).forEach(k => {
+        const num = Number(k);
+        probFlowStep[num] = 0;
+        renderProbFlow(num);
+      });
+    }
+
+    // =========================================================================
+    // INTERACTIVE LINKED LIST POINTER VISUALIZER FRAMES
+    // =========================================================================
+    const VIZ_SCENARIOS = {
+      reverse: [
+        { nodes: [1, 2, 3, 4], revCount: 0, ptrs: { curr: 0 }, note: 'Initialize prev = null, curr = head (1). Ready to reverse pointers in-place.' },
+        { nodes: [1, 2, 3, 4], revCount: 1, ptrs: { prev: 0, curr: 1 }, note: 'Save next (2), point 1.next -> null, advance prev = 1, curr = 2.' },
+        { nodes: [1, 2, 3, 4], revCount: 2, ptrs: { prev: 1, curr: 2 }, note: 'Save next (3), point 2.next -> 1, advance prev = 2, curr = 3.' },
+        { nodes: [1, 2, 3, 4], revCount: 3, ptrs: { prev: 2, curr: 3 }, note: 'Save next (4), point 3.next -> 2, advance prev = 3, curr = 4.' },
+        { nodes: [1, 2, 3, 4], revCount: 4, ptrs: { prev: 3 }, note: 'Point 4.next -> 3, curr becomes null. Return prev (4) as new head!' }
+      ],
+      middle: [
+        { nodes: [1, 2, 3, 4, 5, 6], ptrs: { slow: 0, fast: 0 }, note: 'Start slow and fast at head (1). Fast moves 2x speed of slow.' },
+        { nodes: [1, 2, 3, 4, 5, 6], ptrs: { slow: 1, fast: 2 }, note: 'Step 1: slow -> 2, fast -> 3.' },
+        { nodes: [1, 2, 3, 4, 5, 6], ptrs: { slow: 2, fast: 4 }, note: 'Step 2: slow -> 3, fast -> 5.' },
+        { nodes: [1, 2, 3, 4, 5, 6], ptrs: { slow: 3 }, highlight: 3, note: 'fast.next.next is null! Loop ends -> slow is at second middle node (4).' }
+      ],
+      removeNth: [
+        { nodes: ['D', 1, 2, 3, 4, 5], ptrs: { slow: 0, fast: 0 }, note: 'Remove n = 2 from end. Attach Dummy (D) before head to handle head removal cleanly.' },
+        { nodes: ['D', 1, 2, 3, 4, 5], ptrs: { slow: 0, fast: 2 }, note: 'Advance fast by n = 2 steps to create a fixed gap between fast and slow.' },
+        { nodes: ['D', 1, 2, 3, 4, 5], ptrs: { slow: 1, fast: 3 }, note: 'Move both slow and fast one step at a time.' },
+        { nodes: ['D', 1, 2, 3, 4, 5], ptrs: { slow: 3, fast: 5 }, removed: 4, note: 'fast reaches tail (5)! slow stops right before target (4). Set slow.next = slow.next.next.' }
+      ],
+      cycle: [
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { slow: 0, fast: 0 }, note: 'Floyd\'s Tortoise & Hare: tail (-4) loops back to node 2 (pos = 1).' },
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { slow: 1, fast: 2 }, note: 'Step 1: slow -> 2, fast -> 0.' },
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { slow: 2, fast: 1 }, note: 'Step 2: slow -> 0, fast loops around from -4 to 2.' },
+        { nodes: [3, 2, 0, -4], cycleTo: 1, ptrs: { slow: 3, fast: 3 }, highlight: 3, note: 'Collision at node -4! slow == fast proves a cycle exists (return true).' }
+      ]
+    };
+
+    function selectViz(algo) {
+      stopVizPlay();
+      vizAlgo = algo;
+      vizStep = 0;
+      document.querySelectorAll('.viz-pill').forEach(btn => {
+        const active = btn.dataset.viz === algo;
+        btn.className = active
+          ? 'viz-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
+          : 'viz-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+      renderVizFrame();
+    }
+
+    function renderVizFrame() {
+      const frames = VIZ_SCENARIOS[vizAlgo];
+      const f = frames[vizStep];
+      if (!f) return;
+
+      document.getElementById('llStage').innerHTML = renderChainHtml(f, false);
+      document.getElementById('vizNote').textContent = f.note;
+      document.getElementById('vizCounter').textContent = `Step ${vizStep + 1} / ${frames.length}`;
+    }
+
+    function stepViz(d) {
+      stopVizPlay();
+      const max = VIZ_SCENARIOS[vizAlgo].length - 1;
+      vizStep = Math.max(0, Math.min(max, vizStep + d));
+      renderVizFrame();
+    }
+
+    function resetViz() { stopVizPlay(); vizStep = 0; renderVizFrame(); }
+    function stopVizPlay() {
+      if (vizTimer) { clearInterval(vizTimer); vizTimer = null; }
+      document.getElementById('vizPlayBtn').textContent = '▶ Play';
+    }
+    function toggleVizPlay() {
+      if (vizTimer) { stopVizPlay(); return; }
+      const max = VIZ_SCENARIOS[vizAlgo].length - 1;
+      if (vizStep >= max) { vizStep = 0; renderVizFrame(); }
+      document.getElementById('vizPlayBtn').textContent = '⏸ Pause';
+      vizTimer = setInterval(() => {
+        if (vizStep < max) { vizStep++; renderVizFrame(); }
+        else stopVizPlay();
+      }, 1150);
+    }
+
+    // =========================================================================
+    // VERBATIM PARSER FOR ALL 8 PHASES & 39 PROBLEMS
+    // =========================================================================
+    function renderTextSection(md) {
+      if (!md) return '';
+      const lines = md.split('\n');
+      let html = '';
+      let i = 0;
+      while (i < lines.length) {
+        const t = lines[i].trim();
+        if (!t) { i++; continue; }
+
+        if (t.startsWith('```')) {
+          const buf = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+            buf.push(lines[i]);
+            i++;
+          }
+          i++;
+          html += `<pre class="bg-slate-900 dark:bg-slate-950 text-emerald-300 border border-slate-800 rounded-xl p-3.5 text-xs font-mono overflow-x-auto leading-relaxed">${escapeHtml(buf.join('\n'))}</pre>`;
+          continue;
+        }
+
+        if (t.startsWith('- ')) {
+          const items = [];
+          while (i < lines.length && lines[i].trim().startsWith('- ')) {
+            items.push(lines[i].trim().slice(2));
+            i++;
+          }
+          html += `<ul class="list-disc list-inside space-y-1 text-sm text-slate-600 dark:text-slate-300 pl-1">${items.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`;
+          continue;
+        }
+
+        if (/^\d+\.\s/.test(t)) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+            i++;
+          }
+          html += `<ol class="list-decimal list-inside space-y-1 text-sm text-slate-600 dark:text-slate-300 pl-1">${items.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ol>`;
+          continue;
+        }
+
+        html += `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(t)}</p>`;
+        i++;
+      }
+      return html;
+    }
+
+    function parseProblems() {
+      const raw = document.getElementById('verbatimSource').textContent.trim();
+      const rawPhases = raw.split(/\n(?=# Phase \d+)/);
+
+      return rawPhases.map((phaseBlock, pIdx) => {
+        const nl = phaseBlock.indexOf('\n');
+        const phaseTitle = phaseBlock.slice(0, nl).replace(/^#\s+/, '').trim();
+        const rest = phaseBlock.slice(nl + 1).trim();
+        const probBlocks = rest.split(/\n(?=## Problem \d+:)/).filter(b => b.trim().startsWith('## Problem'));
+
+        const problems = probBlocks.map(pb => {
+          const pNl = pb.indexOf('\n');
+          const header = pb.slice(0, pNl).replace(/^##\s+/, '').trim();
+          const numMatch = header.match(/^Problem\s+(\d+):\s*(.*)$/);
+          const num = numMatch ? Number(numMatch[1]) : 0;
+          const title = numMatch ? numMatch[2] : header;
+
+          const body = pb.slice(pNl + 1).replace(/\n---\s*$/, '').trim();
+          const diffMatch = body.match(/\*\*Difficulty:\*\*\s*(Easy|Medium|Hard)/);
+          const difficulty = diffMatch ? diffMatch[1] : 'Medium';
+
+          const linkMatch = body.match(/\[LeetCode Link\]\((https?:\/\/[^)]+)\)/);
+          const link = linkMatch ? linkMatch[1] : null;
+
+          const extractPart = (name) => {
+            const re = new RegExp(`### ${name}\\n([\\s\\S]*?)(?=\\n### |$)`);
+            const m = body.match(re);
+            return m ? m[1].trim() : '';
+          };
+
+          const cleanCode = (txt) => txt.replace(/^```[a-z]*\n?/i, '').replace(/\n?```$/, '').trim();
+
+          return {
+            num,
+            title,
+            difficulty,
+            link,
+            isTop15: TOP15_SET.has(num),
+            statement: extractPart('Problem Statement'),
+            sampleInput: extractPart('Sample Input'),
+            sampleOutput: extractPart('Sample Output'),
+            explanation: extractPart('Explanation'),
+            rawInputCode: cleanCode(extractPart('Sample Input')),
+            rawOutputCode: cleanCode(extractPart('Sample Output'))
+          };
+        });
+
+        return {
+          id: `phase-${pIdx + 1}`,
+          num: pIdx + 1,
+          title: phaseTitle,
+          problems
+        };
+      });
+    }
+
+    function renderAllPhases() {
+      const phases = parseProblems();
+      const container = document.getElementById('phasesContainer');
+      const toc = document.getElementById('tocNav');
+
+      const diffCls = {
+        Easy:   'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        Medium: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        Hard:   'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+      };
+
+      let tocHtml = `
+        <a href="#sec-lab" class="block px-2.5 py-1.5 rounded-md font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800">▶ Pointer Visualizer</a>
+        <div class="my-2 border-t border-slate-200 dark:border-slate-800"></div>
+      `;
+
+      phases.forEach((ph, idx) => {
+        const firstP = ph.problems[0].num;
+        const lastP = ph.problems[ph.problems.length - 1].num;
+
+        tocHtml += `
+          <details class="toc-group mb-1" ${idx === 0 ? 'open' : ''}>
+            <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="truncate pr-2">${escapeHtml(ph.title.replace(/^Phase (\d+) — /, 'P$1: '))}</span>
+              <span class="flex items-center gap-1 shrink-0 text-[10px] font-mono text-slate-400">
+                ${firstP}–${lastP}
+                <span class="toc-chevron inline-block transition-transform duration-150">▸</span>
+              </span>
+            </summary>
+            <div class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+              ${ph.problems.map(p => `<a href="#prob-${p.num}" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">${p.num}. ${escapeHtml(p.title)}</a>`).join('')}
+            </div>
+          </details>
+        `;
+
+        const cardsHtml = ph.problems.map(p => `
+          <article id="prob-${p.num}" data-num="${p.num}" data-diff="${p.difficulty}" data-top15="${p.isTop15}" class="prob-card clean-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 cursor-pointer" onclick="toggleSingleProblem(${p.num})">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold">#${p.num}</span>
+                <h3 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">${escapeHtml(p.title)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${diffCls[p.difficulty]}">${p.difficulty}</span>
+                ${p.isTop15 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">First 15</span>' : ''}
+              </div>
+              <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+                ${p.link ? `<a href="${p.link}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">LeetCode ↗</a>` : ''}
+                <button onclick="toggleSolved(${p.num})" class="solve-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Solve</button>
+              </div>
+            </div>
+
+            <div class="prob-body space-y-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Problem Statement</div>
+                ${renderTextSection(p.statement)}
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-3.5">
+                <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 space-y-2">
+                  <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span>Sample Input</span>
+                    <button onclick="copyRawText(this)" data-copy="${escapeHtml(p.rawInputCode)}" class="font-sans font-medium text-[10px] px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition">Copy</button>
+                  </div>
+                  <div class="space-y-2">${renderTextSection(p.sampleInput)}</div>
+                </div>
+
+                <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 space-y-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Sample Output</div>
+                  <div class="space-y-2">${renderTextSection(p.sampleOutput)}</div>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800 p-3.5 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Explanation</div>
+                ${renderTextSection(p.explanation)}
+              </div>
+
+              <!-- Per-Problem Interactive Pointer Flow -->
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">▶ Interactive Flow</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="toggleProbFlowPlay(${p.num})" id="flow-play-${p.num}" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">▶ Play</button>
+                    <button onclick="stepProbFlow(${p.num}, -1)" class="px-2 py-1 rounded-md text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition" title="Previous step">⏮</button>
+                    <button onclick="stepProbFlow(${p.num}, 1)" class="px-2 py-1 rounded-md text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition" title="Next step">⏭</button>
+                    <button onclick="resetProbFlow(${p.num})" class="px-2 py-1 rounded-md text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition" title="Reset flow">↺</button>
+                  </div>
+                </div>
+                <div id="flow-stage-${p.num}" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 min-h-[76px] py-1"></div>
+                <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <p id="flow-note-${p.num}" class="text-slate-700 dark:text-slate-200 font-medium"></p>
+                  <span id="flow-step-${p.num}" class="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Step 1 / 1</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        container.insertAdjacentHTML('beforeend', `
+          <section id="${ph.id}" class="phase-section space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+              <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">${escapeHtml(ph.title)}</h2>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Problems ${firstP}–${lastP}</span>
+            </div>
+            <div class="space-y-4">${cardsHtml}</div>
+          </section>
+        `);
+      });
+
+      tocHtml += `
+        <div class="pt-3 pb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Practice Plan</div>
+        <a href="#sec-final" class="block px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Final Instructions &amp; Top 15</a>
+      `;
+      toc.innerHTML = tocHtml;
+      toc.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileSidebar();
+      }));
+    }
+
+    function renderTop15Grid() {
+      const doneCount = RECOMMENDED_15.filter(r => solved.includes(r.probNum)).length;
+      document.getElementById('top15Badge').textContent = `${doneCount} / 15 Solved`;
+
+      document.getElementById('top15Grid').innerHTML = RECOMMENDED_15.map(r => {
+        const isDone = solved.includes(r.probNum);
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border transition ${isDone ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50' : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 hover:border-emerald-400'}">
+            <label class="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleSolved(${r.probNum})" class="w-4 h-4 accent-emerald-600 rounded shrink-0" />
+              <span class="truncate font-medium ${isDone ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${r.rank}. ${escapeHtml(r.label)}</span>
+            </label>
+            <a href="#prob-${r.probNum}" class="shrink-0 text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">#${r.probNum} →</a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // SOLVED TRACKING, FILTERS, COMPACT MODE, CLIPBOARD, THEME & SCROLLSPY
+    // =========================================================================
+    function toggleSolved(num) {
+      solved = solved.includes(num) ? solved.filter(x => x !== num) : [...solved, num];
+      localStorage.setItem('ll_39_solved_v1', JSON.stringify(solved));
+      updateSolvedUI();
+      renderTop15Grid();
+      applyFilters();
+    }
+
+    function updateSolvedUI() {
+      document.querySelectorAll('.prob-card').forEach(card => {
+        const num = Number(card.dataset.num);
+        const btn = card.querySelector('.solve-btn');
+        const done = solved.includes(num);
+        btn.textContent = done ? '✓ Solved' : '☐ Solve';
+        btn.className = done
+          ? 'solve-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition'
+          : 'solve-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      document.getElementById('progressText').textContent = `${solved.length} / 39`;
+      document.getElementById('progressBar').style.width = `${Math.round((solved.length / 39) * 100)}%`;
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-emerald-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${f}`);
+      if (active) {
+        active.classList.add('bg-emerald-600', 'text-white');
+        active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      }
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let visible = 0;
+      document.querySelectorAll('.prob-card').forEach(card => {
+        const num = Number(card.dataset.num);
+        const diff = card.dataset.diff;
+        const isTop = card.dataset.top15 === 'true';
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        let fMatch = true;
+        if (['Easy', 'Medium', 'Hard'].includes(currentFilter)) fMatch = (diff === currentFilter);
+        if (currentFilter === 'top15') fMatch = isTop;
+        if (currentFilter === 'unsolved') fMatch = !solved.includes(num);
+        const show = textMatch && fMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.querySelectorAll('.phase-section').forEach(sec => {
+        const any = Array.from(sec.querySelectorAll('.prob-card')).some(c => c.style.display !== 'none');
+        sec.style.display = any ? '' : 'none';
+      });
+      document.getElementById('visibleCountBadge').textContent = `Showing ${visible} / 39 problems`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    function toggleCompactMode() {
+      compactMode = !compactMode;
+      document.getElementById('compactBtn').textContent = compactMode ? '📖 Full View' : '▤ Compact';
+      document.querySelectorAll('.prob-body').forEach(b => b.classList.toggle('hidden', compactMode));
+    }
+
+    function toggleSingleProblem(num) {
+      const card = document.getElementById(`prob-${num}`);
+      if (!card) return;
+      const body = card.querySelector('.prob-body');
+      if (body) body.classList.toggle('hidden');
+    }
+
+    function copyRawText(btn) {
+      const text = btn.getAttribute('data-copy') || '';
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Sample input copied!'); }
+      catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1600);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('ll_39_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ll_39_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+      const bar = document.getElementById('scrollProgressBar');
+      const txt = document.getElementById('scrollPercentText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+
+      const btn = document.getElementById('backToTopBtn');
+      const show = scrollTop > 500;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+
+      const targets = document.querySelectorAll('section[id], article[id]');
+      let activeId = '';
+      targets.forEach(el => {
+        if (el.getBoundingClientRect().top <= 130) activeId = el.id;
+      });
+      if (activeId) {
+        document.querySelectorAll('#tocNav a').forEach(a => {
+          a.classList.toggle('toc-active', a.getAttribute('href') === `#${activeId}`);
+        });
+      }
+    }
+
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress);
+
+    // Bootstrap
+    renderAllPhases();
+    initAllProbFlows();
+    renderTop15Grid();
+    updateSolvedUI();
+    applyFilters();
+    selectViz('reverse');
+    initTheme();
+    updateScrollProgress();
+  </script>
+</body>
+</html>
