@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creational Design Patterns — Java Interactive Canvas</title>
+  <script>
+    // Pre-register global UI handlers so early clicks in sandboxed frames never fail
+    window.__pendingFilter = null;
+    window.__pendingViewMode = null;
+    window.setFilter = function(f) { window.__pendingFilter = f; };
+    window.setViewMode = function(m) { window.__pendingViewMode = m; };
+    window.toggleSingleCard = function() {};
+    window.toggleMastered = function() {};
+    window.copyCodeBlock = function() {};
+    window.toggleMobileSidebar = function() {};
+    window.toggleTheme = function() {};
+    window.switchLabTab = function() {};
+    window.selectSimApproach = function() {};
+    window.stepSim = function() {};
+    window.toggleSimPlay = function() {};
+    window.resetSim = function() {};
+    window.selectAttack = function() {};
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+
+    /* Clean Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.75); }
+
+    section, article { scroll-margin-top: 5.25rem; }
+
+    /* VS Code Dark+ Theme for Java Snippets */
+    pre.vscode-editor {
+      background-color: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #333333;
+    }
+    pre.vscode-editor code.hljs {
+      background: transparent !important;
+      color: #d4d4d4;
+      padding: 0;
+    }
+    .vscode-editor .hljs-keyword { color: #569cd6; }
+    .vscode-editor .hljs-built_in,
+    .vscode-editor .hljs-type,
+    .vscode-editor .hljs-title.class_,
+    .vscode-editor .hljs-title.class_.inherited__ { color: #4ec9b0; }
+    .vscode-editor .hljs-title.function_,
+    .vscode-editor .hljs-meta,
+    .vscode-editor .hljs-meta .hljs-keyword { color: #dcdcaa; }
+    .vscode-editor .hljs-string { color: #ce9178; }
+    .vscode-editor .hljs-number,
+    .vscode-editor .hljs-literal { color: #b5cea8; }
+    .vscode-editor .hljs-comment { color: #6a9955; font-style: italic; }
+    .vscode-editor .hljs-params,
+    .vscode-editor .hljs-variable,
+    .vscode-editor .hljs-attr,
+    .vscode-editor .hljs-property { color: #9cdcfe; }
+
+    /* Inline code */
+    .prose-inline code {
+      background: rgba(99, 102, 241, 0.12);
+      color: #4338ca;
+      padding: 0.1rem 0.36rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    .dark .prose-inline code {
+      background: rgba(129, 140, 248, 0.18);
+      color: #a5b4fc;
+    }
+
+    /* Collapsible TOC groups */
+    details.toc-group > summary { list-style: none; cursor: pointer; }
+    details.toc-group > summary::-webkit-details-marker { display: none; }
+    details.toc-group[open] .toc-chevron { transform: rotate(90deg); }
+
+    /* Smooth card hover */
+    .study-card {
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .study-card:hover {
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    /* Simulator slot transitions */
+    .sim-slot {
+      transition: all 220ms ease;
+    }
+    .sim-slot-active {
+      border-color: #6366f1 !important;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      transform: translateY(-1px);
+    }
+    .sim-slot-ok {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+    .sim-slot-danger {
+      border-color: #f43f5e !important;
+      background-color: rgba(244, 63, 94, 0.1);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+    }
+    .sim-slot-warn {
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.1);
+    }
+
+    /* Active TOC link */
+    #tocNav a.toc-active {
+      background-color: rgba(99, 102, 241, 0.12);
+      color: #4f46e5;
+      font-weight: 700;
+    }
+    .dark #tocNav a.toc-active {
+      background-color: rgba(129, 140, 248, 0.18);
+      color: #a5b4fc;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-xs shadow-sm font-mono">
+            5×
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Creational Patterns</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Java • All 5 GoF Patterns</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <!-- Mastery Progress -->
+      <div class="mt-3.5 bg-slate-100 dark:bg-slate-800/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Items Mastered</span>
+          <span id="progressText" class="font-semibold text-indigo-600 dark:text-indigo-400">0 / 15</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search volatile, Bill Pugh, Enum..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="mt-2.5 grid grid-cols-2 gap-1">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-[11px] font-semibold py-1.5 px-2 rounded-md bg-indigo-600 text-white transition">All (15)</button>
+        <button onclick="setFilter('impl')" id="filter-impl" class="filter-btn text-[11px] font-semibold py-1.5 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Patterns (5)</button>
+        <button onclick="setFilter('qa')" id="filter-qa" class="filter-btn text-[11px] font-semibold py-1.5 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Questions (10)</button>
+        <button onclick="setFilter('unmastered')" id="filter-unmastered" class="filter-btn text-[11px] font-semibold py-1.5 px-2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">To Study</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tree -->
+    <nav id="tocNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs">
+      <a href="#sec-lab" class="block px-2.5 py-1.5 rounded-md font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800">⚡ Interactive Lab</a>
+
+      <details class="toc-group mt-1" open>
+        <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Implementations (1–5)</span>
+          <span class="toc-chevron inline-block text-slate-400 transition-transform duration-150">▸</span>
+        </summary>
+        <div class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+          <a href="#impl-1" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">1. Eager Initialization</a>
+          <a href="#impl-2" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">2. Lazy Initialization</a>
+          <a href="#impl-3" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">3. Synchronized Method</a>
+          <a href="#impl-4" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">4. Double-Checked Locking</a>
+          <a href="#impl-5" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">5. Bill Pugh Singleton</a>
+        </div>
+      </details>
+
+      <a href="#sec-comparison" class="block px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">📊 Comparison Table</a>
+
+      <details class="toc-group mt-1" open>
+        <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Interview Questions (1–10)</span>
+          <span class="toc-chevron inline-block text-slate-400 transition-transform duration-150">▸</span>
+        </summary>
+        <div id="tocQuestions" class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5"></div>
+      </details>
+
+      <a href="#sec-recommendation" class="block px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">⭐ Recommendation &amp; Enum</a>
+
+      <details class="toc-group mt-2" open>
+        <summary class="flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Other Creational (4)</span>
+          <span class="toc-chevron inline-block text-slate-400 transition-transform duration-150">▸</span>
+        </summary>
+        <div class="pl-2 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+          <a href="#sec-prototype" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">Prototype Pattern</a>
+          <a href="#sec-builder" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">Builder Pattern</a>
+          <a href="#sec-factory" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">Factory Pattern</a>
+          <a href="#sec-abstract-factory" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">Abstract Factory</a>
+          <a href="#sec-creational-revision" class="block px-2 py-1 rounded text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 truncate">Quick Revision Table</a>
+        </div>
+      </details>
+    </nav>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-72 min-h-screen flex flex-col w-full">
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 relative">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="Open navigation">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="hidden md:flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 font-semibold">Creational Pattern</span>
+          <span id="visibleCountBadge" class="text-slate-500 dark:text-slate-400 font-medium">Showing 15 / 15 items</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Segmented View Mode Switcher -->
+        <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+          <button onclick="setViewMode('study')" id="mode-study" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 text-white shadow-sm transition">
+            📖 Study
+          </button>
+          <button onclick="setViewMode('flashcard')" id="mode-flashcard" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+            ⚡ Flashcard
+          </button>
+        </div>
+
+        <!-- Scroll Percentage Pill -->
+        <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300" title="Reading progress">
+          <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+          <span id="scrollPercentText">0%</span>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel" class="hidden sm:inline">Dark</span>
+        </button>
+      </div>
+
+      <!-- Reading Progress Bar -->
+      <div class="absolute bottom-0 left-0 w-full h-[3px] bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+        <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 transition-[width] duration-75" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Study Canvas -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-10">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-700 via-slate-900 to-emerald-950 text-white p-6 sm:p-9 shadow-lg">
+        <div class="relative z-10 space-y-4">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium">
+            <span>☕ Java Design Patterns</span>
+            <span>•</span>
+            <span>Creational (GoF)</span>
+            <span>•</span>
+            <span>Thread Safety &amp; Concurrency</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Singleton Design Pattern – Java</h1>
+          <p class="text-indigo-100 text-sm sm:text-base max-w-3xl leading-relaxed">
+            Singleton Pattern ensures that a class has only one instance throughout the application and provides a global access point to that instance.
+          </p>
+
+          <!-- Mode Banner -->
+          <div id="modeStatusBanner" class="inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-emerald-100">
+            <span>📖 <strong>Study Mode active:</strong> All implementations and interview answers are expanded. Switch to <strong>Flashcard</strong> above to collapse question answers and quiz yourself.</span>
+          </div>
+
+          <!-- Quick Stats -->
+          <div class="pt-1 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">5</div>
+              <div class="text-[11px] text-indigo-100/85">Core Implementations</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">2</div>
+              <div class="text-[11px] text-indigo-100/85">Interactive Labs</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">10</div>
+              <div class="text-[11px] text-indigo-100/85">Interview Questions</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2.5">
+              <div class="text-lg font-extrabold">Enum</div>
+              <div class="text-[11px] text-indigo-100/85">Bonus Hardened Form</div>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none"></div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- INTERACTIVE LAB: CONCURRENCY SIMULATOR & ATTACK/DEFENSE EXPLORER  -->
+      <!-- ================================================================= -->
+      <section id="sec-lab" class="space-y-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
+            <span class="text-indigo-500">⚡</span> Interactive Singleton Concurrency &amp; Defense Lab
+          </h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Step through two threads calling <code>Singleton.getInstance()</code> at the exact same time, or inspect how Reflection, Serialization, and Cloning break a Singleton.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <!-- Lab Tabs -->
+          <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-3 pt-3 gap-1.5">
+            <button onclick="switchLabTab('sim')" id="labtab-sim" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border-t-2 border-x border-t-indigo-500 border-slate-200 dark:border-slate-800 -mb-px">
+              1. Dual-Thread Simulator
+            </button>
+            <button onclick="switchLabTab('attacks')" id="labtab-attacks" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+              2. Break &amp; Defend Lab (3 Attacks vs Enum)
+            </button>
+          </div>
+
+          <!-- TAB 1: DUAL-THREAD SIMULATOR -->
+          <div id="labpanel-sim" class="p-4 sm:p-6 space-y-5">
+            <!-- Approach Selector & Playback Controls -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/60 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="selectSimApproach('eager')" id="sim-btn-eager" class="sim-approach-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">1. Eager</button>
+                <button onclick="selectSimApproach('lazy')" id="sim-btn-lazy" class="sim-approach-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white border border-indigo-600 transition">2. Lazy (Race!)</button>
+                <button onclick="selectSimApproach('sync')" id="sim-btn-sync" class="sim-approach-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">3. Synchronized</button>
+                <button onclick="selectSimApproach('dcl')" id="sim-btn-dcl" class="sim-approach-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">4. DCL</button>
+                <button onclick="selectSimApproach('billpugh')" id="sim-btn-billpugh" class="sim-approach-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">5. Bill Pugh</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button onclick="toggleSimPlay()" id="simPlayBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">▶ Play</button>
+                <button onclick="stepSim(-1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition" aria-label="Previous step">⏮</button>
+                <button onclick="stepSim(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition" aria-label="Next step">⏭</button>
+                <button onclick="resetSim()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition" aria-label="Reset simulation">↺</button>
+              </div>
+            </div>
+
+            <!-- Thread Lanes & Heap Visualization -->
+            <div class="grid md:grid-cols-3 gap-4">
+              <!-- Thread 1 -->
+              <div id="simSlotT1" class="sim-slot rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-sky-600 dark:text-sky-400">🧵 Thread-1</span>
+                  <span id="simT1Ref" class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">obj1 = null</span>
+                </div>
+                <div id="simT1Text" class="font-mono text-xs text-slate-700 dark:text-slate-200 min-h-[44px] flex items-center">Ready to call getInstance()</div>
+              </div>
+
+              <!-- Shared JVM Heap / Static Area -->
+              <div id="simSlotHeap" class="sim-slot rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-indigo-600 dark:text-indigo-400">🧠 JVM Heap / Class</span>
+                  <span id="simLockBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">UNLOCKED</span>
+                </div>
+                <div id="simHeapText" class="font-mono text-xs text-slate-700 dark:text-slate-200 min-h-[44px] flex flex-col justify-center gap-1"></div>
+              </div>
+
+              <!-- Thread 2 -->
+              <div id="simSlotT2" class="sim-slot rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-violet-600 dark:text-violet-400">🧵 Thread-2</span>
+                  <span id="simT2Ref" class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">obj2 = null</span>
+                </div>
+                <div id="simT2Text" class="font-mono text-xs text-slate-700 dark:text-slate-200 min-h-[44px] flex items-center">Ready to call getInstance()</div>
+              </div>
+            </div>
+
+            <!-- Step Narrative + Console Result -->
+            <div class="grid md:grid-cols-3 gap-4 items-stretch">
+              <div class="md:col-span-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 p-4 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                  <span>Step Explanation</span>
+                  <span id="simStepBadge" class="font-mono">Step 1 / 4</span>
+                </div>
+                <p id="simExplain" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed prose-inline"></p>
+              </div>
+              <div class="rounded-xl bg-[#1e1e1e] border border-[#333333] p-4 font-mono text-xs flex flex-col justify-center gap-1">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Assertion Check</div>
+                <div id="simConsole" class="text-sm font-bold text-slate-200">obj1 == obj2 → pending</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: BREAK & DEFEND LAB -->
+          <div id="labpanel-attacks" class="hidden p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="selectAttack('reflection')" id="atk-btn-reflection" class="atk-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white transition">🔓 Reflection Attack</button>
+              <button onclick="selectAttack('serialization')" id="atk-btn-serialization" class="atk-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">💾 Serialization Attack</button>
+              <button onclick="selectAttack('cloning')" id="atk-btn-cloning" class="atk-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">🧬 Cloning Attack</button>
+              <button onclick="selectAttack('enum')" id="atk-btn-enum" class="atk-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">🛡️ Enum Singleton Fix</button>
+            </div>
+            <div id="attackDetailBox" class="space-y-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 5 CORE IMPLEMENTATIONS (EXACT USER CODE & EXPLANATIONS)           -->
+      <!-- ================================================================= -->
+      <section id="sec-implementations" class="space-y-5">
+        <div class="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 border-indigo-500 pl-3 text-indigo-700 dark:text-indigo-300">
+            5 Singleton Implementations in Java
+          </h2>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Eager → Bill Pugh</span>
+        </div>
+
+        <div id="implContainer" class="space-y-5"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- COMPARISON TABLE (VERBATIM)                                       -->
+      <!-- ================================================================= -->
+      <section id="sec-comparison" class="space-y-4">
+        <div class="pb-2 border-b border-slate-200 dark:border-slate-800">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 border-sky-500 pl-3 text-sky-700 dark:text-sky-300">
+            Comparison
+          </h2>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase text-slate-600 dark:text-slate-300">
+                <tr>
+                  <th class="px-5 py-3.5 font-bold">Approach</th>
+                  <th class="px-5 py-3.5 font-bold">Lazy?</th>
+                  <th class="px-5 py-3.5 font-bold">Thread-safe?</th>
+                  <th class="px-5 py-3.5 font-bold hidden sm:table-cell">Performance / Trade-off</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="px-5 py-3 font-semibold text-slate-900 dark:text-white"><a href="#impl-1" class="hover:text-indigo-600 dark:hover:text-indigo-400">Eager Initialization</a></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">No</span></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                  <td class="px-5 py-3 text-slate-600 dark:text-slate-300 hidden sm:table-cell">Created at class load even if never used. Zero lock overhead.</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="px-5 py-3 font-semibold text-slate-900 dark:text-white"><a href="#impl-2" class="hover:text-indigo-600 dark:hover:text-indigo-400">Lazy Initialization</a></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">No</span></td>
+                  <td class="px-5 py-3 text-slate-600 dark:text-slate-300 hidden sm:table-cell">Single-threaded only; race condition can create 2+ instances.</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="px-5 py-3 font-semibold text-slate-900 dark:text-white"><a href="#impl-3" class="hover:text-indigo-600 dark:hover:text-indigo-400">Synchronized Method</a></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                  <td class="px-5 py-3 text-slate-600 dark:text-slate-300 hidden sm:table-cell">Acquires lock on every <code>getInstance()</code> call (contention overhead).</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="px-5 py-3 font-semibold text-slate-900 dark:text-white"><a href="#impl-4" class="hover:text-indigo-600 dark:hover:text-indigo-400">Double-Checked Locking</a></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                  <td class="px-5 py-3 text-slate-600 dark:text-slate-300 hidden sm:table-cell">Locks only during first init. Requires <code>volatile</code> to prevent reordering.</td>
+                </tr>
+                <tr class="bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-50 dark:hover:bg-emerald-950/30">
+                  <td class="px-5 py-3 font-bold text-slate-900 dark:text-white"><a href="#impl-5" class="hover:text-emerald-600 dark:hover:text-emerald-400">Bill Pugh</a> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white">REC</span></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                  <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Yes</span></td>
+                  <td class="px-5 py-3 text-slate-600 dark:text-slate-300 hidden sm:table-cell">Clean, lock-free thread safety via JVM inner-class loading guarantee.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 10 INTERVIEW QUESTIONS (EXACT QUESTIONS + DETAILED ANSWERS)       -->
+      <!-- ================================================================= -->
+      <section id="sec-questions" class="space-y-5">
+        <div class="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 border-emerald-500 pl-3 text-emerald-700 dark:text-emerald-300">
+            Interview Questions (1–10)
+          </h2>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Click title or toggle Flashcard mode</span>
+        </div>
+
+        <div id="questionsContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- INTERVIEW RECOMMENDATION & ENUM SINGLETON                       -->
+      <!-- ================================================================= -->
+      <section id="sec-recommendation" class="space-y-4 pb-12">
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 text-white p-6 sm:p-8 shadow-md space-y-5">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">
+              ⭐ Interview Recommendation
+            </div>
+            <p class="text-sm sm:text-base text-emerald-50 leading-relaxed max-w-3xl">
+              Learn <strong>Bill Pugh Singleton</strong> and <strong>Double-Checked Locking</strong> thoroughly. Also know <strong>Enum Singleton</strong>, which is a particularly robust way to implement a Singleton in Java.
+            </p>
+          </div>
+
+          <div class="code-container rounded-xl overflow-hidden border border-white/20 shadow-inner">
+            <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+              <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>EnumSingleton.java (Bonus Robust Form)</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+            </div>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">public enum Singleton {
+    INSTANCE;
+
+    public void doWork() {
+        System.out.println("Executing safely on: " + this.hashCode());
+    }
+}
+
+// Usage:
+Singleton obj1 = Singleton.INSTANCE;
+Singleton obj2 = Singleton.INSTANCE;
+System.out.println(obj1 == obj2); // true</code></pre>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3 text-xs text-emerald-50">
+            <div class="rounded-xl bg-white/10 border border-white/15 p-3"><strong>Thread-safe:</strong> Guaranteed by JVM enum initialization.</div>
+            <div class="rounded-xl bg-white/10 border border-white/15 p-3"><strong>Reflection-proof:</strong> JVM blocks reflective enum instantiation.</div>
+            <div class="rounded-xl bg-white/10 border border-white/15 p-3"><strong>Serialization &amp; Clone-proof:</strong> Always returns the exact same constant.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PROTOTYPE DESIGN PATTERN – JAVA                                   -->
+      <!-- ================================================================= -->
+      <section id="sec-prototype" class="space-y-5">
+        <div class="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 border-amber-500 pl-3 text-amber-700 dark:text-amber-300">
+            Prototype Design Pattern – Java
+          </h2>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Cloning</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-amber-500 p-5 sm:p-6 shadow-sm space-y-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong>Prototype Design Pattern</strong> is a creational design pattern that creates new objects by cloning an existing object instead of creating objects from scratch.
+          </p>
+
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800 p-4 space-y-1.5 text-sm">
+            <div class="font-bold text-slate-800 dark:text-slate-100">1. Real-world example</div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Imagine you have an Employee object with Name: <strong>John</strong>, Department: <strong>IT</strong>, Salary: <strong>50,000</strong>. Instead of initializing all fields again, you clone the existing Employee object.</p>
+          </div>
+
+          <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+            <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+              <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span>PrototypeEmployee.java (Using Cloneable)</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+            </div>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">class Employee implements Cloneable {
+
+    int id;
+    String name;
+    String department;
+
+    Employee(int id, String name, String department) {
+        this.id = id;
+        this.name = name;
+        this.department = department;
+    }
+
+    @Override
+    public Employee clone() throws CloneNotSupportedException {
+        return (Employee) super.clone();
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) throws CloneNotSupportedException {
+
+        Employee emp1 = new Employee(101, "John", "IT");
+
+        Employee emp2 = emp1.clone();
+
+        emp2.name = "David";
+
+        System.out.println(emp1.name); // John
+        System.out.println(emp2.name); // David
+    }
+}</code></pre>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+              <div class="font-bold text-slate-800 dark:text-slate-100">3. How does it work?</div>
+              <ol class="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300">
+                <li>Implement the <code>Cloneable</code> interface.</li>
+                <li>Override the <code>clone()</code> method.</li>
+                <li>Call <code>super.clone()</code> to create a copy.</li>
+                <li>Modify the cloned object independently.</li>
+              </ol>
+            </div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+              <div class="font-bold text-slate-800 dark:text-slate-100">6. Real-world use cases</div>
+              <ul class="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-300">
+                <li>Copying existing employee configurations.</li>
+                <li>Creating document templates.</li>
+                <li>Cloning game characters.</li>
+                <li>Duplicating objects with complex initialization.</li>
+                <li>Creating copies of configuration objects.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Shallow vs Deep Copy Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase text-slate-600 dark:text-slate-300">
+                <tr>
+                  <th class="px-4 py-2.5">Feature</th>
+                  <th class="px-4 py-2.5">Shallow Copy</th>
+                  <th class="px-4 py-2.5">Deep Copy</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2 font-semibold">New object</td><td class="px-4 py-2">Yes</td><td class="px-4 py-2">Yes</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Primitive fields</td><td class="px-4 py-2">Copied</td><td class="px-4 py-2">Copied</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Reference fields</td><td class="px-4 py-2">Same reference</td><td class="px-4 py-2">Separate copy</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Memory</td><td class="px-4 py-2">Less</td><td class="px-4 py-2">More</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Independence</td><td class="px-4 py-2">Partial</td><td class="px-4 py-2">Complete</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 p-4 space-y-2 text-xs sm:text-sm">
+            <div class="font-bold text-amber-800 dark:text-amber-300">7. Prototype Interview Questions</div>
+            <ol class="grid sm:grid-cols-2 gap-1.5 list-decimal list-inside text-slate-700 dark:text-slate-300">
+              <li>What is the Prototype Design Pattern?</li>
+              <li>Why do we use Prototype instead of <code>new</code>?</li>
+              <li>Difference between shallow copy and deep copy?</li>
+              <li>Purpose of the <code>Cloneable</code> interface?</li>
+              <li>Calling <code>clone()</code> without <code>Cloneable</code>?</li>
+              <li>Can we override the <code>clone()</code> method?</li>
+              <li>Is Java's default <code>clone()</code> deep or shallow?</li>
+              <li>Disadvantages of using <code>Cloneable</code>?</li>
+            </ol>
+            <div class="pt-2 border-t border-amber-200 dark:border-amber-900/50 text-xs">
+              <strong>One-liner:</strong> Prototype Design Pattern creates new objects by copying existing objects, reducing the need for repeated object initialization.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- BUILDER DESIGN PATTERN – JAVA                                     -->
+      <!-- ================================================================= -->
+      <section id="sec-builder" class="space-y-5">
+        <div class="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 border-sky-500 pl-3 text-sky-700 dark:text-sky-300">
+            Builder Design Pattern – Java
+          </h2>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300">Step-by-Step</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-sky-500 p-5 sm:p-6 shadow-sm space-y-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong>Builder Design Pattern</strong> is a creational design pattern used to construct complex objects step by step. It is especially useful when a class has multiple optional parameters.
+          </p>
+
+          <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+            <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+              <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span>BuilderEmployee.java</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+            </div>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">class Employee {
+
+    private int id;
+    private String name;
+    private String department;
+    private double salary;
+
+    private Employee(Builder builder) {
+        this.id = builder.id;
+        this.name = builder.name;
+        this.department = builder.department;
+        this.salary = builder.salary;
+    }
+
+    static class Builder {
+
+        private int id;
+        private String name;
+        private String department;
+        private double salary;
+
+        Builder(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public Builder department(String department) {
+            this.department = department;
+            return this;
+        }
+
+        public Builder salary(double salary) {
+            this.salary = salary;
+            return this;
+        }
+
+        public Employee build() {
+            return new Employee(this);
+        }
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Employee emp = new Employee.Builder(101, "John")
+                .department("IT")
+                .salary(50000)
+                .build();
+    }
+}</code></pre>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+              <div class="font-bold text-slate-800 dark:text-slate-100">3. How does it work?</div>
+              <ol class="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300">
+                <li>Create a static inner <code>Builder</code> class.</li>
+                <li>Pass mandatory parameters through the Builder constructor.</li>
+                <li>Create setter-like methods for optional parameters.</li>
+                <li>Return <code>this</code> to support method chaining.</li>
+                <li>Use <code>build()</code> to create the final object.</li>
+                <li>Keep the <code>Employee</code> constructor private.</li>
+              </ol>
+            </div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+              <div class="font-bold text-slate-800 dark:text-slate-100">5. Real-world Java examples</div>
+              <ul class="space-y-1 text-slate-600 dark:text-slate-300">
+                <li><strong>StringBuilder:</strong> Builds strings step by step</li>
+                <li><strong>Stream API:</strong> Builds stream pipelines</li>
+                <li><strong>HttpRequest:</strong> Builds HTTP requests</li>
+                <li><strong>Lombok <code>@Builder</code>:</strong> Generates Builder implementation</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 p-4 space-y-2 text-xs sm:text-sm">
+            <div class="font-bold text-sky-800 dark:text-sky-300">7. Builder Interview Questions</div>
+            <ol class="grid sm:grid-cols-2 gap-1.5 list-decimal list-inside text-slate-700 dark:text-slate-300">
+              <li>What is Builder Design Pattern?</li>
+              <li>Why use Builder instead of constructors?</li>
+              <li>Why does Builder return <code>this</code>?</li>
+              <li>Purpose of the <code>build()</code> method?</li>
+              <li>Can Builder make an object immutable?</li>
+              <li>Difference between Builder and Factory?</li>
+              <li>Mandatory and optional parameters in Builder?</li>
+              <li>How does Lombok <code>@Builder</code> work?</li>
+            </ol>
+            <div class="pt-2 border-t border-sky-200 dark:border-sky-900/50 text-xs">
+              <strong>One-liner:</strong> Builder Design Pattern separates object construction from its representation and allows us to create complex objects step by step.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- FACTORY DESIGN PATTERN – JAVA                                     -->
+      <!-- ================================================================= -->
+      <section id="sec-factory" class="space-y-5">
+        <div class="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 border-violet-500 pl-3 text-violet-700 dark:text-violet-300">
+            Factory Design Pattern – Java
+          </h2>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300">Simple &amp; Factory Method</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-violet-500 p-5 sm:p-6 shadow-sm space-y-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong>Factory Design Pattern</strong> provides an interface for creating objects without exposing the object creation logic to the client. Instead of creating objects directly using <code>new</code>, we delegate object creation to a Factory class.
+          </p>
+
+          <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+            <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+              <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-400"></span>PaymentFactory.java (Simple Factory)</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+            </div>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">interface Payment {
+    void pay();
+}
+
+class CreditCardPayment implements Payment {
+    @Override
+    public void pay() {
+        System.out.println("Payment through Credit Card");
+    }
+}
+
+class UpiPayment implements Payment {
+    @Override
+    public void pay() {
+        System.out.println("Payment through UPI");
+    }
+}
+
+class PaypalPayment implements Payment {
+    @Override
+    public void pay() {
+        System.out.println("Payment through PayPal");
+    }
+}
+
+class PaymentFactory {
+    public static Payment getPayment(String type) {
+        switch (type.toLowerCase()) {
+            case "creditcard": return new CreditCardPayment();
+            case "upi":        return new UpiPayment();
+            case "paypal":     return new PaypalPayment();
+            default:           throw new IllegalArgumentException("Invalid payment type");
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Payment payment = PaymentFactory.getPayment("upi");
+        payment.pay(); // Payment through UPI
+    }
+}</code></pre>
+          </div>
+
+          <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+            <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+              <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>FactoryMethod.java (Classic GoF Subclass Factory)</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+            </div>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">abstract class PaymentFactory {
+    public abstract Payment createPayment();
+}
+
+class UpiPaymentFactory extends PaymentFactory {
+    @Override
+    public Payment createPayment() {
+        return new UpiPayment();
+    }
+}
+
+// Client:
+PaymentFactory factory = new UpiPaymentFactory();
+Payment payment = factory.createPayment();
+payment.pay();</code></pre>
+          </div>
+
+          <div class="rounded-xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-900/50 p-4 space-y-2 text-xs sm:text-sm">
+            <div class="font-bold text-violet-800 dark:text-violet-300">7. Real-world Examples: <code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code>, Spring <code>BeanFactory</code>, <code>FactoryBean</code>, <code>LoggerFactory</code></div>
+            <div class="pt-1 text-xs">
+              <strong>One-liner:</strong> Factory Design Pattern centralizes object creation and hides the instantiation logic from the client, allowing the client to work with interfaces instead of concrete implementations.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ABSTRACT FACTORY DESIGN PATTERN – JAVA                            -->
+      <!-- ================================================================= -->
+      <section id="sec-abstract-factory" class="space-y-5">
+        <div class="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 border-rose-500 pl-3 text-rose-700 dark:text-rose-300">
+            Abstract Factory Design Pattern – Java
+          </h2>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Product Families</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-rose-500 p-5 sm:p-6 shadow-sm space-y-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong>Abstract Factory Design Pattern</strong> provides an interface for creating families of related objects without specifying their concrete classes. Factory creates <em>an object</em>, whereas Abstract Factory creates a <em>family of related objects</em>.
+          </p>
+
+          <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+            <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+              <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-400"></span>AbstractFactoryUI.java</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+            </div>
+            <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">interface Button { void render(); }
+interface Checkbox { void render(); }
+
+class WindowsButton implements Button {
+    public void render() { System.out.println("Windows Button"); }
+}
+class WindowsCheckbox implements Checkbox {
+    public void render() { System.out.println("Windows Checkbox"); }
+}
+
+class MacButton implements Button {
+    public void render() { System.out.println("Mac Button"); }
+}
+class MacCheckbox implements Checkbox {
+    public void render() { System.out.println("Mac Checkbox"); }
+}
+
+interface GUIFactory {
+    Button createButton();
+    Checkbox createCheckbox();
+}
+
+class WindowsFactory implements GUIFactory {
+    public Button createButton() { return new WindowsButton(); }
+    public Checkbox createCheckbox() { return new WindowsCheckbox(); }
+}
+class MacFactory implements GUIFactory {
+    public Button createButton() { return new MacButton(); }
+    public Checkbox createCheckbox() { return new MacCheckbox(); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        GUIFactory factory = new WindowsFactory();
+        Button button = factory.createButton();
+        Checkbox checkbox = factory.createCheckbox();
+        button.render();   // Windows Button
+        checkbox.render(); // Windows Checkbox
+    }
+}</code></pre>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase text-slate-600 dark:text-slate-300">
+                <tr>
+                  <th class="px-4 py-2.5">Feature</th>
+                  <th class="px-4 py-2.5">Factory Method</th>
+                  <th class="px-4 py-2.5">Abstract Factory</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-4 py-2 font-semibold">Purpose</td><td class="px-4 py-2">Creates an object</td><td class="px-4 py-2">Creates families of objects</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Products</td><td class="px-4 py-2">Usually one product hierarchy</td><td class="px-4 py-2">Multiple related product hierarchies</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Creation</td><td class="px-4 py-2">One factory method</td><td class="px-4 py-2">Multiple factory methods</td></tr>
+                <tr><td class="px-4 py-2 font-semibold">Example</td><td class="px-4 py-2">Payment Factory</td><td class="px-4 py-2">Windows UI / Mac UI Factory</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- QUICK REVISION – ALL 5 CREATIONAL DESIGN PATTERNS                 -->
+      <!-- ================================================================= -->
+      <section id="sec-creational-revision" class="space-y-4 pb-12">
+        <div class="pb-2 border-b border-slate-200 dark:border-slate-800">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight border-l-4 border-emerald-500 pl-3 text-emerald-700 dark:text-emerald-300">
+            Quick Revision – Creational Design Patterns
+          </h2>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800/80 text-xs uppercase text-slate-600 dark:text-slate-300">
+                <tr>
+                  <th class="px-5 py-3">Pattern</th>
+                  <th class="px-5 py-3">Main purpose</th>
+                  <th class="px-5 py-3">Example</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="px-5 py-2.5 font-bold"><a href="#sec-implementations" class="text-indigo-600 dark:text-indigo-400 hover:underline">Singleton</a></td><td class="px-5 py-2.5">One instance</td><td class="px-5 py-2.5">Configuration Manager</td></tr>
+                <tr><td class="px-5 py-2.5 font-bold"><a href="#sec-prototype" class="text-amber-600 dark:text-amber-400 hover:underline">Prototype</a></td><td class="px-5 py-2.5">Clone existing object</td><td class="px-5 py-2.5">Employee cloning</td></tr>
+                <tr><td class="px-5 py-2.5 font-bold"><a href="#sec-builder" class="text-sky-600 dark:text-sky-400 hover:underline">Builder</a></td><td class="px-5 py-2.5">Step-by-step construction</td><td class="px-5 py-2.5">Employee Builder</td></tr>
+                <tr><td class="px-5 py-2.5 font-bold"><a href="#sec-factory" class="text-violet-600 dark:text-violet-400 hover:underline">Factory Method</a></td><td class="px-5 py-2.5">Delegate object creation to subclasses</td><td class="px-5 py-2.5">Payment Factory</td></tr>
+                <tr><td class="px-5 py-2.5 font-bold"><a href="#sec-abstract-factory" class="text-rose-600 dark:text-rose-400 hover:underline">Abstract Factory</a></td><td class="px-5 py-2.5">Create related object families</td><td class="px-5 py-2.5">Windows / Mac UI</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition-all duration-200">↑</button>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Copied!</div>
+
+  <script>
+    // =========================================================================
+    // DATA: 5 CORE IMPLEMENTATIONS (EXACT USER SNIPPETS & EXPLANATIONS)
+    // =========================================================================
+    const IMPLEMENTATIONS = [
+      {
+        id: 'impl-1',
+        num: '1',
+        title: 'Eager Initialization (Simplest Approach)',
+        badges: [{ label: 'Thread-safe', tone: 'emerald' }, { label: 'Not Lazy', tone: 'amber' }],
+        accent: 'border-t-sky-500',
+        numBadge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300',
+        subtitle: '',
+        code: `class Singleton {
+
+    private static final Singleton instance = new Singleton();
+
+    private Singleton() {
+    }
+
+    public static Singleton getInstance() {
+        return instance;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+
+        Singleton obj1 = Singleton.getInstance();
+        Singleton obj2 = Singleton.getInstance();
+
+        System.out.println(obj1 == obj2); // true
+    }
+}`,
+        howTitle: 'How it works:',
+        steps: [
+          'Private constructor prevents object creation from outside.',
+          'Static variable creates only one instance.',
+          'Public static method provides global access.',
+          'Both references point to the same object.'
+        ],
+        simKey: 'eager'
+      },
+      {
+        id: 'impl-2',
+        num: '2',
+        title: 'Lazy Initialization',
+        badges: [{ label: 'Not thread-safe', tone: 'rose' }, { label: 'Lazy', tone: 'sky' }],
+        accent: 'border-t-rose-500',
+        numBadge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300',
+        subtitle: 'Object is created only when it is requested for the first time.',
+        code: `class Singleton {
+
+    private static Singleton instance;
+
+    private Singleton() {
+    }
+
+    public static Singleton getInstance() {
+
+        if (instance == null) {
+            instance = new Singleton();
+        }
+
+        return instance;
+    }
+}`,
+        howTitle: 'Watch out:',
+        steps: [
+          'Works well in single-threaded applications.',
+          'If two threads pass if (instance == null) simultaneously, both can create separate instances.'
+        ],
+        simKey: 'lazy'
+      },
+      {
+        id: 'impl-3',
+        num: '3',
+        title: 'Thread-safe Singleton (Synchronized Method)',
+        badges: [{ label: 'Thread-safe', tone: 'emerald' }, { label: 'Lazy', tone: 'sky' }],
+        accent: 'border-t-amber-500',
+        numBadge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+        subtitle: '',
+        code: `class Singleton {
+
+    private static Singleton instance;
+
+    private Singleton() {
+    }
+
+    public static synchronized Singleton getInstance() {
+
+        if (instance == null) {
+            instance = new Singleton();
+        }
+
+        return instance;
+    }
+}`,
+        howTitle: 'Trade-off:',
+        steps: [
+          'Adding synchronized guarantees only one thread enters getInstance() at a time.',
+          'However, acquiring a class monitor lock on every subsequent call creates unnecessary overhead once the instance already exists.'
+        ],
+        simKey: 'sync'
+      },
+      {
+        id: 'impl-4',
+        num: '4',
+        title: 'Double-Checked Locking',
+        badges: [{ label: 'Thread-safe and efficient', tone: 'emerald' }, { label: 'Lazy', tone: 'sky' }],
+        accent: 'border-t-indigo-500',
+        numBadge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',
+        subtitle: '',
+        code: `class Singleton {
+
+    private static volatile Singleton instance;
+
+    private Singleton() {
+    }
+
+    public static Singleton getInstance() {
+
+        if (instance == null) {
+
+            synchronized (Singleton.class) {
+
+                if (instance == null) {
+                    instance = new Singleton();
+                }
+            }
+        }
+
+        return instance;
+    }
+}`,
+        howTitle: 'Why two checks + volatile:',
+        steps: [
+          'First null check avoids locking once the instance is already initialized.',
+          'Second null check inside synchronized prevents two waiting threads from both instantiating.',
+          'volatile prevents instruction reordering so other threads never observe a half-constructed object.'
+        ],
+        simKey: 'dcl'
+      },
+      {
+        id: 'impl-5',
+        num: '5',
+        title: 'Bill Pugh Singleton (Recommended)',
+        badges: [{ label: 'Thread-safe + Lazy Initialization', tone: 'emerald' }, { label: 'Recommended', tone: 'indigo' }],
+        accent: 'border-t-emerald-500',
+        numBadge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
+        subtitle: '',
+        code: `class Singleton {
+
+    private Singleton() {
+    }
+
+    private static class SingletonHelper {
+
+        private static final Singleton INSTANCE = new Singleton();
+    }
+
+    public static Singleton getInstance() {
+        return SingletonHelper.INSTANCE;
+    }
+}`,
+        howTitle: 'Why it is recommended:',
+        steps: [
+          'SingletonHelper is not loaded into memory when Singleton is loaded.',
+          'It loads only when getInstance() is called for the first time (lazy).',
+          'The JVM guarantees thread-safe static initialization of SingletonHelper without explicit synchronized locks.'
+        ],
+        simKey: 'billpugh'
+      }
+    ];
+
+    // =========================================================================
+    // DATA: 10 INTERVIEW QUESTIONS (EXACT WORDING + CRISP ANSWERS & CODE)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 'q-1',
+        num: 'Q1',
+        q: 'Why is the Singleton constructor private?',
+        answer: 'A <code>private</code> constructor prevents external classes from instantiating the class directly using the <code>new</code> keyword. This enforces centralized creation inside the class so only a single instance can be handed out via <code>getInstance()</code>.'
+      },
+      {
+        id: 'q-2',
+        num: 'Q2',
+        q: 'Why do we use a static variable?',
+        answer: 'A <code>static</code> variable belongs to the class itself rather than to any individual object instance. It holds the single shared reference in class-level memory so every call to <code>getInstance()</code> returns the exact same object.'
+      },
+      {
+        id: 'q-3',
+        num: 'Q3',
+        q: 'Why is the getInstance() method static?',
+        answer: 'Because the constructor is private, callers cannot create an object first to invoke an instance method. Making <code>getInstance()</code> <code>static</code> lets callers access the single instance globally via <code>Singleton.getInstance()</code> without holding a reference beforehand.'
+      },
+      {
+        id: 'q-4',
+        num: 'Q4',
+        q: 'Is lazy initialization thread-safe?',
+        answer: '<strong>No.</strong> Basic lazy initialization is not thread-safe. If two threads execute <code>if (instance == null)</code> concurrently before either assigns <code>instance</code>, both enter the block and create two separate objects. Use <strong>Bill Pugh</strong>, <strong>Double-Checked Locking</strong>, or <strong>Enum Singleton</strong> in multithreaded apps.'
+      },
+      {
+        id: 'q-5',
+        num: 'Q5',
+        q: 'Why do we use volatile in double-checked locking?',
+        answer: 'Object creation (<code>instance = new Singleton()</code>) involves three conceptual steps: (1) allocate memory, (2) invoke the constructor, and (3) assign the reference. Without <code>volatile</code>, the JVM/CPU can reorder steps 2 and 3—letting another thread read a non-null but <strong>partially initialized</strong> object at the outer null check. <code>volatile</code> establishes a happens-before visibility and ordering guarantee.'
+      },
+      {
+        id: 'q-6',
+        num: 'Q6',
+        q: 'What is the difference between eager and lazy initialization?',
+        answer: '<strong>Eager Initialization</strong> creates the instance immediately when the class is loaded—simple and thread-safe, but wastes memory/startup time if the instance is never used. <strong>Lazy Initialization</strong> defers creation until the first call to <code>getInstance()</code>, saving resources when unused (and requiring thread-safe handling such as Bill Pugh or DCL).'
+      },
+      {
+        id: 'q-7',
+        num: 'Q7',
+        q: 'Can Reflection break Singleton?',
+        answer: '<strong>Yes.</strong> Java Reflection can fetch the private constructor, call <code>constructor.setAccessible(true)</code>, and invoke <code>newInstance()</code> to create a second object.',
+        code: `// Defense inside private constructor:
+private Singleton() {
+    if (instance != null) {
+        throw new IllegalStateException("Singleton already initialized!");
+    }
+}`
+      },
+      {
+        id: 'q-8',
+        num: 'Q8',
+        q: 'Can Serialization break Singleton?',
+        answer: '<strong>Yes.</strong> Deserializing a <code>Serializable</code> Singleton via <code>ObjectInputStream.readObject()</code> creates a brand-new object instance instead of returning the existing one. Fix it by implementing <code>readResolve()</code>.',
+        code: `// Defense for Serializable Singleton:
+protected Object readResolve() {
+    return getInstance();
+}`
+      },
+      {
+        id: 'q-9',
+        num: 'Q9',
+        q: 'Can we break Singleton using cloning?',
+        answer: '<strong>Yes.</strong> If the Singleton class (or a superclass) implements <code>Cloneable</code>, calling <code>clone()</code> creates a copy. Prevent this by overriding <code>clone()</code> and throwing <code>CloneNotSupportedException</code> (or returning the existing instance).',
+        code: `// Defense against cloning:
+@Override
+protected Object clone() throws CloneNotSupportedException {
+    throw new CloneNotSupportedException("Cloning a Singleton is not allowed");
+}`
+      },
+      {
+        id: 'q-10',
+        num: 'Q10',
+        q: 'How does Enum Singleton prevent multiple instances?',
+        answer: 'Java guarantees that enum constant values are instantiated exactly once per JVM enum classloader in a thread-safe manner. Additionally: (1) <strong>Reflection</strong> explicitly throws <code>IllegalArgumentException</code> when attempting to instantiate an enum constructor; (2) <strong>Serialization</strong> serializes only the enum name and resolves back to the exact same constant; and (3) <strong>Cloning</strong> is disallowed because <code>Enum.clone()</code> is <code>final</code> and throws <code>CloneNotSupportedException</code>.',
+        code: `public enum Singleton {
+    INSTANCE;
+}`
+      }
+    ];
+
+    // =========================================================================
+    // DATA: DUAL-THREAD SIMULATOR SCENARIOS
+    // =========================================================================
+    const SIM_SCENARIOS = {
+      eager: [
+        { t1: 'Not called yet', t2: 'Not called yet', t1Ref: 'null', t2Ref: 'null', heap: 'instance = @A1 (created at class load)', lock: 'NONE NEEDED', t1State: '', t2State: '', heapState: 'sim-slot-ok', console: 'instance pre-loaded: @A1', consoleTone: 'text-sky-300', explain: 'Before either thread calls <code>getInstance()</code>, the JVM has already initialized <code>private static final Singleton instance = @A1</code> when loading the class.' },
+        { t1: 'Calls getInstance() → returns @A1', t2: 'Calls getInstance() → returns @A1', t1Ref: '@A1', t2Ref: '@A1', heap: 'instance = @A1 (immutable final ref)', lock: 'NO LOCK', t1State: 'sim-slot-ok', t2State: 'sim-slot-ok', heapState: 'sim-slot-ok', console: 'obj1 == obj2 → true ✓', consoleTone: 'text-emerald-400', explain: 'Both threads read the already-created <code>final</code> reference <code>@A1</code> simultaneously with zero locking overhead. Trade-off: allocated even if never used.' }
+      ],
+      lazy: [
+        { t1: 'Calls getInstance() → checks (instance == null) → TRUE', t2: 'Idle', t1Ref: 'null', t2Ref: 'null', heap: 'instance = null', lock: 'NO LOCK', t1State: 'sim-slot-active', t2State: '', heapState: '', console: 'obj1 == obj2 → pending', consoleTone: 'text-slate-200', explain: '<strong>Thread-1</strong> checks <code>instance == null</code> and sees <code>true</code>. Before it constructs the object, the OS preempts Thread-1.' },
+        { t1: 'Paused before new Singleton()', t2: 'Calls getInstance() → checks (instance == null) → TRUE!', t1Ref: 'null', t2Ref: 'null', heap: 'instance = null', lock: 'NO LOCK', t1State: 'sim-slot-warn', t2State: 'sim-slot-danger', heapState: 'sim-slot-warn', console: 'Race condition window open!', consoleTone: 'text-amber-300', explain: '<strong>Thread-2</strong> also enters <code>if (instance == null)</code> because <code>instance</code> is still <code>null</code>!' },
+        { t1: 'Executes new Singleton() → @A1', t2: 'Executes new Singleton() → @B2', t1Ref: '@A1', t2Ref: '@B2', heap: 'Two objects created: @A1 & @B2!', lock: 'NO LOCK', t1State: 'sim-slot-danger', t2State: 'sim-slot-danger', heapState: 'sim-slot-danger', console: 'obj1 == obj2 → false ✕', consoleTone: 'text-rose-400', explain: '<strong>Singleton broken!</strong> Both threads run <code>new Singleton()</code> and receive distinct references (<code>@A1 != @B2</code>). Lazy initialization is NOT thread-safe.' }
+      ],
+      sync: [
+        { t1: 'Acquires Singleton.class lock → checks null (TRUE)', t2: 'Calls getInstance() → BLOCKED waiting for lock', t1Ref: 'null', t2Ref: 'null', heap: 'instance = null', lock: 'LOCKED (Thread-1)', t1State: 'sim-slot-active', t2State: 'sim-slot-warn', heapState: 'sim-slot-active', console: 'T2 blocked on method monitor', consoleTone: 'text-amber-300', explain: '<strong>Thread-1</strong> enters the <code>synchronized</code> method and acquires the class lock. <strong>Thread-2</strong> must block.' },
+        { t1: 'Creates @A1, releases lock → returns @A1', t2: 'Acquires lock → checks null (FALSE) → returns @A1', t1Ref: '@A1', t2Ref: '@A1', heap: 'instance = @A1', lock: 'LOCKED (Thread-2)', t1State: 'sim-slot-ok', t2State: 'sim-slot-ok', heapState: 'sim-slot-ok', console: 'obj1 == obj2 → true ✓', consoleTone: 'text-emerald-400', explain: 'Thread-1 initializes <code>@A1</code> and releases the lock. Thread-2 enters, sees <code>instance != null</code>, and returns <code>@A1</code>. Safe—but every future call still pays lock cost.' },
+        { t1: 'Subsequent call → STILL acquires lock!', t2: 'Subsequent call → BLOCKED again!', t1Ref: '@A1', t2Ref: '@A1', heap: 'instance = @A1 (already ready)', lock: 'CONTENTION', t1State: 'sim-slot-warn', t2State: 'sim-slot-warn', heapState: '', console: 'obj1 == obj2 → true (slow)', consoleTone: 'text-amber-300', explain: 'Even after initialization finishes, every call still synchronizes on <code>Singleton.class</code>—causing contention under high throughput.' }
+      ],
+      dcl: [
+        { t1: 'Outer check (instance == null) → TRUE', t2: 'Outer check (instance == null) → TRUE', t1Ref: 'null', t2Ref: 'null', heap: 'volatile instance = null', lock: 'UNLOCKED', t1State: 'sim-slot-active', t2State: 'sim-slot-active', heapState: '', console: 'Both enter outer check', consoleTone: 'text-sky-300', explain: 'Both threads pass the first unlocked null check concurrently because <code>instance</code> is still <code>null</code>.' },
+        { t1: 'Enters synchronized → 2nd check TRUE → new @A1', t2: 'Waits on synchronized (Singleton.class)', t1Ref: '@A1', t2Ref: 'null', heap: 'volatile write: instance = @A1', lock: 'LOCKED (Thread-1)', t1State: 'sim-slot-ok', t2State: 'sim-slot-warn', heapState: 'sim-slot-active', console: 'volatile guarantees full init', consoleTone: 'text-sky-300', explain: '<strong>Thread-1</strong> acquires the lock, confirms <code>instance == null</code>, constructs <code>@A1</code>, and writes it safely via <code>volatile</code> (preventing instruction reordering).' },
+        { t1: 'Done (returns @A1)', t2: 'Enters lock → 2nd check FALSE → returns @A1', t1Ref: '@A1', t2Ref: '@A1', heap: 'volatile instance = @A1', lock: 'UNLOCKED', t1State: 'sim-slot-ok', t2State: 'sim-slot-ok', heapState: 'sim-slot-ok', console: 'obj1 == obj2 → true ✓', consoleTone: 'text-emerald-400', explain: '<strong>Thread-2</strong> sees the non-null reference in the second check and returns <code>@A1</code>. All future callers take the fast unlocked path!' }
+      ],
+      billpugh: [
+        { t1: 'Singleton loaded (Helper NOT loaded yet)', t2: 'Singleton loaded (Helper NOT loaded yet)', t1Ref: 'null', t2Ref: 'null', heap: 'SingletonHelper: NOT LOADED (Lazy!)', lock: 'NONE', t1State: '', t2State: '', heapState: '', console: 'Memory saved until first call', consoleTone: 'text-sky-300', explain: 'When <code>Singleton</code> loads, the static inner class <code>SingletonHelper</code> stays unloaded until <code>getInstance()</code> is actually invoked.' },
+        { t1: 'Calls getInstance() → triggers Helper class init', t2: 'Calls getInstance() → JVM waits for Helper init', t1Ref: 'loading...', t2Ref: 'waiting...', heap: 'JVM initializes INSTANCE = @A1', lock: 'JVM CLASS INIT LOCK', t1State: 'sim-slot-active', t2State: 'sim-slot-warn', heapState: 'sim-slot-active', console: 'JVM guarantees single init', consoleTone: 'text-sky-300', explain: 'The JVM\'s class initialization phase is strictly synchronized by specification—only one thread initializes <code>SingletonHelper.INSTANCE</code>.' },
+        { t1: 'Returns @A1 (lock-free)', t2: 'Returns @A1 (lock-free)', t1Ref: '@A1', t2Ref: '@A1', heap: 'SingletonHelper.INSTANCE = @A1', lock: 'NO LOCK NEEDED', t1State: 'sim-slot-ok', t2State: 'sim-slot-ok', heapState: 'sim-slot-ok', console: 'obj1 == obj2 → true ✓', consoleTone: 'text-emerald-400', explain: '<strong>Cleanest solution!</strong> Lazy, thread-safe, and zero explicit synchronization overhead on subsequent calls.' }
+      ]
+    };
+
+    // =========================================================================
+    // DATA: BREAK & DEFEND LAB
+    // =========================================================================
+    const ATTACKS = {
+      reflection: {
+        title: 'Reflection Attack & Constructor Guard',
+        summary: 'Reflection bypasses the <code>private</code> modifier with <code>setAccessible(true)</code> and calls the constructor directly to produce a second object.',
+        breakCode: `Constructor<Singleton> ctor = Singleton.class.getDeclaredConstructor();
+ctor.setAccessible(true);
+Singleton obj2 = ctor.newInstance();
+System.out.println(obj1 == obj2); // false (BROKEN!)`,
+        fixCode: `private Singleton() {
+    if (instance != null) {
+        throw new IllegalStateException("Use getInstance()");
+    }
+}`
+      },
+      serialization: {
+        title: 'Serialization Attack & readResolve()',
+        summary: 'If a Singleton implements <code>Serializable</code>, deserializing it allocates a new object instead of returning the existing Singleton instance.',
+        breakCode: `// Serialize obj1 to stream, then deserialize into obj2:
+Singleton obj2 = (Singleton) in.readObject();
+System.out.println(obj1 == obj2); // false (BROKEN!)`,
+        fixCode: `// JVM calls readResolve() after deserialization and returns this object:
+protected Object readResolve() {
+    return getInstance();
+}`
+      },
+      cloning: {
+        title: 'Cloning Attack & Overriding clone()',
+        summary: 'If the class implements <code>Cloneable</code> (or inherits it), calling <code>clone()</code> creates a duplicate instance bypassing the constructor.',
+        breakCode: `Singleton obj2 = (Singleton) obj1.clone();
+System.out.println(obj1 == obj2); // false (BROKEN!)`,
+        fixCode: `@Override
+protected Object clone() throws CloneNotSupportedException {
+    throw new CloneNotSupportedException("Cloning not allowed");
+}`
+      },
+      enum: {
+        title: 'Enum Singleton — Immune by JVM Design',
+        summary: 'Joshua Bloch\'s recommended approach in <em>Effective Java</em>. Java enums guarantee single instantiation per classloader and block Reflection, Serialization, and Cloning automatically.',
+        breakCode: `// Attempt Reflection on an enum:
+Constructor<Singleton> ctor = Singleton.class.getDeclaredConstructor(String.class, int.class);
+ctor.setAccessible(true);
+ctor.newInstance("INSTANCE", 0); // Throws IllegalArgumentException!`,
+        fixCode: `public enum Singleton {
+    INSTANCE;
+
+    // Thread-safe, reflection-safe, serialization-safe, clone-safe!
+    public void performTask() {
+        System.out.println("Running...");
+    }
+}`
+      }
+    };
+
+    // =========================================================================
+    // SAFE STORAGE HELPERS
+    // =========================================================================
+    function safeGet(key, fallback) {
+      try {
+        const v = window.localStorage.getItem(key);
+        return v !== null ? v : fallback;
+      } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeParse(raw, fallback) {
+      try { return JSON.parse(raw); } catch (e) { return fallback; }
+    }
+
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const TOTAL_ITEMS = IMPLEMENTATIONS.length + QUESTIONS.length;
+    let mastered = safeParse(safeGet('sgl_java_mastered_v1', '[]'), []);
+    let currentFilter = window.__pendingFilter || 'all';
+    let viewMode = window.__pendingViewMode || 'study';
+    let simApproach = 'lazy';
+    let simStep = 0;
+    let simTimer = null;
+
+    // =========================================================================
+    // RENDER IMPLEMENTATIONS & QUESTIONS
+    // =========================================================================
+    function badgeClass(tone) {
+      const map = {
+        emerald: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        rose:    'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
+        amber:   'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        sky:     'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+        indigo:  'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300'
+      };
+      return map[tone] || map.indigo;
+    }
+
+    function renderImplementations() {
+      const container = document.getElementById('implContainer');
+      if (!container) return;
+
+      container.innerHTML = IMPLEMENTATIONS.map(im => {
+        const searchBlob = esc(`${im.title} ${im.subtitle} ${im.code} ${im.steps.join(' ')}`.toLowerCase());
+        return `
+          <article id="${im.id}" data-id="${im.id}" data-group="impl" data-search="${searchBlob}" class="study-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 ${im.accent} p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-0 cursor-pointer" onclick="toggleSingleCard('${im.id}')">
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold shrink-0 ${im.numBadge}">#${im.num}</span>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${esc(im.title)}</h3>
+                ${im.badges.map(b => `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass(b.tone)}">${esc(b.label)}</span>`).join('')}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="simulateFromCard('${im.simKey}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 dark:text-indigo-300 transition">▶ Simulate</button>
+                <button onclick="toggleMastered('${im.id}')" class="master-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+              </div>
+            </div>
+
+            <div class="card-body space-y-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+              ${im.subtitle ? `<p class="text-sm text-slate-600 dark:text-slate-300">${esc(im.subtitle)}</p>` : ''}
+
+              <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+                <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Singleton.java</span>
+                  <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+                </div>
+                <pre class="vscode-editor p-4 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${esc(im.code)}</code></pre>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800 p-4 space-y-1.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">${esc(im.howTitle)}</div>
+                <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  ${im.steps.map(st => `<li>${esc(st)}</li>`).join('')}
+                </ol>
+              </div>
+            </div>
+            <button onclick="toggleSingleCard('${im.id}')" class="reveal-btn hidden w-full py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-slate-600 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
+              👁 Click to Reveal Implementation
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      const tocQ = document.getElementById('tocQuestions');
+      if (!container) return;
+
+      container.innerHTML = QUESTIONS.map(item => {
+        const searchBlob = esc(`${item.num} ${item.q} ${item.answer} ${item.code || ''}`.toLowerCase());
+        return `
+          <article id="${item.id}" data-id="${item.id}" data-group="qa" data-search="${searchBlob}" class="study-card bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 p-5 shadow-sm space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-0 cursor-pointer" onclick="toggleSingleCard('${item.id}')">
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold shrink-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">${esc(item.num)}</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${esc(item.q)}</h3>
+              </div>
+              <button onclick="toggleMastered('${item.id}')" class="master-btn shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">☐ Master</button>
+            </div>
+
+            <div class="card-body space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed prose-inline">${item.answer}</p>
+              ${item.code ? `
+                <div class="code-container rounded-xl overflow-hidden border border-[#333333] shadow-inner">
+                  <div class="px-3.5 py-1.5 bg-[#252526] text-[#cccccc] text-[11px] font-mono flex items-center justify-between border-b border-[#333333]">
+                    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Java Defense</span>
+                    <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-[#333333] hover:bg-[#454545] text-[#e0e0e0] font-sans transition">Copy</button>
+                  </div>
+                  <pre class="vscode-editor p-3.5 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${esc(item.code)}</code></pre>
+                </div>
+              ` : ''}
+            </div>
+
+            <button onclick="toggleSingleCard('${item.id}')" class="reveal-btn hidden w-full py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 transition">
+              👁 Click to Reveal Answer
+            </button>
+          </article>
+        `;
+      }).join('');
+
+      if (tocQ) {
+        tocQ.innerHTML = QUESTIONS.map(item =>
+          `<a href="#${item.id}" class="block px-2 py-1 rounded text-[11px] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">${esc(item.num)}. ${esc(item.q)}</a>`
+        ).join('');
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE LAB CONTROLS (SIMULATOR & ATTACK/DEFENSE)
+    // =========================================================================
+    function switchLabTab(tab) {
+      ['sim', 'attacks'].forEach(t => {
+        const panel = document.getElementById(`labpanel-${t}`);
+        const btn = document.getElementById(`labtab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border-t-2 border-x border-t-indigo-500 border-slate-200 dark:border-slate-800 -mb-px'
+            : 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        }
+      });
+    }
+
+    function selectSimApproach(key) {
+      stopSimPlay();
+      simApproach = key;
+      simStep = 0;
+      document.querySelectorAll('.sim-approach-btn').forEach(btn => {
+        const active = btn.id === `sim-btn-${key}`;
+        btn.className = active
+          ? 'sim-approach-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white border border-indigo-600 transition'
+          : 'sim-approach-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      });
+      renderSimFrame();
+    }
+
+    function simulateFromCard(key) {
+      switchLabTab('sim');
+      selectSimApproach(key);
+      const lab = document.getElementById('sec-lab');
+      if (lab) lab.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => toggleSimPlay(), 350);
+    }
+
+    function renderSimFrame() {
+      const frames = SIM_SCENARIOS[simApproach];
+      if (!frames) return;
+      const f = frames[simStep] || frames[0];
+
+      document.getElementById('simT1Text').textContent = f.t1;
+      document.getElementById('simT2Text').textContent = f.t2;
+      document.getElementById('simT1Ref').textContent = `obj1 = ${f.t1Ref}`;
+      document.getElementById('simT2Ref').textContent = `obj2 = ${f.t2Ref}`;
+      document.getElementById('simHeapText').textContent = f.heap;
+      document.getElementById('simLockBadge').textContent = f.lock;
+
+      ['simSlotT1', 'simSlotHeap', 'simSlotT2'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('sim-slot-active', 'sim-slot-ok', 'sim-slot-danger', 'sim-slot-warn');
+      });
+      if (f.t1State) document.getElementById('simSlotT1').classList.add(f.t1State);
+      if (f.t2State) document.getElementById('simSlotT2').classList.add(f.t2State);
+      if (f.heapState) document.getElementById('simSlotHeap').classList.add(f.heapState);
+
+      document.getElementById('simStepBadge').textContent = `Step ${simStep + 1} / ${frames.length}`;
+      document.getElementById('simExplain').innerHTML = f.explain;
+      const cons = document.getElementById('simConsole');
+      cons.textContent = f.console;
+      cons.className = `text-sm font-bold ${f.consoleTone}`;
+    }
+
+    function stepSim(d) {
+      stopSimPlay();
+      const max = SIM_SCENARIOS[simApproach].length - 1;
+      simStep = Math.max(0, Math.min(max, simStep + d));
+      renderSimFrame();
+    }
+
+    function resetSim() {
+      stopSimPlay();
+      simStep = 0;
+      renderSimFrame();
+    }
+
+    function stopSimPlay() {
+      if (simTimer) { clearInterval(simTimer); simTimer = null; }
+      const btn = document.getElementById('simPlayBtn');
+      if (btn) btn.textContent = '▶ Play';
+    }
+
+    function toggleSimPlay() {
+      if (simTimer) { stopSimPlay(); return; }
+      const max = SIM_SCENARIOS[simApproach].length - 1;
+      if (simStep >= max) { simStep = 0; renderSimFrame(); }
+      document.getElementById('simPlayBtn').textContent = '⏸ Pause';
+      simTimer = setInterval(() => {
+        if (simStep < max) { simStep++; renderSimFrame(); }
+        else stopSimPlay();
+      }, 1500);
+    }
+
+    function selectAttack(key) {
+      const data = ATTACKS[key];
+      if (!data) return;
+      document.querySelectorAll('.atk-btn').forEach(b => {
+        const isActive = b.id === `atk-btn-${key}`;
+        if (isActive) {
+          b.className = key === 'enum'
+            ? 'atk-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
+            : 'atk-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white transition';
+        } else {
+          b.className = 'atk-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+        }
+      });
+
+      const box = document.getElementById('attackDetailBox');
+      box.innerHTML = `
+        <div class="space-y-1">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">${esc(data.title)}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 prose-inline">${data.summary}</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="code-container rounded-xl overflow-hidden border border-rose-300/60 dark:border-rose-900/60">
+            <div class="px-3.5 py-1.5 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold flex items-center justify-between">
+              <span>${key === 'enum' ? '✕ Attempted Attack (Blocked)' : '✕ How It Breaks Singleton'}</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">Copy</button>
+            </div>
+            <pre class="vscode-editor p-3.5 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${esc(data.breakCode)}</code></pre>
+          </div>
+          <div class="code-container rounded-xl overflow-hidden border border-emerald-300/60 dark:border-emerald-900/60">
+            <div class="px-3.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-between">
+              <span>✓ Defense / Safe Pattern</span>
+              <button onclick="copyCodeBlock(this)" class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">Copy</button>
+            </div>
+            <pre class="vscode-editor p-3.5 text-xs overflow-x-auto leading-relaxed !border-0"><code class="language-java">${esc(data.fixCode)}</code></pre>
+          </div>
+        </div>
+      `;
+      if (window.hljs) {
+        box.querySelectorAll('pre code').forEach(el => {
+          try { hljs.highlightElement(el); } catch (e) {}
+        });
+      }
+    }
+
+    // =========================================================================
+    // VIEW MODES, MASTERY, FILTERS, SEARCH, COPY & THEME
+    // =========================================================================
+    function setViewMode(mode) {
+      viewMode = mode === 'flashcard' ? 'flashcard' : 'study';
+      const isFlashcard = viewMode === 'flashcard';
+      const fcBtn = document.getElementById('mode-flashcard');
+      const stBtn = document.getElementById('mode-study');
+      const banner = document.getElementById('modeStatusBanner');
+
+      if (fcBtn && stBtn) {
+        if (isFlashcard) {
+          fcBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 text-white shadow-sm transition';
+          stBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        } else {
+          stBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 text-white shadow-sm transition';
+          fcBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        }
+      }
+
+      if (banner) {
+        banner.innerHTML = isFlashcard
+          ? '<span>⚡ <strong>Flashcard Mode active:</strong> Answers and code blocks are collapsed so you can test yourself first. Click any card title or button to reveal.</span>'
+          : '<span>📖 <strong>Study Mode active:</strong> All implementations and interview answers are expanded. Switch to <strong>Flashcard</strong> above to collapse question answers and quiz yourself.</span>';
+      }
+
+      document.querySelectorAll('.study-card').forEach(card => {
+        const body = card.querySelector('.card-body');
+        const rev = card.querySelector('.reveal-btn');
+        if (body) body.classList.toggle('hidden', isFlashcard);
+        if (rev) rev.classList.toggle('hidden', !isFlashcard);
+      });
+    }
+
+    function toggleSingleCard(id) {
+      const card = document.getElementById(id);
+      if (!card) return;
+      const body = card.querySelector('.card-body');
+      const rev = card.querySelector('.reveal-btn');
+      if (!body || !rev) return;
+      const isHidden = body.classList.toggle('hidden');
+      rev.classList.toggle('hidden', !isHidden);
+    }
+
+    function toggleMastered(id) {
+      mastered = mastered.includes(id)
+        ? mastered.filter(x => x !== id)
+        : [...mastered, id];
+      safeSet('sgl_java_mastered_v1', JSON.stringify(mastered));
+      updateMasteredUI();
+      applyFilters();
+    }
+
+    function updateMasteredUI() {
+      document.querySelectorAll('.study-card').forEach(card => {
+        const id = card.dataset.id;
+        const btn = card.querySelector('.master-btn');
+        if (!btn) return;
+        const done = mastered.includes(id);
+        btn.textContent = done ? '✓ Mastered' : '☐ Master';
+        btn.className = done
+          ? 'master-btn shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition'
+          : 'master-btn shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      document.getElementById('progressText').textContent = `${mastered.length} / ${TOTAL_ITEMS}`;
+      document.getElementById('progressBar').style.width = `${Math.round((mastered.length / TOTAL_ITEMS) * 100)}%`;
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`filter-${f}`);
+      if (active) {
+        active.classList.add('bg-indigo-600', 'text-white');
+        active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      }
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      let visible = 0;
+
+      document.querySelectorAll('.study-card').forEach(card => {
+        const id = card.dataset.id;
+        const grp = card.dataset.group;
+        const blob = card.dataset.search || card.textContent.toLowerCase();
+        const textMatch = !q || blob.includes(q);
+        let fMatch = true;
+        if (currentFilter === 'impl' || currentFilter === 'qa') fMatch = (grp === currentFilter);
+        if (currentFilter === 'unmastered') fMatch = !mastered.includes(id);
+        const show = textMatch && fMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      const implSec = document.getElementById('sec-implementations');
+      if (implSec) {
+        const anyImpl = Array.from(implSec.querySelectorAll('.study-card')).some(c => c.style.display !== 'none');
+        implSec.style.display = anyImpl ? '' : 'none';
+      }
+
+      const qaSec = document.getElementById('sec-questions');
+      if (qaSec) {
+        const anyQa = Array.from(qaSec.querySelectorAll('.study-card')).some(c => c.style.display !== 'none');
+        qaSec.style.display = anyQa ? '' : 'none';
+      }
+
+      document.getElementById('visibleCountBadge').textContent = `Showing ${visible} / ${TOTAL_ITEMS} items`;
+    }
+
+    function copyCodeBlock(btn) {
+      const codeEl = btn.closest('.code-container')?.querySelector('pre code');
+      if (!codeEl) return;
+      const ta = document.createElement('textarea');
+      ta.value = codeEl.textContent;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Java code copied!');
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar')?.classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop')?.classList.toggle('hidden');
+    }
+
+    function initTheme() {
+      const saved = safeGet('sgl_java_theme', null);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      safeSet('sgl_java_theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+    }
+
+    function updateThemeUI(isDark) {
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+      if (label) label.textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+      const bar = document.getElementById('scrollProgressBar');
+      const txt = document.getElementById('scrollPercentText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+
+      const btn = document.getElementById('backToTopBtn');
+      if (btn) {
+        const show = scrollTop > 400;
+        btn.classList.toggle('opacity-0', !show);
+        btn.classList.toggle('pointer-events-none', !show);
+      }
+
+      // Highlight active link in sidebar
+      let activeId = '';
+      document.querySelectorAll('section[id], article[id]').forEach(el => {
+        if (el.style.display !== 'none' && el.getBoundingClientRect().top <= 140) {
+          activeId = el.id;
+        }
+      });
+      if (activeId) {
+        document.querySelectorAll('#tocNav a').forEach(a => {
+          a.classList.toggle('toc-active', a.getAttribute('href') === `#${activeId}`);
+        });
+      }
+    }
+
+    function highlightAllJava() {
+      if (!window.hljs) return;
+      document.querySelectorAll('pre.vscode-editor code.language-java').forEach(el => {
+        try { hljs.highlightElement(el); } catch (e) {}
+      });
+    }
+
+    // Bind global functions cleanly
+    window.setFilter = setFilter;
+    window.setViewMode = setViewMode;
+    window.toggleSingleCard = toggleSingleCard;
+    window.toggleMastered = toggleMastered;
+    window.copyCodeBlock = copyCodeBlock;
+    window.toggleMobileSidebar = toggleMobileSidebar;
+    window.toggleTheme = toggleTheme;
+    window.switchLabTab = switchLabTab;
+    window.selectSimApproach = selectSimApproach;
+    window.simulateFromCard = simulateFromCard;
+    window.stepSim = stepSim;
+    window.toggleSimPlay = toggleSimPlay;
+    window.resetSim = resetSim;
+    window.selectAttack = selectAttack;
+
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress);
+
+    function bootstrapApp() {
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput && !searchInput.dataset.bound) {
+        searchInput.addEventListener('input', applyFilters);
+        searchInput.dataset.bound = 'true';
+      }
+
+      renderImplementations();
+      renderQuestions();
+
+      document.querySelectorAll('#tocNav a').forEach(a => {
+        a.addEventListener('click', () => {
+          if (window.innerWidth < 1024) toggleMobileSidebar();
+        });
+      });
+
+      selectSimApproach('lazy');
+      selectAttack('reflection');
+      setViewMode(window.__pendingViewMode || 'study');
+      updateMasteredUI();
+      setFilter(window.__pendingFilter || currentFilter);
+      initTheme();
+      updateScrollProgress();
+      highlightAllJava();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+    window.addEventListener('load', highlightAllJava);
+  </script>
+</body>
+</html>
