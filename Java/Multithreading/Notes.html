@@ -1,0 +1,1248 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java concurrency notes</title>
+<style>pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #1e1e1e; color: #D4D4D4 }
+.codehilite .c { color: #6A9955 } /* Comment */
+.codehilite .err { color: #D4D4D4 } /* Error */
+.codehilite .esc { color: #D4D4D4 } /* Escape */
+.codehilite .g { color: #D4D4D4 } /* Generic */
+.codehilite .k { color: #569CD6 } /* Keyword */
+.codehilite .l { color: #D4D4D4 } /* Literal */
+.codehilite .n { color: #9CDCFE } /* Name */
+.codehilite .o { color: #D4D4D4 } /* Operator */
+.codehilite .x { color: #D4D4D4 } /* Other */
+.codehilite .p { color: #D4D4D4 } /* Punctuation */
+.codehilite .ch { color: #6A9955 } /* Comment.Hashbang */
+.codehilite .cm { color: #6A9955 } /* Comment.Multiline */
+.codehilite .cp { color: #6A9955 } /* Comment.Preproc */
+.codehilite .cpf { color: #6A9955 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #6A9955 } /* Comment.Single */
+.codehilite .cs { color: #6A9955 } /* Comment.Special */
+.codehilite .gd { color: #D4D4D4 } /* Generic.Deleted */
+.codehilite .ge { color: #D4D4D4 } /* Generic.Emph */
+.codehilite .ges { color: #D4D4D4 } /* Generic.EmphStrong */
+.codehilite .gr { color: #D4D4D4 } /* Generic.Error */
+.codehilite .gh { color: #D4D4D4 } /* Generic.Heading */
+.codehilite .gi { color: #D4D4D4 } /* Generic.Inserted */
+.codehilite .go { color: #D4D4D4 } /* Generic.Output */
+.codehilite .gp { color: #D4D4D4 } /* Generic.Prompt */
+.codehilite .gs { color: #D4D4D4 } /* Generic.Strong */
+.codehilite .gu { color: #D4D4D4 } /* Generic.Subheading */
+.codehilite .gt { color: #D4D4D4 } /* Generic.Traceback */
+.codehilite .kc { color: #569CD6 } /* Keyword.Constant */
+.codehilite .kd { color: #569CD6 } /* Keyword.Declaration */
+.codehilite .kn { color: #569CD6 } /* Keyword.Namespace */
+.codehilite .kp { color: #569CD6 } /* Keyword.Pseudo */
+.codehilite .kr { color: #569CD6 } /* Keyword.Reserved */
+.codehilite .kt { color: #4EC9B0 } /* Keyword.Type */
+.codehilite .ld { color: #D4D4D4 } /* Literal.Date */
+.codehilite .m { color: #B5CEA8 } /* Literal.Number */
+.codehilite .s { color: #CE9178 } /* Literal.String */
+.codehilite .na { color: #9CDCFE } /* Name.Attribute */
+.codehilite .nb { color: #9CDCFE } /* Name.Builtin */
+.codehilite .nc { color: #4EC9B0 } /* Name.Class */
+.codehilite .no { color: #9CDCFE } /* Name.Constant */
+.codehilite .nd { color: #DCDCAA } /* Name.Decorator */
+.codehilite .ni { color: #9CDCFE } /* Name.Entity */
+.codehilite .ne { color: #9CDCFE } /* Name.Exception */
+.codehilite .nf { color: #DCDCAA } /* Name.Function */
+.codehilite .nl { color: #9CDCFE } /* Name.Label */
+.codehilite .nn { color: #4EC9B0 } /* Name.Namespace */
+.codehilite .nx { color: #9CDCFE } /* Name.Other */
+.codehilite .py { color: #9CDCFE } /* Name.Property */
+.codehilite .nt { color: #9CDCFE } /* Name.Tag */
+.codehilite .nv { color: #9CDCFE } /* Name.Variable */
+.codehilite .ow { color: #D4D4D4 } /* Operator.Word */
+.codehilite .pm { color: #D4D4D4 } /* Punctuation.Marker */
+.codehilite .w { color: #D4D4D4 } /* Text.Whitespace */
+.codehilite .mb { color: #B5CEA8 } /* Literal.Number.Bin */
+.codehilite .mf { color: #B5CEA8 } /* Literal.Number.Float */
+.codehilite .mh { color: #B5CEA8 } /* Literal.Number.Hex */
+.codehilite .mi { color: #B5CEA8 } /* Literal.Number.Integer */
+.codehilite .mo { color: #B5CEA8 } /* Literal.Number.Oct */
+.codehilite .sa { color: #CE9178 } /* Literal.String.Affix */
+.codehilite .sb { color: #CE9178 } /* Literal.String.Backtick */
+.codehilite .sc { color: #CE9178 } /* Literal.String.Char */
+.codehilite .dl { color: #CE9178 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #CE9178 } /* Literal.String.Doc */
+.codehilite .s2 { color: #CE9178 } /* Literal.String.Double */
+.codehilite .se { color: #D7BA7D } /* Literal.String.Escape */
+.codehilite .sh { color: #CE9178 } /* Literal.String.Heredoc */
+.codehilite .si { color: #CE9178 } /* Literal.String.Interpol */
+.codehilite .sx { color: #CE9178 } /* Literal.String.Other */
+.codehilite .sr { color: #CE9178 } /* Literal.String.Regex */
+.codehilite .s1 { color: #CE9178 } /* Literal.String.Single */
+.codehilite .ss { color: #CE9178 } /* Literal.String.Symbol */
+.codehilite .bp { color: #9CDCFE } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #DCDCAA } /* Name.Function.Magic */
+.codehilite .vc { color: #9CDCFE } /* Name.Variable.Class */
+.codehilite .vg { color: #9CDCFE } /* Name.Variable.Global */
+.codehilite .vi { color: #9CDCFE } /* Name.Variable.Instance */
+.codehilite .vm { color: #9CDCFE } /* Name.Variable.Magic */
+.codehilite .il { color: #B5CEA8 } /* Literal.Number.Integer.Long */
+body{max-width:860px;margin:auto;padding:24px 16px;font:16px/1.65 system-ui,sans-serif;background:#fff;color:#1f2328}
+.codehilite{border-radius:6px;padding:2px 16px;overflow-x:auto;margin:14px 0}
+pre,code{font-family:Consolas,"Cascadia Code",Menlo,monospace;font-size:14px;line-height:1.5}
+.codehilite .ctl{color:#c586c0}
+:not(pre)>code{background:#eff1f3;padding:1px 5px;border-radius:4px}
+.t{overflow-x:auto} table{border-collapse:collapse} td,th{border:1px solid #d0d7de;padding:6px 12px;text-align:left}
+blockquote{margin:14px 0;padding:2px 16px;border-left:4px solid #007acc;background:#f3f8fc}
+h1{border-bottom:2px solid #007acc;margin-top:48px}
+@media print{.codehilite{-webkit-print-color-adjust:exact;print-color-adjust:exact}pre{white-space:pre-wrap}}
+</style><body><h1 id="java-concurrency-and-asynchronous-programming">Java Concurrency and Asynchronous Programming</h1>
+<h2 id="contents">Contents</h2>
+<ul>
+<li><a href="#part-1-synchronous-vs-asynchronous">Part 1: Synchronous vs Asynchronous</a></li>
+<li><a href="#part-2-future-and-completablefuture">Part 2: Future and CompletableFuture</a></li>
+<li><a href="#part-3-runnable-callable-executor-and-executorservice">Part 3: Runnable, Callable, Executor and ExecutorService</a></li>
+</ul>
+<hr />
+<h1 id="part-1-synchronous-vs-asynchronous">Part 1: Synchronous vs Asynchronous</h1>
+<h2 id="1-synchronous-execution">1. Synchronous Execution</h2>
+<p>Tasks execute one after another. The next task waits until the current task finishes.</p>
+<p><strong>Real-time example (restaurant):</strong></p>
+<ol>
+<li>You place an order.</li>
+<li>The waiter sends the order to the kitchen.</li>
+<li>You wait until the food is prepared.</li>
+<li>You receive your food.</li>
+<li>Then you place another order.</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SynchronousExample</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">task1</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task 1 Started"</span><span class="p">);</span>
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task 1 Completed"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">task2</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task 2 Started"</span><span class="p">);</span>
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task 2 Completed"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="nc">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nf">task1</span><span class="p">();</span>
+<span class="w">        </span><span class="nf">task2</span><span class="p">();</span>
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Main Completed"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>Task 1 Started
+Task 1 Completed
+Task 2 Started
+Task 2 Completed
+Main Completed
+</code></pre></div>
+
+<h2 id="2-asynchronous-execution">2. Asynchronous Execution</h2>
+<p>A task can start without making the caller wait for it to finish. The caller can continue other work while the task runs in the background.</p>
+<p><strong>Real-time example (Swiggy):</strong></p>
+<ol>
+<li>You place an order.</li>
+<li>The restaurant receives it.</li>
+<li>You continue watching a movie.</li>
+<li>The restaurant prepares your food in the background.</li>
+<li>You get a notification when the food is ready.</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">AsynchronousExample</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">task1</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task 1 Started"</span><span class="p">);</span>
+<span class="w">        </span><span class="ctl">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mi">3000</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="ctl">catch</span><span class="w"> </span><span class="p">(</span><span class="nc">InterruptedException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">currentThread</span><span class="p">().</span><span class="nf">interrupt</span><span class="p">();</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task 1 Completed"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="nc">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nc">Thread</span><span class="w"> </span><span class="n">t1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ctl">new</span><span class="w"> </span><span class="nf">Thread</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">task1</span><span class="p">());</span>
+<span class="w">        </span><span class="n">t1</span><span class="p">.</span><span class="nf">start</span><span class="p">();</span>
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Main Completed"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Possible output:</p>
+<div class="codehilite"><pre><span></span><code>Task 1 Started
+Main Completed
+Task 1 Completed
+</code></pre></div>
+
+<ul>
+<li><code>t1.start()</code> starts a separate thread.</li>
+<li>The main thread doesn't wait for Task 1.</li>
+<li>Task 1 completes independently.</li>
+</ul>
+<h2 id="3-comparison">3. Comparison</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Synchronous</th>
+<th>Asynchronous</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blocking (caller waits)</td>
+<td>Non-blocking (caller can continue)</td>
+</tr>
+<tr>
+<td>Usually sequential</td>
+<td>Can execute concurrently</td>
+</tr>
+<tr>
+<td>Simple to understand</td>
+<td>Requires coordination</td>
+</tr>
+<tr>
+<td>Caller waits for result</td>
+<td>Result can be received later</td>
+</tr>
+<tr>
+<td>Example: normal method call</td>
+<td>Example: <code>Thread</code>, <code>CompletableFuture</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-completablefuture-example">4. CompletableFuture Example</h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.concurrent.CompletableFuture</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="nc">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Void</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">runAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Started"</span><span class="p">);</span>
+<span class="w">            </span><span class="ctl">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mi">3000</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="ctl">catch</span><span class="w"> </span><span class="p">(</span><span class="nc">InterruptedException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">currentThread</span><span class="p">().</span><span class="nf">interrupt</span><span class="p">();</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Completed"</span><span class="p">);</span>
+<span class="w">        </span><span class="p">});</span>
+
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Main Thread Continues"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">future</span><span class="p">.</span><span class="nf">join</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li><code>runAsync()</code> executes the task asynchronously.</li>
+<li>The main thread continues.</li>
+<li><code>join()</code> waits until the task completes.</li>
+</ul>
+<h2 id="5-real-world-backend-examples">5. Real-World Backend Examples</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Execution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User login and password validation</td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td>REST API waiting for database response</td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td>Sending email after registration</td>
+<td>Asynchronous</td>
+</tr>
+<tr>
+<td>Processing Kafka messages</td>
+<td>Asynchronous</td>
+</tr>
+<tr>
+<td>Generating reports in background</td>
+<td>Asynchronous</td>
+</tr>
+<tr>
+<td>Calling multiple independent APIs concurrently</td>
+<td>Asynchronous</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Interview points</strong>
+- Synchronous does not necessarily mean single-threaded.
+- Asynchronous does not necessarily mean multithreaded.
+- Synchronous/asynchronous describes how execution and completion are coordinated.
+- Blocking/non-blocking describes whether the caller waits.</p>
+</blockquote>
+<p><strong>Q: Can asynchronous execution happen in a single-threaded environment?</strong>
+Yes. JavaScript's event loop is a common example: asynchronous operations are handled without a new thread for every operation.</p>
+<hr />
+<h1 id="part-2-future-and-completablefuture">Part 2: Future and CompletableFuture</h1>
+<p>Both handle asynchronous tasks and retrieve their results. <code>CompletableFuture</code> provides much more functionality.</p>
+<h2 id="1-future">1. Future</h2>
+<p><code>Future</code> represents the result of an asynchronous computation. For example, you submit a call to an external payment service, receive a <code>Future</code>, and retrieve the result later.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.concurrent.*</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">FutureExample</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="nc">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="nc">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nc">ExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newSingleThreadExecutor</span><span class="p">();</span>
+
+<span class="w">        </span><span class="nc">Future</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">executor</span><span class="p">.</span><span class="nf">submit</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Started"</span><span class="p">);</span>
+<span class="w">            </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mi">3000</span><span class="p">);</span>
+<span class="w">            </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Completed"</span><span class="p">);</span>
+<span class="w">            </span><span class="ctl">return</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="w">        </span><span class="p">});</span>
+
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Main thread continues"</span><span class="p">);</span>
+<span class="w">        </span><span class="nc">Integer</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">future</span><span class="p">.</span><span class="nf">get</span><span class="p">();</span>
+<span class="w">        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Result: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">executor</span><span class="p">.</span><span class="nf">shutdown</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Possible output:</p>
+<div class="codehilite"><pre><span></span><code>Task Started
+Main thread continues
+Task Completed
+Result: 100
+</code></pre></div>
+
+<p><strong>Execution flow:</strong> <code>submit()</code> hands the task to the executor → a worker thread runs it → the main thread continues → <code>future.get()</code> <strong>blocks</strong> until the result is available.</p>
+<h2 id="2-important-future-methods">2. Important Future Methods</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get()</code></td>
+<td>Gets result; blocks until completion</td>
+</tr>
+<tr>
+<td><code>get(timeout, unit)</code></td>
+<td>Waits for a specified duration</td>
+</tr>
+<tr>
+<td><code>isDone()</code></td>
+<td>Checks whether the task is completed</td>
+</tr>
+<tr>
+<td><code>isCancelled()</code></td>
+<td>Checks whether the task was cancelled</td>
+</tr>
+<tr>
+<td><code>cancel(true)</code></td>
+<td>Attempts to cancel and interrupt a running task</td>
+</tr>
+<tr>
+<td><code>cancel(false)</code></td>
+<td>Attempts cancellation without interrupting</td>
+</tr>
+</tbody>
+</table></div>
+<div class="codehilite"><pre><span></span><code><span class="nc">Future</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">executor</span><span class="p">.</span><span class="nf">submit</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mi">3000</span><span class="p">);</span>
+<span class="w">    </span><span class="ctl">return</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">isDone</span><span class="p">());</span><span class="w"> </span><span class="c1">// false</span>
+<span class="nc">Thread</span><span class="p">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mi">4000</span><span class="p">);</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">isDone</span><span class="p">());</span><span class="w"> </span><span class="c1">// true</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">get</span><span class="p">());</span><span class="w">    </span><span class="c1">// 100</span>
+</code></pre></div>
+
+<p>Get with a timeout (throws <code>TimeoutException</code> if not done in 2 seconds):</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">Integer</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">future</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nc">TimeUnit</span><span class="p">.</span><span class="nc">SECONDS</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="limitations-of-future">Limitations of Future</h3>
+<ul>
+<li>Cannot easily chain multiple asynchronous tasks.</li>
+<li>Cannot easily combine multiple results.</li>
+<li>No built-in callbacks such as <code>thenApply()</code>.</li>
+<li><code>get()</code> blocks the current thread.</li>
+<li>Exception handling and composition are less convenient.</li>
+</ul>
+<h2 id="3-completablefuture">3. CompletableFuture</h2>
+<p>Introduced in Java 8, it implements both <code>Future</code> and <code>CompletionStage</code>. You can run tasks, process results, chain, combine and handle exceptions without blocking at every step.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Return type</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runAsync()</code></td>
+<td><code>CompletableFuture&lt;Void&gt;</code></td>
+<td>No return value</td>
+</tr>
+<tr>
+<td><code>supplyAsync()</code></td>
+<td><code>CompletableFuture&lt;T&gt;</code></td>
+<td>Returns a value</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both have overloads that accept a custom <code>Executor</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Void</span><span class="o">&gt;</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">runAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Sending Email"</span><span class="p">));</span>
+
+<span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="4-important-completablefuture-methods">4. Important CompletableFuture Methods</h2>
+<h3 id="thenapply-transform-a-result">thenApply(): transform a result</h3>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">50000</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="nf">thenApply</span><span class="p">(</span><span class="n">salary</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">salary</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">100</span><span class="p">));</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span><span class="w"> </span><span class="c1">// 60000</span>
+</code></pre></div>
+
+<h3 id="thenaccept-consume-a-result">thenAccept(): consume a result</h3>
+<p>Returns <code>CompletableFuture&lt;Void&gt;</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">50000</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nf">thenAccept</span><span class="p">(</span><span class="n">salary</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Employee Salary: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">salary</span><span class="p">))</span>
+<span class="w">        </span><span class="p">.</span><span class="nf">join</span><span class="p">();</span>
+</code></pre></div>
+
+<h3 id="thenrun-run-a-task-afterwards">thenRun(): run a task afterwards</h3>
+<p>It does not receive the previous result.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Fetching Employee"</span><span class="p">);</span>
+<span class="w">    </span><span class="ctl">return</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="p">}).</span><span class="nf">thenRun</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Employee Fetch Completed"</span><span class="p">))</span>
+<span class="w">  </span><span class="p">.</span><span class="nf">join</span><span class="p">();</span>
+</code></pre></div>
+
+<div class="t"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Receives previous result?</th>
+<th>Returns a new result?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thenApply()</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>thenAccept()</code></td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>thenRun()</code></td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="thencompose-chain-dependent-async-operations">thenCompose(): chain dependent async operations</h3>
+<p>Useful in microservices: fetch an employee, then use it to fetch the department. It avoids a nested <code>CompletableFuture&lt;CompletableFuture&lt;T&gt;&gt;</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"Employee-101"</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="nf">thenCompose</span><span class="p">(</span><span class="n">employee</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">                        </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">employee</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" - IT Department"</span><span class="p">));</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span><span class="w"> </span><span class="c1">// Employee-101 - IT Department</span>
+</code></pre></div>
+
+<h3 id="thencombine-combine-two-independent-tasks">thenCombine(): combine two independent tasks</h3>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">employeeFuture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"John"</span><span class="p">);</span>
+<span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">salaryFuture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">50000</span><span class="p">);</span>
+
+<span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">employeeFuture</span><span class="p">.</span><span class="nf">thenCombine</span><span class="p">(</span>
+<span class="w">        </span><span class="n">salaryFuture</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">employee</span><span class="p">,</span><span class="w"> </span><span class="n">salary</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">employee</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" : "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">salary</span><span class="p">);</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span><span class="w"> </span><span class="c1">// John : 50000</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>Employee API ---\
+                 thenCombine() ---&gt; Final Result
+Salary API -----/
+</code></pre></div>
+
+<h3 id="allof-wait-for-all-tasks">allOf(): wait for all tasks</h3>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"User Details"</span><span class="p">);</span>
+<span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"Order Details"</span><span class="p">);</span>
+<span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">payments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"Payment Details"</span><span class="p">);</span>
+
+<span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">allOf</span><span class="p">(</span><span class="n">user</span><span class="p">,</span><span class="w"> </span><span class="n">orders</span><span class="p">,</span><span class="w"> </span><span class="n">payments</span><span class="p">).</span><span class="nf">join</span><span class="p">();</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">user</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">orders</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">payments</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span>
+</code></pre></div>
+
+<p><code>allOf()</code> returns <code>CompletableFuture&lt;Void&gt;</code>, so read each result from its own future.</p>
+<h3 id="anyof-first-completed-task">anyOf(): first completed task</h3>
+<p><code>sleep()</code> here is a helper that wraps <code>Thread.sleep()</code> and handles <code>InterruptedException</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">api1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nf">sleep</span><span class="p">(</span><span class="mi">2000</span><span class="p">);</span>
+<span class="w">    </span><span class="ctl">return</span><span class="w"> </span><span class="s">"API 1 Response"</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">api2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nf">sleep</span><span class="p">(</span><span class="mi">1000</span><span class="p">);</span>
+<span class="w">    </span><span class="ctl">return</span><span class="w"> </span><span class="s">"API 2 Response"</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">anyOf</span><span class="p">(</span><span class="n">api1</span><span class="p">,</span><span class="w"> </span><span class="n">api2</span><span class="p">).</span><span class="nf">join</span><span class="p">());</span><span class="w"> </span><span class="c1">// API 2 Response</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>anyOf()</code> takes the first <strong>completion</strong>, not the first <strong>success</strong>. If that one fails, the result fails.</p>
+</blockquote>
+<div class="t"><table>
+<thead>
+<tr>
+<th><code>allOf()</code></th>
+<th><code>anyOf()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Waits for all tasks</td>
+<td>Waits for the first completion</td>
+</tr>
+<tr>
+<td>Use when all results are required</td>
+<td>Use when the first response is enough</td>
+</tr>
+<tr>
+<td>Returns <code>CompletableFuture&lt;Void&gt;</code></td>
+<td>Returns <code>CompletableFuture&lt;Object&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-exception-handling">5. Exception Handling</h2>
+<h3 id="exceptionally-fallback-on-failure">exceptionally(): fallback on failure</h3>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="ctl">throw</span><span class="w"> </span><span class="ctl">new</span><span class="w"> </span><span class="nf">RuntimeException</span><span class="p">(</span><span class="s">"Something went wrong"</span><span class="p">);</span>
+<span class="p">}).</span><span class="nf">exceptionally</span><span class="p">(</span><span class="n">ex</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">ex</span><span class="p">.</span><span class="nf">getMessage</span><span class="p">());</span>
+<span class="w">    </span><span class="ctl">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>java.lang.RuntimeException: Something went wrong
+0
+</code></pre></div>
+
+<h3 id="handle-success-and-failure">handle(): success and failure</h3>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="nf">handle</span><span class="p">((</span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="n">ex</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">ex</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span><span class="w"> </span><span class="c1">// 200</span>
+</code></pre></div>
+
+<h3 id="whencomplete-side-action-outcome-preserved">whenComplete(): side action, outcome preserved</h3>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="nf">whenComplete</span><span class="p">((</span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="n">ex</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="ctl">if</span><span class="w"> </span><span class="p">(</span><span class="n">ex</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Success: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+<span class="w">                    </span><span class="p">}</span><span class="w"> </span><span class="ctl">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                        </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Failed: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ex</span><span class="p">);</span>
+<span class="w">                    </span><span class="p">}</span>
+<span class="w">                </span><span class="p">});</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span>
+<span class="c1">// Success: 100</span>
+<span class="c1">// 100</span>
+</code></pre></div>
+
+<div class="t"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+<th>Can recover with a new value?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exceptionally()</code></td>
+<td>Handles failure</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>handle()</code></td>
+<td>Handles success and failure</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>whenComplete()</code></td>
+<td>Completion-side action</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-other-important-methods">6. Other Important Methods</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get()</code></td>
+<td>Retrieves result; blocks</td>
+</tr>
+<tr>
+<td><code>join()</code></td>
+<td>Blocks; throws unchecked <code>CompletionException</code></td>
+</tr>
+<tr>
+<td><code>getNow(value)</code></td>
+<td>Result if available, otherwise the fallback</td>
+</tr>
+<tr>
+<td><code>complete(value)</code></td>
+<td>Manually completes the future</td>
+</tr>
+<tr>
+<td><code>completeExceptionally(ex)</code></td>
+<td>Manually completes it with an exception</td>
+</tr>
+<tr>
+<td><code>isDone()</code></td>
+<td>Checks completion</td>
+</tr>
+<tr>
+<td><code>isCompletedExceptionally()</code></td>
+<td>Checks exceptional completion</td>
+</tr>
+<tr>
+<td><code>cancel(true)</code></td>
+<td>Cancels the future (does not interrupt the running task)</td>
+</tr>
+<tr>
+<td><code>thenApplyAsync()</code></td>
+<td>Applies a transformation asynchronously</td>
+</tr>
+<tr>
+<td><code>thenAcceptAsync()</code></td>
+<td>Consumes a result asynchronously</td>
+</tr>
+<tr>
+<td><code>thenRunAsync()</code></td>
+<td>Runs the next task asynchronously</td>
+</tr>
+<tr>
+<td><code>orTimeout()</code></td>
+<td>Fails if the timeout expires (Java 9+)</td>
+</tr>
+<tr>
+<td><code>completeOnTimeout()</code></td>
+<td>Uses a fallback value on timeout (Java 9+)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>join()</code> vs <code>get()</code>:</strong> both wait. <code>get()</code> throws checked <code>InterruptedException</code> and <code>ExecutionException</code>; <code>join()</code> throws unchecked <code>CompletionException</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ctl">new</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">getNow</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span><span class="w"> </span><span class="c1">// 0</span>
+<span class="n">future</span><span class="p">.</span><span class="nf">complete</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">getNow</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span><span class="w"> </span><span class="c1">// 100</span>
+</code></pre></div>
+
+<h3 id="timeouts">Timeouts</h3>
+<p><code>slowCall</code> below is a supplier that sleeps 5 seconds and returns <code>"Success"</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Completes exceptionally after 2 seconds</span>
+<span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(</span><span class="n">slowCall</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nf">orTimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nc">TimeUnit</span><span class="p">.</span><span class="nc">SECONDS</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nf">join</span><span class="p">();</span>
+
+<span class="c1">// Completes normally with "Default Response"</span>
+<span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(</span><span class="n">slowCall</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nf">completeOnTimeout</span><span class="p">(</span><span class="s">"Default Response"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nc">TimeUnit</span><span class="p">.</span><span class="nc">SECONDS</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nf">join</span><span class="p">();</span>
+</code></pre></div>
+
+<h2 id="7-thenapply-vs-thenapplyasync">7. thenApply() vs thenApplyAsync()</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th><code>thenApply()</code></th>
+<th><code>thenApplyAsync()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>May run on the completing thread or the caller</td>
+<td>Schedules asynchronous execution</td>
+</tr>
+<tr>
+<td>No separate executor needed</td>
+<td>Uses the default or a supplied executor</td>
+</tr>
+<tr>
+<td>Good for short transformations</td>
+<td>Good when you want explicit async scheduling</td>
+</tr>
+</tbody>
+</table></div>
+<div class="codehilite"><pre><span></span><code><span class="nc">ExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newFixedThreadPool</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+
+<span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">executor</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="nf">thenApplyAsync</span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">executor</span><span class="p">);</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">join</span><span class="p">());</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">shutdown</span><span class="p">();</span>
+</code></pre></div>
+
+<p>The default executor is normally <code>ForkJoinPool.commonPool()</code>. "Async" does not guarantee a new thread for every operation.</p>
+<h2 id="8-future-vs-completablefuture">8. Future vs CompletableFuture</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Future</th>
+<th>CompletableFuture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Introduced</td>
+<td>Java 5</td>
+<td>Java 8</td>
+</tr>
+<tr>
+<td>Asynchronous execution</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Get result</td>
+<td><code>get()</code></td>
+<td><code>get()</code>, <code>join()</code></td>
+</tr>
+<tr>
+<td>Non-blocking callbacks</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Chaining</td>
+<td>Not directly</td>
+<td><code>thenApply()</code>, <code>thenCompose()</code></td>
+</tr>
+<tr>
+<td>Combining</td>
+<td>Not directly</td>
+<td><code>thenCombine()</code>, <code>allOf()</code></td>
+</tr>
+<tr>
+<td>Exception handling</td>
+<td>Limited</td>
+<td><code>exceptionally()</code>, <code>handle()</code></td>
+</tr>
+<tr>
+<td>Manual completion</td>
+<td>No</td>
+<td><code>complete()</code></td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td><code>get(timeout, unit)</code></td>
+<td><code>orTimeout()</code>, <code>completeOnTimeout()</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-spring-boot-microservices-example">9. Spring Boot Microservices Example</h2>
+<p>An order details page needs three independent calls: User, Order and Payment services.</p>
+<div class="codehilite"><pre><span></span><code><span class="nd">@Service</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">OrderService</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getUser</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="ctl">return</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"User Details"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getOrders</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="ctl">return</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"Order Details"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getPayments</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="ctl">return</span><span class="w"> </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"Payment Details"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="nf">getOrderDashboard</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">getUser</span><span class="p">();</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">getOrders</span><span class="p">();</span>
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">payments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">getPayments</span><span class="p">();</span>
+
+<span class="w">        </span><span class="nc">CompletableFuture</span><span class="p">.</span><span class="nf">allOf</span><span class="p">(</span><span class="n">user</span><span class="p">,</span><span class="w"> </span><span class="n">orders</span><span class="p">,</span><span class="w"> </span><span class="n">payments</span><span class="p">).</span><span class="nf">join</span><span class="p">();</span>
+
+<span class="w">        </span><span class="ctl">return</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="nf">join</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"\n"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="nf">join</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"\n"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">payments</span><span class="p">.</span><span class="nf">join</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>Production tip:</strong> prefer a dedicated <code>ThreadPoolTaskExecutor</code> over the common <code>ForkJoinPool</code>, and configure API timeouts, error handling and concurrency limits.</p>
+</blockquote>
+<h2 id="10-practice-questions">10. Practice Questions</h2>
+<ol>
+<li>What is the difference between <code>Future</code> and <code>CompletableFuture</code>?</li>
+<li>Why is <code>get()</code> considered a blocking operation?</li>
+<li>What is the difference between <code>runAsync()</code> and <code>supplyAsync()</code>?</li>
+<li>What is the difference between <code>thenApply()</code> and <code>thenCompose()</code>?</li>
+<li>What is the difference between <code>thenApply()</code> and <code>thenApplyAsync()</code>?</li>
+<li>What is the difference between <code>thenAccept()</code> and <code>thenRun()</code>?</li>
+<li>How do you execute three independent API calls concurrently?</li>
+<li>What is the difference between <code>allOf()</code> and <code>anyOf()</code>?</li>
+<li>How do you handle exceptions in <code>CompletableFuture</code>?</li>
+<li>What happens if one task fails inside <code>allOf()</code>?</li>
+<li>Can we manually complete a <code>CompletableFuture</code>?</li>
+<li>Does <code>CompletableFuture</code> always create a new thread?</li>
+</ol>
+<blockquote>
+<p><strong>Focus on:</strong> <code>thenApply</code>, <code>thenCompose</code>, <code>thenCombine</code>, <code>allOf</code>, <code>exceptionally</code>, <code>handle</code> and <code>thenApplyAsync</code>.</p>
+</blockquote>
+<hr />
+<h1 id="part-3-runnable-callable-executor-and-executorservice">Part 3: Runnable, Callable, Executor and ExecutorService</h1>
+<h2 id="1-runnable">1. Runnable</h2>
+<p>A functional interface for a task executed by a thread.</p>
+<ul>
+<li>Method: <code>run()</code></li>
+<li>Returns no value</li>
+<li>Cannot declare checked exceptions</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">RunnableExample</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="nc">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nc">Runnable</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Started"</span><span class="p">);</span>
+<span class="w">            </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Thread: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">currentThread</span><span class="p">().</span><span class="nf">getName</span><span class="p">());</span>
+<span class="w">            </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Completed"</span><span class="p">);</span>
+<span class="w">        </span><span class="p">};</span>
+
+<span class="w">        </span><span class="ctl">new</span><span class="w"> </span><span class="nf">Thread</span><span class="p">(</span><span class="n">task</span><span class="p">).</span><span class="nf">start</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>Task Started
+Thread: Thread-0
+Task Completed
+</code></pre></div>
+
+<p>Two threads can run independently:</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">Thread</span><span class="w"> </span><span class="n">t1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ctl">new</span><span class="w"> </span><span class="nf">Thread</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task 1"</span><span class="p">));</span>
+<span class="nc">Thread</span><span class="w"> </span><span class="n">t2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ctl">new</span><span class="w"> </span><span class="nf">Thread</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task 2"</span><span class="p">));</span>
+<span class="n">t1</span><span class="p">.</span><span class="nf">start</span><span class="p">();</span>
+<span class="n">t2</span><span class="p">.</span><span class="nf">start</span><span class="p">();</span>
+</code></pre></div>
+
+<blockquote>
+<p>Calling <code>start()</code> creates a new thread of execution. Calling <code>run()</code> directly is a normal method call on the current thread.</p>
+</blockquote>
+<h2 id="2-callable">2. Callable</h2>
+<p>Like <code>Runnable</code>, but it returns a value and can throw checked exceptions. Method: <code>call()</code>. Introduced in Java 5.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">Callable</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Started"</span><span class="p">);</span>
+<span class="w">    </span><span class="ctl">return</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="nc">Integer</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">task</span><span class="p">.</span><span class="nf">call</span><span class="p">();</span><span class="w"> </span><span class="c1">// direct call, NOT asynchronous</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Result: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+</code></pre></div>
+
+<p>To run a <code>Callable</code> asynchronously, use an <code>ExecutorService</code>.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Runnable</th>
+<th>Callable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Method</td>
+<td><code>run()</code></td>
+<td><code>call()</code></td>
+</tr>
+<tr>
+<td>Return value</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Checked exception</td>
+<td>Cannot declare</td>
+<td>Can declare</td>
+</tr>
+<tr>
+<td>Introduced</td>
+<td>Java 1.0</td>
+<td>Java 5</td>
+</tr>
+<tr>
+<td>Used with</td>
+<td><code>Thread</code>, <code>ExecutorService</code></td>
+<td><code>ExecutorService</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-executor">3. Executor</h2>
+<p>Separates task submission from task execution. It has one method:</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="nc">Runnable</span><span class="w"> </span><span class="n">command</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="nc">Executor</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">command</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="ctl">new</span><span class="w"> </span><span class="nf">Thread</span><span class="p">(</span><span class="n">command</span><span class="p">).</span><span class="nf">start</span><span class="p">();</span>
+
+<span class="n">executor</span><span class="p">.</span><span class="nf">execute</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Executed"</span><span class="p">);</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="nc">Thread</span><span class="p">.</span><span class="nf">currentThread</span><span class="p">().</span><span class="nf">getName</span><span class="p">());</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<p><code>Executor</code> does <strong>not</strong> guarantee asynchronous execution. This one runs in the current thread:</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">Executor</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Runnable</span><span class="p">::</span><span class="n">run</span><span class="p">;</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">execute</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Executed in current thread"</span><span class="p">));</span>
+</code></pre></div>
+
+<h2 id="4-executorservice">4. ExecutorService</h2>
+<p>Extends <code>Executor</code> and adds thread pool management, <code>submit()</code> with <code>Future</code>, shutdown and bulk task methods.</p>
+<p><strong>Why use it?</strong> Creating 100 threads for 100 tasks consumes considerable resources. A pool reuses a few workers.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Factory method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>newFixedThreadPool(5)</code></td>
+<td>Fixed number of workers</td>
+</tr>
+<tr>
+<td><code>newSingleThreadExecutor()</code></td>
+<td>One worker</td>
+</tr>
+<tr>
+<td><code>newCachedThreadPool()</code></td>
+<td>Creates and reuses threads dynamically</td>
+</tr>
+<tr>
+<td><code>newScheduledThreadPool(3)</code></td>
+<td>Scheduled and periodic tasks</td>
+</tr>
+<tr>
+<td><code>newWorkStealingPool()</code></td>
+<td>Work-stealing scheduling</td>
+</tr>
+</tbody>
+</table></div>
+<div class="codehilite"><pre><span></span><code><span class="nc">ExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newFixedThreadPool</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+
+<span class="ctl">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">taskId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="n">executor</span><span class="p">.</span><span class="nf">execute</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span>
+<span class="w">            </span><span class="s">"Task "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">taskId</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" executed by "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">currentThread</span><span class="p">().</span><span class="nf">getName</span><span class="p">()));</span>
+<span class="p">}</span>
+
+<span class="n">executor</span><span class="p">.</span><span class="nf">shutdown</span><span class="p">();</span>
+</code></pre></div>
+
+<p>Possible output (order may vary):</p>
+<div class="codehilite"><pre><span></span><code>Task 1 executed by pool-1-thread-1
+Task 2 executed by pool-1-thread-2
+Task 3 executed by pool-1-thread-3
+Task 4 executed by pool-1-thread-1
+Task 5 executed by pool-1-thread-2
+</code></pre></div>
+
+<p>Three tasks run concurrently, the rest wait in the queue, and a free thread picks up the next one.</p>
+<h2 id="5-execute-vs-submit">5. execute() vs submit()</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th><code>execute()</code></th>
+<th><code>submit()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accepts <code>Runnable</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Accepts <code>Callable</code></td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Return type</td>
+<td><code>void</code></td>
+<td><code>Future</code></td>
+</tr>
+<tr>
+<td>Retrieve result</td>
+<td>No</td>
+<td>Yes, for <code>Callable</code></td>
+</tr>
+<tr>
+<td>Track completion</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Cancel task</td>
+<td>No</td>
+<td>Yes, through <code>Future</code></td>
+</tr>
+<tr>
+<td>Exception handling</td>
+<td>Uncaught exception handler</td>
+<td>Available through <code>Future.get()</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="codehilite"><pre><span></span><code><span class="nc">ExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newSingleThreadExecutor</span><span class="p">();</span>
+
+<span class="c1">// execute(): fire and forget</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">execute</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Executed"</span><span class="p">));</span>
+
+<span class="c1">// submit() with Runnable: get() returns null</span>
+<span class="nc">Future</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">f1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">executor</span><span class="p">.</span><span class="nf">submit</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Executed"</span><span class="p">));</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">f1</span><span class="p">.</span><span class="nf">get</span><span class="p">());</span><span class="w"> </span><span class="c1">// null</span>
+
+<span class="c1">// submit() with Callable: get() returns the value</span>
+<span class="nc">Callable</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Calculating Salary"</span><span class="p">);</span>
+<span class="w">    </span><span class="ctl">return</span><span class="w"> </span><span class="mi">50000</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="nc">Future</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">f2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">executor</span><span class="p">.</span><span class="nf">submit</span><span class="p">(</span><span class="n">task</span><span class="p">);</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Salary: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">f2</span><span class="p">.</span><span class="nf">get</span><span class="p">());</span><span class="w"> </span><span class="c1">// Salary: 50000</span>
+
+<span class="n">executor</span><span class="p">.</span><span class="nf">shutdown</span><span class="p">();</span>
+</code></pre></div>
+
+<blockquote>
+<p>An exception thrown by a task passed to <code>submit()</code> is captured in its <code>Future</code>. It surfaces from <code>get()</code>, wrapped in <code>ExecutionException</code>.</p>
+</blockquote>
+<h2 id="6-runnable-executorservice-future">6. Runnable + ExecutorService + Future</h2>
+<div class="codehilite"><pre><span></span><code><span class="nc">ExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newFixedThreadPool</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+
+<span class="nc">Runnable</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Started"</span><span class="p">);</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="nc">Thread</span><span class="p">.</span><span class="nf">currentThread</span><span class="p">().</span><span class="nf">getName</span><span class="p">());</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Completed"</span><span class="p">);</span>
+<span class="p">};</span>
+
+<span class="nc">Future</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">executor</span><span class="p">.</span><span class="nf">submit</span><span class="p">(</span><span class="n">task</span><span class="p">);</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Main Thread"</span><span class="p">);</span>
+<span class="n">future</span><span class="p">.</span><span class="nf">get</span><span class="p">();</span><span class="w"> </span><span class="c1">// blocks until the task completes</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">shutdown</span><span class="p">();</span>
+</code></pre></div>
+
+<h2 id="7-callable-executorservice-future">7. Callable + ExecutorService + Future</h2>
+<div class="codehilite"><pre><span></span><code><span class="nc">ExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newFixedThreadPool</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+
+<span class="nc">Callable</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Fetching Salary"</span><span class="p">);</span>
+<span class="w">    </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mi">2000</span><span class="p">);</span>
+<span class="w">    </span><span class="ctl">return</span><span class="w"> </span><span class="mi">75000</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="nc">Future</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">executor</span><span class="p">.</span><span class="nf">submit</span><span class="p">(</span><span class="n">task</span><span class="p">);</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Main thread continues"</span><span class="p">);</span>
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Salary: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">future</span><span class="p">.</span><span class="nf">get</span><span class="p">());</span><span class="w"> </span><span class="c1">// Salary: 75000</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">shutdown</span><span class="p">();</span>
+</code></pre></div>
+
+<h2 id="8-shutdown-vs-shutdownnow">8. shutdown() vs shutdownNow()</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shutdown()</code></td>
+<td>Stops accepting new tasks; lets submitted tasks finish</td>
+</tr>
+<tr>
+<td><code>shutdownNow()</code></td>
+<td>Attempts to interrupt running tasks; returns tasks that never started</td>
+</tr>
+<tr>
+<td><code>isShutdown()</code></td>
+<td>Whether shutdown was initiated</td>
+</tr>
+<tr>
+<td><code>isTerminated()</code></td>
+<td>Whether all tasks have completed after shutdown</td>
+</tr>
+<tr>
+<td><code>awaitTermination()</code></td>
+<td>Waits for termination up to a time limit</td>
+</tr>
+</tbody>
+</table></div>
+<div class="codehilite"><pre><span></span><code><span class="nc">ExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newFixedThreadPool</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">submit</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task 1"</span><span class="p">));</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">shutdown</span><span class="p">();</span>
+
+<span class="ctl">if</span><span class="w"> </span><span class="p">(</span><span class="n">executor</span><span class="p">.</span><span class="nf">isShutdown</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Executor is shutting down"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>shutdownNow()</code> is only an interruption attempt. Tasks that ignore interruption may keep running.</p>
+</blockquote>
+<h2 id="9-invokeall-and-invokeany">9. invokeAll() and invokeAny()</h2>
+<h3 id="invokeall">invokeAll()</h3>
+<p>Waits for all tasks. Returns <code>Future</code> objects in the same order as the tasks.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">ExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newFixedThreadPool</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+
+<span class="nc">List</span><span class="o">&lt;</span><span class="nc">Callable</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">tasks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Arrays</span><span class="p">.</span><span class="nf">asList</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">300</span><span class="p">);</span>
+
+<span class="ctl">for</span><span class="w"> </span><span class="p">(</span><span class="nc">Future</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">future</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">executor</span><span class="p">.</span><span class="nf">invokeAll</span><span class="p">(</span><span class="n">tasks</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">future</span><span class="p">.</span><span class="nf">get</span><span class="p">());</span><span class="w"> </span><span class="c1">// 100, 200, 300</span>
+<span class="p">}</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">shutdown</span><span class="p">();</span>
+</code></pre></div>
+
+<h3 id="invokeany">invokeAny()</h3>
+<p>Returns the result of one successfully completed task and cancels the unfinished ones.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">ExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newFixedThreadPool</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+
+<span class="nc">List</span><span class="o">&lt;</span><span class="nc">Callable</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">tasks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Arrays</span><span class="p">.</span><span class="nf">asList</span><span class="p">(</span>
+<span class="w">        </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mi">3000</span><span class="p">);</span><span class="w"> </span><span class="ctl">return</span><span class="w"> </span><span class="s">"API 1"</span><span class="p">;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mi">1000</span><span class="p">);</span><span class="w"> </span><span class="ctl">return</span><span class="w"> </span><span class="s">"API 2"</span><span class="p">;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nc">Thread</span><span class="p">.</span><span class="nf">sleep</span><span class="p">(</span><span class="mi">2000</span><span class="p">);</span><span class="w"> </span><span class="ctl">return</span><span class="w"> </span><span class="s">"API 3"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">);</span>
+
+<span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="n">executor</span><span class="p">.</span><span class="nf">invokeAny</span><span class="p">(</span><span class="n">tasks</span><span class="p">));</span><span class="w"> </span><span class="c1">// API 2</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">shutdown</span><span class="p">();</span>
+</code></pre></div>
+
+<h2 id="10-scheduledexecutorservice">10. ScheduledExecutorService</h2>
+<p>Runs tasks after a delay or repeatedly.</p>
+<div class="codehilite"><pre><span></span><code><span class="nc">ScheduledExecutorService</span><span class="w"> </span><span class="n">executor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Executors</span><span class="p">.</span><span class="nf">newScheduledThreadPool</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+
+<span class="c1">// Once, after 5 seconds</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">schedule</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Task Executed"</span><span class="p">),</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nc">TimeUnit</span><span class="p">.</span><span class="nc">SECONDS</span><span class="p">);</span>
+
+<span class="c1">// Immediately, then every 5 seconds</span>
+<span class="n">executor</span><span class="p">.</span><span class="nf">scheduleAtFixedRate</span><span class="p">(</span>
+<span class="w">        </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="nf">println</span><span class="p">(</span><span class="s">"Scheduled Task"</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nc">TimeUnit</span><span class="p">.</span><span class="nc">SECONDS</span><span class="p">);</span>
+
+<span class="c1">// Call executor.shutdown() when the scheduler is no longer needed</span>
+</code></pre></div>
+
+<h2 id="11-how-the-concepts-relate">11. How the Concepts Relate</h2>
+<div class="codehilite"><pre><span></span><code>Executor
+  └── ExecutorService
+        ├── ThreadPoolExecutor (implements)
+        │     └── ScheduledThreadPoolExecutor
+        └── ScheduledExecutorService (implemented by ScheduledThreadPoolExecutor)
+
+Future + CompletionStage
+  └── CompletableFuture (implements both)
+</code></pre></div>
+
+<p><code>CompletableFuture</code> is not a subtype of <code>ExecutorService</code>; it can <em>use</em> an <code>Executor</code> to run tasks.</p>
+<h2 id="12-quick-comparison">12. Quick Comparison</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Main responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Thread</code></td>
+<td>Actual execution thread</td>
+</tr>
+<tr>
+<td><code>Runnable</code></td>
+<td>Task without a return value</td>
+</tr>
+<tr>
+<td><code>Callable</code></td>
+<td>Task with a return value</td>
+</tr>
+<tr>
+<td><code>Executor</code></td>
+<td>Executes submitted tasks</td>
+</tr>
+<tr>
+<td><code>ExecutorService</code></td>
+<td>Manages task execution and thread pools</td>
+</tr>
+<tr>
+<td><code>execute()</code></td>
+<td>Submits a <code>Runnable</code>, no <code>Future</code></td>
+</tr>
+<tr>
+<td><code>submit()</code></td>
+<td>Submits a task, returns a <code>Future</code></td>
+</tr>
+<tr>
+<td><code>Future</code></td>
+<td>Retrieves the asynchronous result</td>
+</tr>
+<tr>
+<td><code>CompletableFuture</code></td>
+<td>Async composition and callbacks</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="13-interview-questions">13. Interview Questions</h2>
+<ol>
+<li>What is the difference between <code>Runnable</code> and <code>Callable</code>?</li>
+<li>Can we execute a <code>Callable</code> using <code>Thread</code> directly?</li>
+<li>What is the difference between <code>Executor</code> and <code>ExecutorService</code>?</li>
+<li>Why use <code>ExecutorService</code> instead of creating threads manually?</li>
+<li>What is the difference between <code>execute()</code> and <code>submit()</code>?</li>
+<li>What happens when an exception occurs in a <code>Runnable</code> passed to <code>submit()</code>?</li>
+<li>What is the difference between <code>shutdown()</code> and <code>shutdownNow()</code>?</li>
+<li>What is the difference between <code>invokeAll()</code> and <code>invokeAny()</code>?</li>
+<li>What happens if we don't call <code>shutdown()</code>?</li>
+<li>What is a thread pool? How does <code>ThreadPoolExecutor</code> work?</li>
+<li>What happens if all worker threads are busy?</li>
+<li>What is the difference between <code>Future</code> and <code>CompletableFuture</code>?</li>
+<li>Can we execute multiple <code>Callable</code> tasks concurrently?</li>
+<li>What is the difference between fixed and cached thread pools?</li>
+<li>How would you configure a thread pool in Spring Boot?</li>
+</ol>
+<p><strong>Suggested learning sequence:</strong> Runnable → Callable → Executor → ExecutorService → ThreadPoolExecutor → <code>execute</code> vs <code>submit</code> → Future → CompletableFuture</p></body></html>
